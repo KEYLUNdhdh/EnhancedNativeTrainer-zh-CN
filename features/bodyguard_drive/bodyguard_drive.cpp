@@ -56,6 +56,18 @@ struct NextLeg {
     Vector3 seed{};
     Vector3 target{};
 };
+enum class Escape { None, Breakthrough, Detour, Suppressed };
+struct EscapeContext {
+    Escape state=Escape::None;
+    bool anchored=false, blocked=false, resolving=false;
+    Vector3 anchor{}, blockedPosition{}, progressPosition{}, temporaryTarget{}, probePosition{};
+    int breakthroughs=0, detours=0, nodeId=0;
+    std::vector<int> triedNodes;
+    Tick blockedAt=0, startedAt=0, progressAt=0;
+    int probe=0;
+    Tick probeAt=0, hitAt=0;
+    bool hit=false, probeFault=false, evidence=false;
+};
 struct Session {
     Phase phase = Phase::Idle;
     Mode mode = Mode::Destination;
@@ -73,6 +85,8 @@ struct Session {
     int appliedStyle=-1;
     Hash actualTask=0;
     unsigned taskGeneration=0;
+    EscapeContext escape;
+    TaskWatch detourWatch;
     bool arrivalStop = false;
     float speed = 40.0f;
     Tick checked = 0;
@@ -135,7 +149,12 @@ void logEvent(const char* event) {
     out << "[bodyguard-drive] t=" << now() << " event=" << event
         << " mode=" << static_cast<int>(session.mode) << " driver=" << session.driver.ped
         << " vehicle=" << session.vehicle << " round=" << session.tour.round
-        << " visited=" << session.tour.visited << " retry=" << session.watch.retries;
+        << " visited=" << session.tour.visited << " retry=" << session.watch.retries
+        << " native_task=" << session.actualTask << " generation=" << session.taskGeneration
+        << " style=" << session.appliedStyle << " escape=" << static_cast<int>(session.escape.state)
+        << " breakthrough=" << session.escape.breakthroughs << " detour=" << session.escape.detours
+        << " node=" << session.escape.nodeId << " anchor=" << session.escape.anchor.x << ',' << session.escape.anchor.y
+        << " temporary=" << session.escape.temporaryTarget.x << ',' << session.escape.temporaryTarget.y;
     if (session.tour.region >= 0) {
         const auto& p = TourPoints[session.tour.region][session.tour.point];
         out << " region=" << p.region << " point=" << p.id;
@@ -179,7 +198,10 @@ void updateRisk() {
         logEvent(session.risk.aggressive ? (wanted ? "risk-enter-wanted" : "risk-enter-combat") : "risk-exit-10sec");
     }
 }
-int desiredStyle() { return session.risk.aggressive ? CombatStyle : DailyStyle; }
+int desiredStyle() {
+    if (!session.risk.aggressive) return DailyStyle;
+    return session.escape.state==Escape::Breakthrough ? BreakthroughStyle : CombatStyle;
+}
 bool activeTask(Ped p, Hash hash);
 void applyDrivingProperties() {
     if (!ownsDriver() || !session.navigationOwned) return;
@@ -314,6 +336,9 @@ bool onTourRoad(const Vector3& pos) {
     return horizontal(pos,road)<=12.0f && std::fabs(pos.z-road.z)<=3.0f;
 }
 void setTourSeed() {
+    if(session.escape.state==Escape::Breakthrough) session.escape.state=Escape::None;
+    session.escape.blocked=false;session.escape.probe=0;session.escape.evidence=false;
+    applyDrivingProperties();
     session.next = NextLeg{};
     const auto& p = TourPoints[session.tour.region][session.tour.point];
     session.seed = {};
@@ -385,22 +410,31 @@ void failedLeg(const char* reason) {
         finishWithError(tr("BodyguardDrive.Interrupted", "Driving could not be restored. Stopping."),"recovery-exhausted");
     }
 }
-bool issueDrive(bool newLeg) {
+bool issueDrive(bool newLeg, bool temporary=false) {
     if (!validSession()) return false;
+    // Deliberate navigation replacement owns removal of its attached shot.
+    // Do not classify that replacement as a P09 engine incompatibility.
+    if (session.driver.shotOwned) {
+        clearShot(session.driver);
+        session.driver.shotConflict=false;
+    }
+    if (newLeg && session.escape.state==Escape::Breakthrough) session.escape.state=Escape::None;
     acquireFlags(session.driver);
     updateRisk();
     int style = desiredStyle();
-    session.actualTask=session.mode==Mode::Wander ? WanderTask : LongRangeTask;
+    session.actualTask=!temporary && session.mode==Mode::Wander ? WanderTask : LongRangeTask;
     ++session.taskGeneration;
-    if (session.mode == Mode::Wander)
+    const Vector3& goal=temporary ? session.escape.temporaryTarget : session.target;
+    if (session.actualTask == WanderTask)
         TASK::TASK_VEHICLE_DRIVE_WANDER(session.driver.ped,session.vehicle,session.speed,style);
     else
         TASK::TASK_VEHICLE_DRIVE_TO_COORD_LONGRANGE(session.driver.ped,session.vehicle,
-            session.target.x,session.target.y,session.target.z,session.speed,style,8.0f);
+            goal.x,goal.y,goal.z,session.speed,style,8.0f);
     session.navigationOwned = true;
     applyDrivingProperties();
     session.phase = Phase::Driving;
-    session.watch.sent(now());
+    if (temporary) session.detourWatch.sent(now());
+    else session.watch.sent(now());
     if (newLeg) {
         session.watch.retries = 0;
         session.progressAt = now();
@@ -410,6 +444,135 @@ bool issueDrive(bool newLeg) {
     logEvent(newLeg ? "drive-new-leg" : "restore-same-leg");
     return true;
 }
+// Pending shape results never act on a later session. One in-flight probe,
+// 2s deadline; a timed-out engine probe disables probing for this session.
+int frontObstacle(const Vector3& pos) {
+    auto& e=session.escape;
+    if (e.probeFault) return -1;
+    if (e.probe) {
+        BOOL hit=FALSE;Vector3 end{},normal{};Entity entity=0;
+        int result=SHAPETEST::GET_SHAPE_TEST_RESULT(e.probe,&hit,&end,&normal,&entity);
+        if (result==2) {
+            e.hit=hit && entity!=session.vehicle && entity!=session.player && entity!=session.driver.ped &&
+                (!entity || ENTITY::DOES_ENTITY_EXIST(entity)) && std::fabs(normal.z)<0.7f;
+            e.hitAt=now();e.evidence=elapsed(now(),e.probeAt)<=2000 && horizontal(pos,e.probePosition)<3;e.probe=0;
+        } else if (result==0 || elapsed(now(),e.probeAt)>=2000) {
+            e.probeFault=result!=0;e.probe=0;e.hit=false;e.evidence=false;
+        }
+    }
+    if (!e.probe && !e.probeFault) {
+        Vector3 forward=ENTITY::GET_ENTITY_FORWARD_VECTOR(session.vehicle),lo{},hi{};
+        MISC::GET_MODEL_DIMENSIONS(session.vehicleModel,&lo,&hi);
+        float start=hi.y+0.8f;
+        e.probe=SHAPETEST::START_SHAPE_TEST_CAPSULE(pos.x+forward.x*start,pos.y+forward.y*start,pos.z+0.6f,
+            pos.x+forward.x*(start+8),pos.y+forward.y*(start+8),pos.z+0.6f,0.75f,1|2|16,session.vehicle,7);
+        e.probeAt=now();e.probePosition=pos;
+    }
+    return e.evidence && elapsed(now(),e.hitAt)<=800 ? (e.hit ? 1 : 0) : -1;
+}
+void returnToMain(bool suppress) {
+    auto& e=session.escape;
+    e.state=suppress ? Escape::Suppressed : Escape::None;
+    e.resolving=false;e.blocked=false;e.probe=0;e.hit=false;
+    issueDrive(false);
+    // Keep the original leg's retry budget; rebase only its progress clock.
+    session.progressAt=now();session.progressPosition=ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE);
+    session.bestDistance=horizontal(session.progressPosition,session.target);
+    logEvent(suppress ? "escape-suppressed-return-main" : "detour-return-main");
+}
+void beginDetour() {
+    auto& e=session.escape;
+    if (!session.risk.aggressive || e.detours>=3) { returnToMain(true); return; }
+    ++e.detours;e.state=Escape::Detour;e.resolving=true;
+    e.startedAt=now();e.progressAt=now();e.nodeId=0;
+    e.progressPosition=ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE);
+    session.detourWatch=TaskWatch{};
+    applyDrivingProperties();logEvent("detour-resolve");
+}
+bool chooseDetourNode(const Vector3& pos) {
+    auto& e=session.escape;
+    if (!PATH::ARE_NODES_LOADED_FOR_AREA(pos.x-200,pos.y-200,pos.x+200,pos.y+200)) return false;
+    // Bounded local probes: lateral/back alternatives 40..160m away. A native
+    // road node is only a candidate, never proof that a route is traversable.
+    constexpr float offsets[8][2]={{80,0},{-80,0},{0,80},{0,-80},{120,80},{-120,80},{120,-80},{-120,-80}};
+    for (const auto& offset : offsets) for(int n=1;n<=3;++n) {
+        int id=PATH::GET_NTH_CLOSEST_VEHICLE_NODE_ID(pos.x+offset[0],pos.y+offset[1],pos.z,n,1,3,5);
+        if (!PATH::IS_VEHICLE_NODE_ID_VALID(id) || !PATH::GET_VEHICLE_NODE_IS_GPS_ALLOWED(id) ||
+            PATH::GET_VEHICLE_NODE_IS_SWITCHED_OFF(id) ||
+            std::find(e.triedNodes.begin(),e.triedNodes.end(),id)!=e.triedNodes.end()) continue;
+        Vector3 point{};PATH::GET_VEHICLE_NODE_POSITION(id,&point);
+        int density=0,flags=0;
+        if (!finite(point) || horizontal(pos,point)<40 || horizontal(pos,point)>180 ||
+            std::fabs(point.z-pos.z)>10 || !PATH::GET_VEHICLE_NODE_PROPERTIES(point.x,point.y,point.z,&density,&flags) ||
+            (flags & (1|8|16|32|1024))) continue;
+        e.triedNodes.push_back(id);e.nodeId=id;e.temporaryTarget=point;
+        e.resolving=false;e.progressPosition=pos;e.progressAt=now();
+        issueDrive(false,true);logEvent("detour-issued");return true;
+    }
+    return false;
+}
+bool escapeTick(const Vector3& pos, Tick time) {
+    auto& e=session.escape;
+    if (e.anchored && horizontal(pos,e.anchor)>=100 && e.state!=Escape::Detour) {
+        e=EscapeContext{};applyDrivingProperties();logEvent("escape-region-reset-100m");
+    }
+    if (e.state==Escape::Detour) {
+        if (e.resolving) {
+            if (!session.risk.aggressive) { returnToMain(false);return true; }
+            if (!chooseDetourNode(pos) && elapsed(time,e.startedAt)>=ResolveTimeout) {
+                logEvent("detour-no-local-node");beginDetour();
+            }
+            return true;
+        }
+        if (horizontal(pos,e.temporaryTarget)<=18 && std::fabs(pos.z-e.temporaryTarget.z)<=5 && onTourRoad(pos)) {
+            logEvent("detour-arrived");returnToMain(e.detours>=3);return true;
+        }
+        if (horizontal(pos,e.progressPosition)>=3) { e.progressPosition=pos;e.progressAt=time; }
+        if (elapsed(time,e.progressAt)>=10000 || elapsed(time,e.startedAt)>=60000) {
+            logEvent("detour-timeout");beginDetour();return true;
+        }
+        Recovery recovery=session.detourWatch.observe(time,TASK::GET_SCRIPT_TASK_STATUS(session.driver.ped,navigationHash()));
+        if (recovery!=Recovery::None && session.driver.shotOwned) {
+            bool incompatible=session.driver.shotConflict;clearShot(session.driver);
+            if (incompatible) session.driver.shotIncompatible=true;
+            else { ++session.driver.shotFailures;session.driver.shotCooldownAt=time; }
+        }
+        if (recovery==Recovery::Exhausted) { logEvent("detour-task-exhausted");beginDetour(); }
+        else if (recovery==Recovery::Reissue) issueDrive(false,true);
+        return true; // original goal, tour ledger and watchdog cannot run here
+    }
+    if (!session.risk.aggressive || e.state==Escape::Suppressed) {
+        if (e.state==Escape::Breakthrough) { e.state=Escape::None;applyDrivingProperties();logEvent("breakthrough-calm"); }
+        e.blocked=false;e.hit=false;e.probe=0;return false;
+    }
+    if (TASK::GET_SCRIPT_TASK_STATUS(session.driver.ped,navigationHash())!=1) {
+        e.blocked=false; // ordinary task recovery has priority
+        if(e.state==Escape::Breakthrough) {e.state=Escape::None;applyDrivingProperties();}
+        return false;
+    }
+    int obstacle=frontObstacle(pos);
+    if (e.state==Escape::Breakthrough) {
+        if (obstacle==0 || horizontal(pos,e.blockedPosition)>=3) {
+            e.state=Escape::None;e.blocked=false;applyDrivingProperties();logEvent("breakthrough-cleared");return false;
+        }
+        if (elapsed(time,e.startedAt)>=10000) {
+            e.state=Escape::None;e.blocked=false;applyDrivingProperties();logEvent("breakthrough-timeout");
+            if(e.breakthroughs>=3) beginDetour();else issueDrive(false);
+            return true;
+        }
+        return false; // normal task-loss and long stall checks remain available
+    }
+    if (obstacle!=1) { e.blocked=false;return false; }
+    if (!e.blocked || horizontal(pos,e.blockedPosition)>=3) {
+        e.blocked=true;e.blockedAt=time;e.blockedPosition=pos;return false;
+    }
+    if (elapsed(time,e.blockedAt)<3000) return false;
+    if (!e.anchored) {e.anchored=true;e.anchor=pos;}
+    if (e.breakthroughs>=3) {beginDetour();return true;}
+    ++e.breakthroughs;e.state=Escape::Breakthrough;e.startedAt=time;
+    applyDrivingProperties();logEvent("breakthrough-enter");return true;
+}
+
 bool hostile(Ped p) {
     if (!p || !ENTITY::DOES_ENTITY_EXIST(p) || !ENTITY::IS_ENTITY_A_PED(p) || !live(p) || p == session.player || registered(p)) return false;
     if (PED::GET_PED_RELATIONSHIP_GROUP_HASH(p) == PED::GET_PED_RELATIONSHIP_GROUP_HASH(session.driver.ped) ||
@@ -493,7 +656,7 @@ void updateShot(Guard& g, Ped target) {
     if (TASK::IS_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(g.ped) || PED::IS_PED_DOING_DRIVEBY(g.ped) ||
         (g.seat != -1 && activeTask(g.ped,AnyTask))) return;
     if (g.seat == -1 && (!activeTask(g.ped,navigationHash()) ||
-        elapsed(now(),session.watch.issued) < IssueInterval)) return;
+        elapsed(now(),session.escape.state==Escape::Detour && !session.escape.resolving ? session.detourWatch.issued : session.watch.issued) < IssueInterval)) return;
     acquireFlags(g);
     TASK::TASK_DRIVE_BY(g.ped,target,0,0,0,0,100.0f,PED::GET_PED_ACCURACY(g.ped),TRUE,
         MISC::GET_HASH_KEY("FIRING_PATTERN_BURST_FIRE_DRIVEBY"));
@@ -643,6 +806,10 @@ void maintain_bodyguard_drive() {
     }
     if (session.phase == Phase::Resolving) requestRoad(session.seed);
     if (session.phase == Phase::Driving && session.next.planned && !session.next.ready && elapsed(now(),session.next.requestedAt)<ResolveTimeout) requestRoad(session.next.seed);
+    if (session.escape.state==Escape::Detour && session.escape.resolving) {
+        Vector3 pos=ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE);
+        PATH::REQUEST_PATH_NODES_IN_AREA_THIS_FRAME(pos.x-200,pos.y-200,pos.x+200,pos.y+200);
+    }
     Tick time=now();
     if (elapsed(time,session.checked)<CheckInterval) return;
     session.checked=time;
@@ -682,6 +849,7 @@ void maintain_bodyguard_drive() {
         }
         return;
     }
+    if (escapeTick(pos,time)) { combatTick();return; }
     // Arrival/next-leg decisions precede task-loss recovery.
     if (session.mode==Mode::Destination && atTarget(pos,ArrivalRadius)) { beginStop(true); return; }
     if (session.mode==Mode::Tour) prepareNextLeg(pos);

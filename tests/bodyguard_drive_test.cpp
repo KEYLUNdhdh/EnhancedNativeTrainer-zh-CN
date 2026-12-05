@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+using BOOL=bool;
 using Ped=int;
 using Vehicle=int;
 using Player=int;
@@ -47,6 +48,8 @@ struct Actor {
 std::map<int,Actor> actors;
 Tick time=0;
 bool waypointActive=true, held=false, driveable=true, carModel=true, legacyBusy=false;
+bool obstacle=false, shapePending=false, uniqueNodes=false;
+int shapeStatus=2;
 bool onRoad=true;
 bool nodesLoaded=true, nodeFound=true, ambiguous=false, shotKnocksOut=false, attachWorks=true;
 int wanted=0;
@@ -70,12 +73,14 @@ void set_status_text(const std::string& s){fake::messages.push_back(s);}
 void write_text_to_log_file(const std::string& s){fake::logs.push_back(s);}
 bool chauffeur_conflicts_with_bodyguard_drive(Ped,Vehicle){return fake::legacyBusy;}
 namespace MISC {
+void GET_MODEL_DIMENSIONS(Hash,Vector3* lo,Vector3* hi){*lo={-1,-2,-1};*hi={1,2,1};}
 int GET_GAME_TIMER(){return static_cast<int>(fake::time);}
 int GET_RANDOM_INT_IN_RANGE(int low,int high){return low+static_cast<int>(fake::random++%static_cast<unsigned>(high-low));}
 Hash GET_HASH_KEY(const char*){return 999;}
 bool GET_GROUND_Z_FOR_3D_COORD(float,float,float,float*,bool,bool){return false;}
 }
 namespace ENTITY {
+Vector3 GET_ENTITY_FORWARD_VECTOR(Entity){return {0,1,0};}
 bool DOES_ENTITY_EXIST(Entity p){return fake::exists(p);}
 Hash GET_ENTITY_MODEL(Entity p){return fake::a(p).model;}
 Vector3 GET_ENTITY_COORDS(Entity p,bool){return fake::a(p).position;}
@@ -130,13 +135,20 @@ bool REQUEST_PATH_NODES_IN_AREA_THIS_FRAME(float,float,float,float){return fake:
 bool ARE_NODES_LOADED_FOR_AREA(float,float,float,float){return fake::nodesLoaded;}
 int GET_NTH_CLOSEST_VEHICLE_NODE_ID(float x,float y,float z,int n,int,float,float){
     fake::queried={x,y,z};
-    return fake::nodeFound && (n==1 || (fake::ambiguous && n==2))?n:0;
+    return fake::nodeFound && (n==1 || (fake::ambiguous && n==2)) ? (fake::uniqueNodes ? 100+static_cast<int>(x+10000)+n : n) : 0;
 }
 bool IS_VEHICLE_NODE_ID_VALID(int n){return n!=0;}
 bool GET_VEHICLE_NODE_IS_GPS_ALLOWED(int){return true;}
 bool GET_VEHICLE_NODE_IS_SWITCHED_OFF(int){return false;}
 void GET_VEHICLE_NODE_POSITION(int id,Vector3* p){*p=fake::queried;p->z+=fake::nodeHeightOffset+(id==2?10.0f:0.0f);}
 bool GET_VEHICLE_NODE_PROPERTIES(float,float,float,int* density,int* flags){*density=5;*flags=fake::nodeFlags;return true;}
+}
+namespace SHAPETEST {
+int START_SHAPE_TEST_CAPSULE(float,float,float,float,float,float,float,int,Entity,int){return 1;}
+int GET_SHAPE_TEST_RESULT(int,BOOL* hit,Vector3* end,Vector3* normal,Entity* entity){
+    *hit=fake::obstacle;*end={};*normal={1,0,0};*entity=0;
+    return fake::shapePending ? 1 : fake::shapeStatus;
+}
 }
 namespace STREAMING { void REQUEST_COLLISION_AT_COORD(float,float,float){} }
 namespace WEAPON { bool IS_PED_ARMED(Ped p,int){return fake::a(p).armed;} }
@@ -180,7 +192,7 @@ void setup(Mode mode=Mode::Destination) {
     fake::player=1; fake::time=100; fake::waypointActive=true; fake::held=false;
     fake::driveable=true;fake::carModel=true;fake::legacyBusy=false;fake::nodesLoaded=true;
     fake::nodeFound=true;fake::ambiguous=false;fake::shotKnocksOut=false;fake::attachWorks=true;
-    fake::wanted=0;fake::onRoad=true;fake::nodeFlags=0;fake::nodeHeightOffset=0;fake::speed=10;fake::random=0;
+    fake::obstacle=false;fake::shapePending=false;fake::shapeStatus=2;fake::uniqueNodes=false;fake::wanted=0;fake::onRoad=true;fake::nodeFlags=0;fake::nodeHeightOffset=0;fake::speed=10;fake::random=0;
     fake::marker={1000,1000,30};fake::queried={};
     fake::navCalls=fake::wanderCalls=fake::stops=fake::shots=fake::clears=fake::styleChanges=0;
     fake::targets.clear();fake::logs.clear();fake::messages.clear();
@@ -409,6 +421,74 @@ void riskTests(){
     Risk r;r.update(0xfffffff0u,true);r.update(0xfffffff1u,false);r.update(10000,false);CHECK(!r.aggressive);
     setup();fake::wanted=1;fake::nodesLoaded=false;start();tick();CHECK(fake::a(2).ability==0.25f);
 }
+void frames(int count){for(int i=0;i<count;++i)tick();}
+void beginRisk(Mode mode=Mode::Wander){begin(mode);fake::wanted=1;fake::obstacle=true;}
+void reachBreakthrough(){
+    for(int i=0;i<14 && session.escape.state!=Escape::Breakthrough;++i)tick();
+    CHECK(session.escape.state==Escape::Breakthrough);
+}
+void threeBreakthroughs(){
+    for(int j=0;j<3;++j){reachBreakthrough();CHECK(session.escape.breakthroughs==j+1);frames(25);}
+    CHECK(session.escape.state==Escape::Detour);CHECK(session.escape.resolving);
+}
+void escapeTests(){
+    beginRisk();fake::obstacle=false;frames(30);CHECK(session.escape.state==Escape::None);
+    beginRisk();frames(8);CHECK(session.escape.state==Escape::None);
+    fake::a(10).position.x+=3;tick();CHECK(session.escape.state==Escape::None);
+    beginRisk();reachBreakthrough();int calls=fake::navCalls;CHECK(session.appliedStyle==BreakthroughStyle);
+    frames(4);CHECK(fake::navCalls==calls);CHECK(session.escape.breakthroughs==1);
+    fake::obstacle=false;tick();CHECK(session.escape.state==Escape::None);CHECK(session.appliedStyle==CombatStyle);
+    CHECK(session.escape.breakthroughs==1);fake::a(10).position.x+=101;tick();CHECK(!session.escape.anchored);
+    // Pending/invalid probes cannot be used as obstacle evidence, nor spawn endlessly.
+    beginRisk();fake::shapePending=true;frames(30);CHECK(session.escape.probeFault);CHECK(session.escape.breakthroughs==0);
+    beginRisk();fake::shapeStatus=0;frames(30);CHECK(session.escape.breakthroughs==0);
+    // Temporary LongRange must not be mistaken for missing Wander.
+    beginRisk();session.watch.retries=2;Vector3 goal=session.target;threeBreakthroughs();tick();
+    CHECK(!session.escape.resolving);CHECK(session.actualTask==LongRangeTask);CHECK(session.mode==Mode::Wander);
+    CHECK(same(session.target,goal));CHECK(session.watch.retries==2);
+    calls=fake::navCalls;frames(10);CHECK(fake::navCalls==calls);
+    fake::a(10).position=session.escape.temporaryTarget;tick();CHECK(session.actualTask==WanderTask);
+    CHECK(session.watch.retries==2);CHECK(fake::navCalls==calls+1);CHECK(same(session.target,goal));
+    // Distinct nodes and all three failures suppress only local intervention.
+    beginRisk();fake::uniqueNodes=true;threeBreakthroughs();tick();
+    for(int j=0;j<3;++j){
+        CHECK(session.escape.detours==j+1);frames(25);
+        if(j<2)tick();
+    }
+    CHECK(session.escape.state==Escape::Suppressed);CHECK(session.actualTask==WanderTask);
+    CHECK(session.escape.triedNodes.size()==3);calls=fake::navCalls;frames(30);CHECK(fake::navCalls==calls);
+    fake::a(2).task=7;frames(3);CHECK(fake::navCalls==calls+1); // original recovery still works
+    fake::a(10).position.x+=101;tick();CHECK(session.escape.breakthroughs==0);CHECK(session.escape.detours==0);
+    // No available nodes: 3 x 12s bounded parsing then return to main.
+    beginRisk();threeBreakthroughs();fake::nodesLoaded=false;frames(90);
+    CHECK(session.escape.state==Escape::Suppressed);CHECK(session.actualTask==WanderTask);
+    // Temporary goals never credit a tour region or overwrite seed/target/plan.
+    beginRisk(Mode::Tour);goal=session.target;Vector3 seed=session.seed;unsigned visits=session.tour.visited;
+    threeBreakthroughs();tick();fake::a(10).position=session.escape.temporaryTarget;tick();
+    CHECK(same(goal,session.target));CHECK(same(seed,session.seed));CHECK(session.tour.visited==visits);
+    CHECK(session.actualTask==LongRangeTask);
+    // Clear risk while detouring: keep moving to that goal with normal settings.
+    beginRisk();threeBreakthroughs();tick();goal=session.escape.temporaryTarget;fake::wanted=0;
+    for(int i=0;i<26;++i){fake::a(10).position.y+=3;tick();}
+    CHECK(!session.risk.aggressive);CHECK(session.escape.state==Escape::Detour);
+    CHECK(session.appliedStyle==DailyStyle);CHECK(fake::a(2).aggression==0.1f);
+    CHECK(same(goal,session.escape.temporaryTarget));fake::a(10).position=goal;tick();CHECK(session.actualTask==WanderTask);
+    // Movement postpones the 10s stall test, never the 60s total deadline.
+    beginRisk();fake::uniqueNodes=true;threeBreakthroughs();tick();
+    for(int i=0;i<150 && session.escape.detours==1;++i){fake::a(10).position.y+=3;tick();}
+    CHECK(session.escape.detours==2);
+    // Stop/seat/identity changes clear temporary ownership without touching a new driver.
+    beginRisk();threeBreakthroughs();tick();fake::a(1).seat=-1;fake::a(2).seat=0;tick();
+    CHECK(session.phase==Phase::Idle);CHECK(fake::stops==0);CHECK(fake::a(2).ability==0.9f);
+    calls=fake::navCalls;frames(30);CHECK(fake::navCalls==calls);
+    beginRisk();threeBreakthroughs();tick();cancel_bodyguard_drive("test-reset");
+    CHECK(session.escape.probe==0);CHECK(session.escape.triedNodes.empty());CHECK(fake::a(2).aggression==0.1f);
+    // Intentional route replacement is not a shooting conflict; actual-task hashes follow detour.
+    beginRisk();threeBreakthroughs();tick();threat();frames(8);
+    CHECK(session.driver.shotOwned);CHECK(session.passengers[0].shotOwned);CHECK(!session.driver.shotIncompatible);
+    fake::a(10).position=session.escape.temporaryTarget;tick();CHECK(!session.driver.shotIncompatible);
+    CHECK(session.actualTask==WanderTask);
+}
 void menuTests(){
     setup();fake::waypointActive=false;auto* item=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);
     fake::waypointActive=true;auto* again=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);delete again;
@@ -429,7 +509,7 @@ void rolloverTests(){
 }
 int main(){
     try {
-        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();menuTests();rolloverTests();
+        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();menuTests();rolloverTests();
         std::cout<<"PASS: production bodyguard controller, "<<checks<<" assertions; mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }
