@@ -1,4 +1,4 @@
-"""Integrate the frozen review against the pinned ENT source, without touching a game.
+"""Apply the frozen review and maintained ENT fixes without touching a game.
 
 Static data stays English: only display consumers are translated. In particular,
 resource IDs, keyboard GXT keys, comparisons and persisted identifiers stay intact.
@@ -262,6 +262,10 @@ def main():
     replace('features/vehmodmenu.cpp', 'const char* getLocalisedModCategory(int modType)', 'std::string getLocalisedModCategory(int modType)')
     replace('features/vehmodmenu.cpp', 'std::pair<int, const char*>(i, getLocalisedModCategory(i))', 'std::pair<int, std::string>(i, getLocalisedModCategory(i))')
     replace('features/teleportation.cpp','item->caption = VOV_LOCATIONS[categoryIndex][i].text;', 'item->caption = tr_caption("TeleportLocation", VOV_LOCATIONS[categoryIndex][i].text);')
+    # Consider the empty driver seat (-1) before passenger seats (0 and up).
+    replace('features/bodyguards.cpp',
+            'for (int i = 0; i < VEHICLE::GET_VEHICLE_MAX_NUMBER_OF_PASSENGERS(veh); i++) {\n\t\t\t\t\tif (VEHICLE::IS_VEHICLE_SEAT_FREE(veh, i, FALSE)) {',
+            'for (int i = -1; i < VEHICLE::GET_VEHICLE_MAX_NUMBER_OF_PASSENGERS(veh); i++) {\n\t\t\t\t\tif (VEHICLE::IS_VEHICLE_SEAT_FREE(veh, i, FALSE)) {')
     # Localized titles use the body font; pagination keeps its original font.
     replace('ui_support/menu_functions.h',
             '// text upper part\n\tHUD::SET_TEXT_FONT(fontHeader);',
