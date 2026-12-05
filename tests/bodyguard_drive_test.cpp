@@ -46,6 +46,7 @@ struct Actor {
 std::map<int,Actor> actors;
 Tick time=0;
 bool waypointActive=true, held=false, driveable=true, carModel=true, legacyBusy=false;
+bool onRoad=true;
 bool nodesLoaded=true, nodeFound=true, ambiguous=false, shotKnocksOut=false, attachWorks=true;
 int nodeFlags=0;
 float nodeHeightOffset=0, speed=10, cruiseSpeed=0;
@@ -119,6 +120,7 @@ int GET_BLIP_INFO_ID_TYPE(Blip){return 4;}
 Vector3 GET_BLIP_INFO_ID_COORD(Blip){return fake::marker;}
 }
 namespace PATH {
+bool IS_POINT_ON_ROAD(float,float,float,Vehicle){return fake::onRoad;}
 bool REQUEST_PATH_NODES_IN_AREA_THIS_FRAME(float,float,float,float){return fake::nodesLoaded;}
 bool ARE_NODES_LOADED_FOR_AREA(float,float,float,float){return fake::nodesLoaded;}
 int GET_NTH_CLOSEST_VEHICLE_NODE_ID(float x,float y,float z,int n,int,float,float){
@@ -173,7 +175,7 @@ void setup(Mode mode=Mode::Destination) {
     fake::player=1; fake::time=100; fake::waypointActive=true; fake::held=false;
     fake::driveable=true;fake::carModel=true;fake::legacyBusy=false;fake::nodesLoaded=true;
     fake::nodeFound=true;fake::ambiguous=false;fake::shotKnocksOut=false;fake::attachWorks=true;
-    fake::nodeFlags=0;fake::nodeHeightOffset=0;fake::speed=10;fake::random=0;
+    fake::onRoad=true;fake::nodeFlags=0;fake::nodeHeightOffset=0;fake::speed=10;fake::random=0;
     fake::marker={1000,1000,30};fake::queried={};
     fake::navCalls=fake::wanderCalls=fake::stops=fake::shots=fake::clears=fake::styleChanges=0;
     fake::targets.clear();fake::logs.clear();fake::messages.clear();
@@ -275,9 +277,9 @@ void nodeAndTourTests(){
     while(session.phase!=Phase::Idle && session.phase!=Phase::Stopping && failures++<30) failedLeg("injected");
     CHECK(failures<30);CHECK(session.tour.visited==0);CHECK(session.phase==Phase::Stopping);
     begin(Mode::Tour);fake::nodesLoaded=false;failedLeg("injected");tick(12000);
-    CHECK(session.tour.visited==0);CHECK(session.phase==Phase::Stopping); // not falsely complete
+    CHECK(session.tour.visited==0);CHECK(session.phase==Phase::Resolving); // loading failure tries another candidate
     setup(Mode::Wander);fake::waypointActive=false;start();tick();CHECK(fake::wanderCalls==1);CHECK(session.phase==Phase::Driving);
-    tick(600000);CHECK(fake::wanderCalls==1); // cruise has no distance watchdog
+    tick(301000);CHECK(fake::wanderCalls==2); // bounded stationary cruise recovery
 }
 void combatTests(){
     begin();threat();tick(3000);CHECK(session.combat);CHECK(fake::shots==2);CHECK(fake::navCalls==1);
@@ -293,10 +295,57 @@ void combatTests(){
     begin();threat();fake::a(2).attached=true;tick(3000);CHECK(!session.driver.shotOwned);
     cancel_bodyguard_drive("reset");CHECK(fake::a(2).attached); // did not clear foreign attachment
     begin();threat();fake::shotKnocksOut=true;tick(3000);tick(3000);tick();tick();
-    CHECK(fake::navCalls==2);CHECK(session.driver.shotDisabled);CHECK(same(fake::targets[0],fake::targets[1]));
+    CHECK(fake::navCalls==2);CHECK(session.driver.shotIncompatible);CHECK(same(fake::targets[0],fake::targets[1]));
     int shots=fake::shots;tick(6000);CHECK(fake::shots==shots);CHECK(fake::navCalls==2);
     begin();threat();tick(3000);bodyguard_drive_before_dismiss(3);CHECK(session.phase==Phase::Driving);CHECK(fake::a(3).task==3);
     CHECK(!fake::a(3).flags[17]);CHECK(fake::a(2).attached);
+}
+void revisionTests(){
+    // All-loading tour is bounded (6 regions x 2 points x 2 passes); never visited.
+    setup(Mode::Tour);fake::nodesLoaded=false;start();
+    int n=0;
+    while(session.phase==Phase::Resolving && n<30){tick(12000);++n;CHECK(session.tour.visited==0);}
+    CHECK(n==24);CHECK(session.phase==Phase::Idle);CHECK(fake::navCalls==0);
+    setup(Mode::Tour);fake::nodesLoaded=false;start();int r=session.tour.region,p=session.tour.point;
+    tick(12000);CHECK(session.tour.region==r);CHECK(session.tour.point!=p);
+    fake::nodesLoaded=true;tick();CHECK(session.phase==Phase::Driving);CHECK(session.tour.visited==0);
+    // Road-at-target alone is insufficient for arrival.
+    begin(Mode::Tour);fake::a(10).position=session.target;fake::onRoad=false;tick();CHECK(session.tour.visited==0);
+    fake::onRoad=true;fake::nodeHeightOffset=4;tick();CHECK(session.tour.visited==0);
+    fake::nodeHeightOffset=0;fake::nodeFlags=1;tick();CHECK(session.tour.visited==0);
+    fake::nodeFlags=0;tick();CHECK(session.tour.visited!=0);
+    begin(Mode::Wander);tick(299000);CHECK(fake::navCalls==1);
+    for(int i=0;i<3;++i){tick(301000);CHECK(fake::navCalls==i+2);CHECK(session.phase==Phase::Driving);}
+    tick(301000);CHECK(session.phase==Phase::Stopping);CHECK(fake::navCalls==4);
+    begin(Mode::Wander);tick(200000);fake::a(10).position.x+=40;tick();tick(200000);CHECK(fake::navCalls==1);
+    // A task observed running can finish naturally: wait for the next combat.
+    begin();threat();tick(3000);tick();fake::a(2).attached=false;tick(3000);
+    CHECK(session.driver.waitNextCombat);CHECK(!session.driver.shotIncompatible);int count=fake::shots;
+    tick(15000);CHECK(fake::shots==count);
+    fake::a(8).combatTarget=0;tick();threat();tick();CHECK(session.driver.shotOwned);CHECK(fake::shots>count);
+    // Never-attached shots retry on a cooldown, with three total failed attempts.
+    begin();threat();fake::attachWorks=false;tick(3000);tick(3000);
+    CHECK(session.driver.shotFailures==1);CHECK(!session.driver.shotIncompatible);
+    count=fake::shots;tick(9000);CHECK(fake::shots==count);tick(1000);CHECK(fake::shots==count+1);
+    tick(3000);tick(10000);tick(3000);CHECK(session.driver.shotFailures==3);
+    count=fake::shots;tick(30000);CHECK(fake::shots==count);CHECK(fake::navCalls==1);
+    fake::a(8).combatTarget=0;tick();CHECK(session.driver.shotFailures==0);
+    fake::attachWorks=true;threat();tick();CHECK(session.driver.shotOwned);
+    // Unrelated navigation loss is not proof of shot incompatibility.
+    begin();threat();tick(3000);tick();fake::a(2).task=7;tick(6000);tick();tick();
+    CHECK(!session.driver.shotIncompatible);CHECK(fake::navCalls==2);
+    // Evidence from a transient primary replacement expires once navigation returns.
+    begin();threat();fake::shotKnocksOut=true;tick(3000);tick();CHECK(session.driver.shotConflict);
+    fake::a(2).taskHash=LongRangeTask;fake::a(2).task=1;tick();CHECK(!session.driver.shotConflict);
+    tick(3000);CHECK(!session.driver.shotIncompatible);
+    // Driver conflict fallback leaves passenger shooting alive.
+    begin();threat();fake::shotKnocksOut=true;tick(3000);tick(3000);tick();tick();
+    CHECK(session.driver.shotIncompatible);CHECK(session.passengers[0].shotOwned);
+    fake::a(8).combatTarget=0;tick();threat();tick(10000);CHECK(!session.driver.shotOwned);
+    CHECK(session.passengers[0].shotOwned);
+    // Pending cooldowns cannot restart after cancellation/player takeover.
+    begin();threat();fake::attachWorks=false;tick(3000);tick(3000);count=fake::shots;
+    cancel_bodyguard_drive("reset");tick(20000);CHECK(fake::shots==count);CHECK(session.phase==Phase::Idle);
 }
 void menuTests(){
     setup();fake::waypointActive=false;auto* item=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);
@@ -318,7 +367,7 @@ void rolloverTests(){
 }
 int main(){
     try {
-        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();menuTests();rolloverTests();
+        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();menuTests();rolloverTests();
         std::cout<<"PASS: production bodyguard controller, "<<checks<<" assertions; mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }

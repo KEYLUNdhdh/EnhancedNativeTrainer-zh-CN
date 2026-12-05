@@ -35,12 +35,18 @@ struct Guard {
     bool saved[4]{};
     bool flagsOwned = false;
     bool shotOwned = false;
-    bool shotDisabled = false;
+    bool shotIncompatible = false;
+    bool shotSeen = false;
+    bool waitNextCombat = false;
+    bool shotConflict = false;
+    int shotFailures = 0;
+    Tick shotCooldownAt = 0;
     Ped target = 0;
     Tick shotAt = 0;
     bool fireObserved = false;
 };
 struct NextLeg {
+    Tick requestedAt = 0;
     bool planned = false;
     bool ready = false;
     Tour tour;
@@ -172,8 +178,6 @@ void clearShot(Guard& g) {
             // This removes only our under-driving task, never navigation.
             if (TASK::IS_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(g.ped))
                 TASK::CLEAR_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(g.ped);
-            else if (!activeTask(g.ped, session.mode == Mode::Wander ? WanderTask : LongRangeTask))
-                g.shotDisabled = true;
         } else if (activeTask(g.ped, DriveByTask)) {
             // Passenger shots are primary tasks. Clear only the task we issued,
             // while its exact guard, car, seat and script task still match.
@@ -183,6 +187,7 @@ void clearShot(Guard& g) {
     g.shotOwned = false;
     g.target = 0;
     g.fireObserved = false;
+    g.shotSeen = false;
 }
 void release() {
     clearShot(session.driver);
@@ -255,6 +260,12 @@ RoadResult resolveRoad(const Vector3& seed, bool knownHeight, Vector3& road) {
     if (ambiguous) return RoadResult::Ambiguous;
     return found ? RoadResult::Ready : RoadResult::NoRoad;
 }
+bool onTourRoad(const Vector3& pos) {
+    if (!PATH::IS_POINT_ON_ROAD(pos.x,pos.y,pos.z,session.vehicle)) return false;
+    Vector3 road{};
+    if (resolveRoad(pos,true,road)!=RoadResult::Ready) return false;
+    return horizontal(pos,road)<=12.0f && std::fabs(pos.z-road.z)<=3.0f;
+}
 void setTourSeed() {
     session.next = NextLeg{};
     const auto& p = TourPoints[session.tour.region][session.tour.point];
@@ -305,11 +316,12 @@ void prepareNextLeg(const Vector3& pos) {
         planned.arrive();
         if (!selectRegion(planned,pos)) return;
         session.next.planned=true;
+        session.next.requestedAt=now();
         session.next.tour=planned;
         const auto& p=TourPoints[planned.region][planned.point];
         session.next.seed.x=p.x;session.next.seed.y=p.y;session.next.seed.z=p.z;
     }
-    if (!session.next.ready) {
+    if (!session.next.ready && elapsed(now(),session.next.requestedAt)<ResolveTimeout) {
         requestRoad(session.next.seed);
         session.next.ready=resolveRoad(session.next.seed,true,session.next.target)==RoadResult::Ready;
     }
@@ -372,7 +384,14 @@ Ped findThreat() {
 }
 bool armed(Ped ped) { return c_armed && WEAPON::IS_PED_ARMED(ped,4); }
 void updateShot(Guard& g, Ped target) {
-    if (!inSeat(g) || !target || !armed(g.ped) || g.shotDisabled) { clearShot(g); return; }
+    if (!target) {
+        clearShot(g);
+        g.shotFailures=0; g.waitNextCombat=false;
+        return;
+    }
+    if (!inSeat(g) || !armed(g.ped) || g.shotIncompatible) { clearShot(g); return; }
+    if (g.waitNextCombat || g.shotFailures>=3 ||
+        (g.shotFailures && elapsed(now(),g.shotCooldownAt)<10000)) return;
     if (g.shotOwned) {
         if (!g.fireObserved && PED::IS_PED_SHOOTING(g.ped)) {
             // Diagnostics distinguish an issued task from a native shooting
@@ -386,10 +405,23 @@ void updateShot(Guard& g, Ped target) {
             g.fireObserved=true;
         }
         bool present = g.seat == -1 ? TASK::IS_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(g.ped) != 0 : activeTask(g.ped,DriveByTask);
+        if (present) g.shotSeen=true;
+        // Strong conflict evidence: our just-issued shot is now the primary
+        // task in place of the previously verified navigation task. Task loss
+        // alone is not enough to attribute an interruption to shooting.
+        if (g.seat == -1 && activeTask(g.ped,session.mode==Mode::Wander ? WanderTask : LongRangeTask))
+            g.shotConflict=false;
+        if (g.seat == -1 && elapsed(now(),g.shotAt)<=5000 &&
+            !activeTask(g.ped,session.mode==Mode::Wander ? WanderTask : LongRangeTask) &&
+            activeTask(g.ped,DriveByTask)) g.shotConflict=true;
         if (!present && elapsed(now(),g.shotAt) >= IssueInterval) {
+            if (g.shotConflict) return; // navigation recovery owns this case
+            bool completed=g.shotSeen;
             clearShot(g);
-            g.shotDisabled = true;
-            logEvent(g.seat == -1 ? "driver-shot-not-attached" : "passenger-shot-unavailable");
+            if (g.seat != -1) restoreFlags(g);
+            if (completed) g.waitNextCombat=true;
+            else { ++g.shotFailures; g.shotCooldownAt=now(); }
+            logEvent(completed ? "shot-ended-await-next-combat" : "shot-unavailable-cooldown");
             return;
         }
         if (g.target != target) {
@@ -409,6 +441,7 @@ void updateShot(Guard& g, Ped target) {
     g.shotOwned = true;
     g.target = target;
     g.shotAt = now();
+    g.shotConflict = false;
     logEvent(g.seat == -1 ? "driver-shot-issued" : "passenger-shot-issued");
 }
 void combatTick() {
@@ -551,7 +584,7 @@ void maintain_bodyguard_drive() {
         return;
     }
     if (session.phase == Phase::Resolving) requestRoad(session.seed);
-    if (session.phase == Phase::Driving && session.next.planned && !session.next.ready) requestRoad(session.next.seed);
+    if (session.phase == Phase::Driving && session.next.planned && !session.next.ready && elapsed(now(),session.next.requestedAt)<ResolveTimeout) requestRoad(session.next.seed);
     Tick time=now();
     if (elapsed(time,session.checked)<CheckInterval) return;
     session.checked=time;
@@ -573,9 +606,12 @@ void maintain_bodyguard_drive() {
         RoadResult result=resolveRoad(session.seed,session.knownHeight,road);
         if (result==RoadResult::Ready) { session.target=road; issueDrive(true); return; }
         if (result==RoadResult::Loading) {
+            session.roadMisses=0;
             // Streaming failure is never scored as a bad/visited region.
-            if (elapsed(time,session.phaseAt)>=ResolveTimeout)
-                finishWithError(tr("BodyguardDrive.NodesLoading", "Road nodes did not load. Try again when the area is available."),"nodes-loading-timeout");
+            if (elapsed(time,session.phaseAt)>=ResolveTimeout) {
+                if (session.mode==Mode::Tour) failedLeg("nodes-loading-timeout");
+                else finishWithError(tr("BodyguardDrive.NodesLoading", "Road nodes did not load. Try again when the area is available."),"nodes-loading-timeout");
+            }
         } else if (++session.roadMisses>=3) {
             if (session.mode==Mode::Tour) failedLeg(result==RoadResult::Ambiguous ? "ambiguous-road-layer" : "no-road-node");
             else finishWithError(result==RoadResult::Ambiguous ? tr("BodyguardDrive.AmbiguousRoad", "Road elevation is ambiguous. Mark a clear ground-level road.") : tr("BodyguardDrive.NoRoad", "No suitable paved road was found near the destination."),"destination-unresolved");
@@ -588,7 +624,7 @@ void maintain_bodyguard_drive() {
     if (session.mode==Mode::Tour && atTarget(pos,PassRadius)) {
         Vector3 local{};
         RoadResult result=resolveRoad(session.target,true,local);
-        if (result==RoadResult::Ready && horizontal(local,session.target)<=30 && std::fabs(local.z-session.target.z)<=HeightTolerance) {
+        if (result==RoadResult::Ready && horizontal(local,session.target)<=30 && std::fabs(local.z-session.target.z)<=HeightTolerance && onTourRoad(pos)) {
             logEvent("region-passed");
             if ((session.tour.visited | (1u << session.tour.region)) == (1u << RegionCount)-1)
                 logEvent("round-complete"); // completed round number before rollover
@@ -608,6 +644,20 @@ void maintain_bodyguard_drive() {
         }
         // Remain unvisited while local verification is unavailable.
     }
+    if (session.mode==Mode::Wander) {
+        if (horizontal(pos,session.progressPosition)>30) {
+            session.progressPosition=pos; session.progressAt=time;
+        }
+        if (elapsed(time,session.progressAt)>300000 && elapsed(time,session.watch.issued)>=IssueInterval) {
+            if (session.watch.retries>=MaxRetries) { failedLeg("wander-stall-exhausted"); return; }
+            ++session.watch.retries;
+            clearShot(session.driver);
+            logEvent("wander-stall-retry");
+            issueDrive(false);
+            session.progressPosition=pos; session.progressAt=time;
+            return;
+        }
+    }
     if (session.mode!=Mode::Wander) {
         float distance=horizontal(pos,session.target);
         if (distance < session.bestDistance-20 || horizontal(pos,session.progressPosition)>30) {
@@ -621,8 +671,13 @@ void maintain_bodyguard_drive() {
     Recovery recovery=session.watch.observe(time,TASK::GET_SCRIPT_TASK_STATUS(session.driver.ped,hash));
     if (recovery!=Recovery::None && session.driver.shotOwned) {
         clearShot(session.driver);
-        session.driver.shotDisabled=true;
-        logEvent("driver-shot-disabled-navigation-lost");
+        if (session.driver.shotConflict) {
+            session.driver.shotIncompatible=true;
+            logEvent("driver-shot-incompatible-primary-replacement");
+        } else {
+            ++session.driver.shotFailures; session.driver.shotCooldownAt=time;
+            logEvent("navigation-lost-shot-cooldown");
+        }
     }
     if (recovery==Recovery::Exhausted) { failedLeg("task-retries-exhausted"); return; }
     if (recovery==Recovery::Reissue) { issueDrive(false); return; }

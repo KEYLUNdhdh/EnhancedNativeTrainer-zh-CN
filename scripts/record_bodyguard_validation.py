@@ -38,7 +38,7 @@ def main():
     assert len(state)==1
     toolchain = dict(p.split('=',1) for p in state[0].read_text(encoding='utf-8-sig').splitlines()[0].split(':') if '=' in p)
     report = dict(
-        feature='ENT bodyguard driving', status='offline_verified_in_game_pending',
+        feature='ENT bodyguard driving', revision_base='0a1add3f51730730b35e73ff5b5c4d3b17cc19ba', fixed_issues=['P01','P03','P04','P06'], status='offline_verified_in_game_pending',
         recorded_at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),
         branch=subprocess.check_output(['git','-C',str(ROOT),'branch','--show-current'],text=True).strip(),
         localization_base='d590d305933c7d68698c5cdb6827193428780919',upstream_commit=repro['upstream_commit'],

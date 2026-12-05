@@ -1,7 +1,14 @@
 {
   "feature": "ENT bodyguard driving",
+  "revision_base": "0a1add3f51730730b35e73ff5b5c4d3b17cc19ba",
+  "fixed_issues": [
+    "P01",
+    "P03",
+    "P04",
+    "P06"
+  ],
   "status": "offline_verified_in_game_pending",
-  "recorded_at": "2026-12-05T21:02:52.364876+08:00",
+  "recorded_at": "2026-12-05T21:23:29.573234+08:00",
   "branch": "codex/bodyguard-driving",
   "localization_base": "d590d305933c7d68698c5cdb6827193428780919",
   "upstream_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
@@ -18,9 +25,9 @@
     "errors": 0,
     "warnings": 0,
     "asi": "build/source/EnhancedNativeTrainer/bin/Release/EnhancedNativeTrainer.asi",
-    "bytes": 12569088,
-    "sha256": "c19f6aa1276d766d78c21ab243023a700cb4e7d459698c4315eed8b6a0f9c8c7",
-    "log_sha256": "7a09229a6fbdc7463d413a64a68ef2eb39372a774e607d0d636df3448be0d0cf"
+    "bytes": 12569600,
+    "sha256": "73a33d770a21e141fc971c5c08c32684351fc53ab1517b9de2fed6969ee5ae78",
+    "log_sha256": "f0633a40ac5d74e04b51c9d596705b86aa48e5abff2fad06516044f4d37f9647"
   },
   "static_validation": {
     "status": "passed",
@@ -42,35 +49,35 @@
   },
   "translation_test": {
     "files": {
-      "tests/translation_test.cpp": "f18b703a44211686970fa4f0282ae29a3376e9737c9ea88b295f2ef1579299eb",
-      "localization/translation.ini": "f3808e20a1227cb0fdc370bf806bde4e81d4be7396fa28ef5444b0f48b33727f",
       "build/source/EnhancedNativeTrainer/src/io/translation.cpp": "cebeef1cf73195f0be3f6cf52055e56bd0255f06232d816cd02512a056e4eb49",
+      "localization/translation.ini": "f3808e20a1227cb0fdc370bf806bde4e81d4be7396fa28ef5444b0f48b33727f",
+      "tests/translation_test.cpp": "f18b703a44211686970fa4f0282ae29a3376e9737c9ea88b295f2ef1579299eb",
       "build/source/EnhancedNativeTrainer/src/io/translation.h": "778e557977d2b426b4ce147f76db6d73a1b0d549daa1133699fad2df21570e58"
     },
     "status": "passed"
   },
   "bodyguard_controller_test": {
-    "result": "PASS: production bodyguard controller, 244 assertions; mocked natives, no in-game validation",
+    "result": "PASS: production bodyguard controller, 323 assertions; mocked natives, no in-game validation",
     "status": "passed",
-    "game_validation": "not_run",
     "files": {
-      "features/bodyguard_drive/bodyguard_drive.cpp": "e3674753a9ec5d638ecb9676057e007dad9af71350dd10ba7592249061b19397",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.h": "323f2faf426b8ee92d5516f476c92b22b50866ac4834198b5c1df065d081bb8b",
+      "features/bodyguard_drive/bodyguard_drive_policy.h": "89738d80a82c6bdcf29d13eae7de59624bb68fbbc148bb1952878cb74aeed965",
+      "build/source/EnhancedNativeTrainer/src/features/teleportation.cpp": "31b508e81e8942ff97601e136b46e64ac9cb0c78a9b326b2dd8e6990561a0f25",
+      "scripts/integrate_bodyguard_drive.py": "8aafd68c2d8baea34ef1a4a3ea8afc8c11aaae567cf37e9b991973410ee5172b",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "2e4a961543308004209144d2bc5254370d6125e9a94147150c9ffe530e21440b",
       "scripts/check_bodyguard_drive.py": "a8191d4370f5295d532d8bc96b19edbed95615a8e01c3865616f127a28b178e8",
+      "features/bodyguard_drive/bodyguard_drive.cpp": "2e4a961543308004209144d2bc5254370d6125e9a94147150c9ffe530e21440b",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "bb1d9cfb57b9260402ff9a9bc1fb810029bdbbd27f9283a8f93f1bc84684ce18",
+      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "7d96a9aa4d08163444f3a95cc985f02012ca2a5c8638fdb9a2950cef66145124",
+      "tests/bodyguard_drive_test.cpp": "158492cd04503affc4c2c2b39e6922e39f4fd2bef197d2ab863fbf0289fd9943",
+      "scripts/test_bodyguard_drive.ps1": "f07ad207220ad11aa3ff9729294687b9bb29aee13cf7dd39bd283632adc88b4f",
       "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_policy.h": "89738d80a82c6bdcf29d13eae7de59624bb68fbbc148bb1952878cb74aeed965",
       "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_points.h": "66010def1de8528ff527e7d983489571b603c5a8a15169e5c4192838516ed9cd",
-      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "7d96a9aa4d08163444f3a95cc985f02012ca2a5c8638fdb9a2950cef66145124",
-      "features/bodyguard_drive/tour_points.json": "a95329a0b3c5bbbcd45f72b020adfcbb5db64b64f0a0c094352a2e15d9140416",
-      "features/bodyguard_drive/bodyguard_drive_policy.h": "89738d80a82c6bdcf29d13eae7de59624bb68fbbc148bb1952878cb74aeed965",
-      "tests/bodyguard_drive_test.cpp": "f9c239960e42bd1202792844d89c1732fde7350141d139a850b815da9d722227",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.h": "323f2faf426b8ee92d5516f476c92b22b50866ac4834198b5c1df065d081bb8b",
-      "scripts/integrate_bodyguard_drive.py": "8aafd68c2d8baea34ef1a4a3ea8afc8c11aaae567cf37e9b991973410ee5172b",
-      "build/source/EnhancedNativeTrainer/src/features/teleportation.cpp": "31b508e81e8942ff97601e136b46e64ac9cb0c78a9b326b2dd8e6990561a0f25",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "e3674753a9ec5d638ecb9676057e007dad9af71350dd10ba7592249061b19397",
       "features/bodyguard_drive/bodyguard_drive.h": "323f2faf426b8ee92d5516f476c92b22b50866ac4834198b5c1df065d081bb8b",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "bb1d9cfb57b9260402ff9a9bc1fb810029bdbbd27f9283a8f93f1bc84684ce18",
-      "scripts/test_bodyguard_drive.ps1": "f07ad207220ad11aa3ff9729294687b9bb29aee13cf7dd39bd283632adc88b4f",
-      "scripts/integrate.py": "b6c3eacc5bc2a64806b9d793ce1cc0161200a623c2167a52259c6465928d2039"
-    }
+      "scripts/integrate.py": "b6c3eacc5bc2a64806b9d793ce1cc0161200a623c2167a52259c6465928d2039",
+      "features/bodyguard_drive/tour_points.json": "a95329a0b3c5bbbcd45f72b020adfcbb5db64b64f0a0c094352a2e15d9140416"
+    },
+    "game_validation": "not_run"
   },
   "reproducibility": {
     "status": "passed",
@@ -80,7 +87,7 @@
     "patch_replay_byte_identical": true,
     "clean_pin_generation_byte_identical": true,
     "real_index_preserved": true,
-    "patch_sha256": "c3605753dda7ef347f181fc285721099ae2f7a8e29e2aeea71a4192c0cc75b2a",
+    "patch_sha256": "fb88d988168778cd01a093d95f7781bedf97e25c195c03e9892fe4b507f69caa",
     "files": {
       "EnhancedNativeTrainer/src/features/aimbot_esp.cpp": "01955a031d2eb3a09873cb0b19c0c44dec25a599e469821fe9b97feb1ad33934",
       "EnhancedNativeTrainer/src/features/airbrake.cpp": "e42f794a6f165914beab740754fe1dd3eef31dd7f25cf0334d9f50860776209e",
@@ -111,14 +118,14 @@
       "EnhancedNativeTrainer/src/io/translation.h": "778e557977d2b426b4ce147f76db6d73a1b0d549daa1133699fad2df21570e58",
       "EnhancedNativeTrainer/src/ui_support/menu_functions.cpp": "508b088c65a81edc33483feffd5a89e9082e0503015cce8cf9053b2f6b5dac76",
       "EnhancedNativeTrainer/src/ui_support/menu_functions.h": "e1ffadae50cac06947a245646ad0975b9ecc9af932a834c500e828d3b2023e2a",
-      "EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "e3674753a9ec5d638ecb9676057e007dad9af71350dd10ba7592249061b19397",
+      "EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "2e4a961543308004209144d2bc5254370d6125e9a94147150c9ffe530e21440b",
       "EnhancedNativeTrainer/src/features/bodyguard_drive.h": "323f2faf426b8ee92d5516f476c92b22b50866ac4834198b5c1df065d081bb8b",
       "EnhancedNativeTrainer/src/features/bodyguard_drive_policy.h": "89738d80a82c6bdcf29d13eae7de59624bb68fbbc148bb1952878cb74aeed965",
       "EnhancedNativeTrainer/src/features/bodyguard_drive_points.h": "66010def1de8528ff527e7d983489571b603c5a8a15169e5c4192838516ed9cd",
       "EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj": "a047d27d317632f6045e8073e772399d5d19f8ccead0602b7e22dc31db445ec7",
       "EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters": "265951370f3d442bf881ac90aeae61245f53752145b654343bd106c34cdbbc0c"
     },
-    "verification_tree": "build\\patch-verification-7e334fc7a58943d998a549e3e56c4b36"
+    "verification_tree": "build\\patch-verification-2faf3bf1e2ce469da6b752e910478c48"
   },
   "translation_keys": 2172,
   "bodyguard_translation_keys": 24,
