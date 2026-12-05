@@ -38,7 +38,7 @@ def main():
     assert len(state)==1
     toolchain = dict(p.split('=',1) for p in state[0].read_text(encoding='utf-8-sig').splitlines()[0].split(':') if '=' in p)
     report = dict(
-        feature='ENT bodyguard driving', revision_base='0a1add3f51730730b35e73ff5b5c4d3b17cc19ba', fixed_issues=['P01','P03','P04','P06'], status='offline_verified_in_game_pending',
+        feature='ENT bodyguard driving', revision_base='6d0479d0b90c992e41d4487d2c0863485d1df51b', fixed_issues=['P08','P10'], status='offline_verified_in_game_pending',
         recorded_at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),
         branch=subprocess.check_output(['git','-C',str(ROOT),'branch','--show-current'],text=True).strip(),
         localization_base='d590d305933c7d68698c5cdb6827193428780919',upstream_commit=repro['upstream_commit'],
@@ -49,7 +49,7 @@ def main():
         translation_keys=static['ini_keys'],bodyguard_translation_keys=24,
         game_validation='not_run',tour_points_in_game_verified=0,tour_points_total=12,
         game_installation_modified=False,release_package_created=False,remote_pushed=False,
-        pending=['in-game road reachability for all 12 points','two complete observed tour rounds',
+        pending=['P09 attachment versus execution versus visible fire; deferred to game testing', 'P02 native combat perception, including a lone driver and unreturned attacks', 'P05 complex loop detection deferred', 'in-game road reachability for all 12 points','two complete observed tour rounds',
                  'driver and passenger firing compatibility','smooth stopping and continuous leg transitions',
                  'real keyboard/controller/menu behavior','in-game invalidation and both chauffeur conflict orders'])
     path = ROOT/'validation/bodyguard-driving-report.json'

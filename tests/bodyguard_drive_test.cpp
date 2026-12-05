@@ -347,6 +347,53 @@ void revisionTests(){
     begin();threat();fake::attachWorks=false;tick(3000);tick(3000);count=fake::shots;
     cancel_bodyguard_drive("reset");tick(20000);CHECK(fake::shots==count);CHECK(session.phase==Phase::Idle);
 }
+void resolvingCombatAndWeaponTests(){
+    // Use the real transition into a next-leg resolve with the old route alive.
+    begin(Mode::Tour);threat();tick(3000);CHECK(session.passengers[0].shotOwned);
+    failedLeg("test-next-leg");fake::nodesLoaded=false;tick();
+    CHECK(session.phase==Phase::Resolving);CHECK(session.driver.shotOwned);
+    CHECK(session.passengers[0].shotOwned);CHECK(fake::navCalls==1);
+    fake::a(8).dead=true;tick();
+    CHECK(!session.driver.shotOwned);CHECK(!session.passengers[0].shotOwned);
+    CHECK(!fake::a(3).flags[17]);CHECK(!session.combat);
+    // A fresh enemy is acquired by the passenger while the driver's task is gone.
+    fake::a(8).dead=false;fake::a(2).task=7;threat();tick();
+    CHECK(session.passengers[0].shotOwned);CHECK(!session.driver.shotOwned);
+    CHECK(fake::navCalls==1);
+    fake::a(8).combatTarget=0;fake::a(1).combatTarget=9;
+    fake::a(9)=fake::a(8);fake::a(9).combatTarget=1;tick();
+    CHECK(session.passengers[0].target==9);CHECK(session.phase==Phase::Resolving);
+    // Cadence and fallback: repeated timeouts still maintain passenger cleanup.
+    int shots=fake::shots;tick(1);CHECK(fake::shots==shots);
+    tick(12000);CHECK(session.phase==Phase::Resolving);
+    fake::a(9).dead=true;tick();CHECK(!session.passengers[0].shotOwned);
+    fake::nodesLoaded=true;tick();CHECK(session.phase==Phase::Driving);
+    CHECK(fake::navCalls==2);
+    // Initial failed resolution never seizes existing tasks or changes flags.
+    setup(Mode::Tour);fake::nodesLoaded=false;threat();start();tick(3000);
+    CHECK(fake::shots==0);CHECK(fake::a(2).flags.empty());CHECK(fake::a(3).flags.empty());
+    // Waiting/dormant navigation is not sufficient to add driver fire in resolve.
+    for(int state : {0,2,3,7}) {
+        begin(Mode::Tour);failedLeg("test-next-leg");fake::nodesLoaded=false;
+        fake::a(2).task=state;threat();tick(3000);
+        CHECK(!session.driver.shotOwned);CHECK(session.passengers[0].shotOwned);
+        cancel_bodyguard_drive("test-stop");shots=fake::shots;tick(15000);
+        CHECK(session.phase==Phase::Idle);CHECK(fake::shots==shots);
+    }
+    begin(Mode::Tour);failedLeg("test-next-leg");fake::nodesLoaded=false;threat();tick(3000);
+    CHECK(session.driver.shotOwned);fake::a(1).seat=-1;fake::a(2).seat=0;
+    shots=fake::shots;tick();CHECK(session.phase==Phase::Idle);CHECK(fake::stops==0);
+    tick(15000);CHECK(fake::shots==shots);
+    // Original collective weapon switch + actual gun possession truth table.
+    for(bool feature : {false,true}) for(bool collective : {false,true}) for(bool gun : {false,true}) {
+        setup();featureAddRemoveWeapon=feature;c_armed=collective;fake::a(2).armed=gun;
+        CHECK(armed(2)==((!feature || collective) && gun));
+    }
+    begin();threat();featureAddRemoveWeapon=true;c_armed=false;tick(3000);CHECK(fake::shots==0);
+    featureAddRemoveWeapon=false;tick();CHECK(session.driver.shotOwned);CHECK(session.passengers[0].shotOwned);
+    featureAddRemoveWeapon=true;tick();CHECK(!session.driver.shotOwned);CHECK(!session.passengers[0].shotOwned);
+    c_armed=true;tick();CHECK(session.driver.shotOwned);CHECK(session.passengers[0].shotOwned);
+}
 void menuTests(){
     setup();fake::waypointActive=false;auto* item=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);
     fake::waypointActive=true;auto* again=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);delete again;
@@ -367,7 +414,7 @@ void rolloverTests(){
 }
 int main(){
     try {
-        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();menuTests();rolloverTests();
+        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();menuTests();rolloverTests();
         std::cout<<"PASS: production bodyguard controller, "<<checks<<" assertions; mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }

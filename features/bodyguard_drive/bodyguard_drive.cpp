@@ -12,6 +12,7 @@
 
 extern std::vector<Ped> spawnedENTBodyguards;
 extern bool stop_b;
+extern bool featureAddRemoveWeapon;
 extern bool requireRefreshOfBodyguardMainMenu;
 
 namespace {
@@ -382,7 +383,7 @@ Ped findThreat() {
     for (const auto& g : session.passengers) if (hostile(g.target)) return g.target;
     return 0;
 }
-bool armed(Ped ped) { return c_armed && WEAPON::IS_PED_ARMED(ped,4); }
+bool armed(Ped ped) { return (!featureAddRemoveWeapon || c_armed) && WEAPON::IS_PED_ARMED(ped,4); }
 void updateShot(Guard& g, Ped target) {
     if (!target) {
         clearShot(g);
@@ -390,6 +391,14 @@ void updateShot(Guard& g, Ped target) {
         return;
     }
     if (!inSeat(g) || !armed(g.ped) || g.shotIncompatible) { clearShot(g); return; }
+    // Between tour legs, only attach/update driver shooting while our previous
+    // navigation is actually performing. Passengers have independent tasks.
+    if (g.seat == -1 && session.phase == Phase::Resolving &&
+        (!session.navigationOwned || TASK::GET_SCRIPT_TASK_STATUS(g.ped,
+            session.mode == Mode::Wander ? WanderTask : LongRangeTask) != 1)) {
+        clearShot(g);
+        return;
+    }
     if (g.waitNextCombat || g.shotFailures>=3 ||
         (g.shotFailures && elapsed(now(),g.shotCooldownAt)<10000)) return;
     if (g.shotOwned) {
@@ -449,7 +458,9 @@ void combatTick() {
     bool combat = threat != 0;
     if (combat != session.combat) {
         session.combat = combat;
-        TASK::SET_DRIVE_TASK_DRIVING_STYLE(session.driver.ped,combat ? CombatStyle : DailyStyle);
+        if (session.navigationOwned && activeTask(session.driver.ped,
+            session.mode == Mode::Wander ? WanderTask : LongRangeTask))
+            TASK::SET_DRIVE_TASK_DRIVING_STYLE(session.driver.ped,combat ? CombatStyle : DailyStyle);
         logEvent(combat ? "combat-enter" : "combat-exit");
     }
     updateShot(session.driver,threat);
@@ -602,6 +613,10 @@ void maintain_bodyguard_drive() {
         return;
     }
     if (session.phase == Phase::Resolving) {
+        // Keep combat cleanup and passenger retaliation on the same 400ms
+        // cadence during streamed-route retries. Initial resolution has not
+        // acquired control yet and must preserve the existing guard tasks.
+        if (session.navigationOwned) combatTick();
         Vector3 road{};
         RoadResult result=resolveRoad(session.seed,session.knownHeight,road);
         if (result==RoadResult::Ready) { session.target=road; issueDrive(true); return; }
