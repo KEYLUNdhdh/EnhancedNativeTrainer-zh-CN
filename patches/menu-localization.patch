@@ -1,0 +1,3643 @@
+diff --git a/EnhancedNativeTrainer/src/features/aimbot_esp.cpp b/EnhancedNativeTrainer/src/features/aimbot_esp.cpp
+index 9488111..2f87298 100644
+--- a/EnhancedNativeTrainer/src/features/aimbot_esp.cpp
++++ b/EnhancedNativeTrainer/src/features/aimbot_esp.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ #include "aimbot_esp.h"
+ 
+ int aimbotESPLineIndex = 0;
+@@ -266,19 +267,19 @@ bool process_aimbot_esp_menu()
+ 
+ 	int i = 0;
+ 
+-	listItem = new SelectFromListMenuItem(&AIMBOT_TARGETS, onchange_aimbot);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.AIMBOT_TARGETS", AIMBOT_TARGETS), onchange_aimbot);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AimbotMenu.Aimbot", "Aimbot");
+ 	listItem->value = aimbotIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&AIMBOT_BONE_CAPTION, onchange_aimbot_bone);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.AIMBOT_BONE_CAPTION", AIMBOT_BONE_CAPTION), onchange_aimbot_bone);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AimbotMenu.AimBone", "Aim Bone");
+ 	listItem->value = aimbotBoneIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&AIMBOT_TARGET_METHOD, onchange_target_method);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.AIMBOT_TARGET_METHOD", AIMBOT_TARGET_METHOD), onchange_target_method);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AimbotMenu.TargetMethod", "Target Method");
+ 	listItem->value = targetMethod;
+diff --git a/EnhancedNativeTrainer/src/features/airbrake.cpp b/EnhancedNativeTrainer/src/features/airbrake.cpp
+index 5408aa8..902a47c 100644
+--- a/EnhancedNativeTrainer/src/features/airbrake.cpp
++++ b/EnhancedNativeTrainer/src/features/airbrake.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Part of the Enhanced Native Trainer project.
+ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
+@@ -59,7 +60,7 @@ void process_airbrake_menu()
+ 
+ 	bool loadedAnims = false;
+ 		
+-	const std::string caption = "Airbrake Mode";
++	const std::string caption = tr("MenuText.N0007.C01", "Airbrake Mode");
+ 
+ 	Ped playerPed = PLAYER::PLAYER_PED_ID();
+ 	bool inVehicle = PED::IS_PED_IN_ANY_VEHICLE(playerPed, 0) ? true : false;
+@@ -203,13 +204,13 @@ void create_airbrake_help_text()
+ 	switch (travelSpeed)
+ 	{
+ 	case 0:
+-		travelSpeedStr = "Slow";
++		travelSpeedStr = tr("MenuText.N0013.C01", "Slow");
+ 		break;
+ 	case 1:
+-		travelSpeedStr = "Fast";
++		travelSpeedStr = tr("MenuText.N0010.C01", "Fast");
+ 		break;
+ 	case 2:
+-		travelSpeedStr = "Very Fast";
++		travelSpeedStr = tr("MenuText.N0015.C01", "Very Fast");
+ 		break;
+ 	}
+ 
+@@ -221,15 +222,15 @@ void create_airbrake_help_text()
+ 	airbrakeStatusLines[index++] = "A/D - Rotate Left/Right";
+ 	airbrakeStatusLines[index++] = "W/S - Move Forward/Back";
+ 	airbrakeStatusLines[index++] = "Space + A/D - Move Left/Right";
+-	airbrakeStatusLines[index++] = "Shift - Toggle Move Speed";
+-	airbrakeStatusLines[index++] = "T - Toggle Frozen Time";
+-	airbrakeStatusLines[index++] = "H - Toggle This Help";
++	airbrakeStatusLines[index++] = tr("MenuText.N0012.C01", "Shift - Toggle Move Speed");
++	airbrakeStatusLines[index++] = tr("MenuText.N0014.C01", "T - Toggle Frozen Time");
++	airbrakeStatusLines[index++] = tr("MenuText.N0011.C01", "H - Toggle This Help");
+ 	airbrakeStatusLines[index++] = " ";
+-	airbrakeStatusLines[index++] = "Default Controller Input:";
++	airbrakeStatusLines[index++] = tr("MenuText.N0009.C01", "Default Controller Input:");
+ 	airbrakeStatusLines[index++] = "Triggers - Move Up/Down";
+ 	airbrakeStatusLines[index++] = "Left/Right Bumper - Rotate";
+-	airbrakeStatusLines[index++] = "A - Toggle Move Speed";
+-	airbrakeStatusLines[index++] = "B - Toggle Frozen Time";
++	airbrakeStatusLines[index++] = tr("MenuText.N0006.C01", "A - Toggle Move Speed");
++	airbrakeStatusLines[index++] = tr("MenuText.N0008.C01", "B - Toggle Frozen Time");
+ 	airbrakeStatusLines[index++] = " ";
+ 	airbrakeStatusLines[index++] = "Mouse / Camera Controls (change in XML):";
+ 	airbrakeStatusLines[index++] = "M - Toggle Mouse Control ON/OFF";
+diff --git a/EnhancedNativeTrainer/src/features/anims.cpp b/EnhancedNativeTrainer/src/features/anims.cpp
+index 0b75611..6648fb1 100644
+--- a/EnhancedNativeTrainer/src/features/anims.cpp
++++ b/EnhancedNativeTrainer/src/features/anims.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Part of the Enhanced Native Trainer project.
+ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
+@@ -3843,14 +3844,14 @@ bool process_anims_menu()
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	char* caption;
++	std::string caption;
+ 	switch (currentAnimMenuMode)
+ 	{
+ 	case CATEGORY_FACIAL_NOW://facial immediate
+-		caption = "Facial Anims";
++		caption = tr("MenuText.N0018.C01", "Facial Anims");
+ 		break;
+ 	case CATEGORY_GENERAL_NOW:
+-		caption = "Player Anims";
++		caption = tr("MenuText.N0021.C01", "Player Anims");
+ 		break;
+ 	//case CATEGORY_MOVE_IDLE:
+ 	//	caption = "Idle Anims";
+@@ -3928,7 +3929,7 @@ bool process_anims_menu_top()
+ 	//item->value = CATEGORY_MOVE_WALK;
+ 	//menuItems.push_back(item);
+ 
+-	draw_generic_menu<int>(menuItems, 0, "Animation Types", onconfirm_anim_top_menu, NULL, NULL, NULL);
++	draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0017.C01", "Animation Types"), onconfirm_anim_top_menu, NULL, NULL, NULL);
+ 
+ 	return false;
+ }
+@@ -4075,12 +4076,12 @@ bool process_scenarios_menu_l2(int set)
+ 	std::string menuCaption;
+ 	if (set == 0)
+ 	{
+-		menuCaption = "Human Scenarios";
++		menuCaption = tr("MenuText.N0019.C01", "Human Scenarios");
+ 		captions = SCENARIOS_NORMAL_VALUES;
+ 	}
+ 	else
+ 	{
+-		menuCaption = "Animal Scenarios";
++		menuCaption = tr("MenuText.N0016.C01", "Animal Scenarios");
+ 		captions = SCENARIOS_ANIMAL_VALUES;
+ 	}
+ 
+@@ -4122,7 +4123,7 @@ bool process_scenarios_menu_l1()
+ 	item->value = 1;
+ 	menuItems.push_back(item);
+ 
+-	bool result = draw_generic_menu<int>(menuItems, &activeScenarioLineIndex[0], "Scenarios", onconfirm_scenarios_menu_l1, NULL, NULL, NULL);
++	bool result = draw_generic_menu<int>(menuItems, &activeScenarioLineIndex[0], tr("MenuText.N0022.C01", "Scenarios"), onconfirm_scenarios_menu_l1, NULL, NULL, NULL);
+ 	return false;
+ }
+ 
+@@ -4166,7 +4167,7 @@ bool process_clipset_menu()
+ 	std::vector<std::string> captions;
+ 	std::string menuCaption;
+ 	
+-	menuCaption = "Movement Clipsets";
++	menuCaption = tr("MenuText.N0020.C01", "Movement Clipsets");
+ 	captions = CLIPSETS_NORMAL_VALUES;
+ 
+ 	int i = 0;
+diff --git a/EnhancedNativeTrainer/src/features/area_effect.cpp b/EnhancedNativeTrainer/src/features/area_effect.cpp
+index 537d268..d0d1f7d 100644
+--- a/EnhancedNativeTrainer/src/features/area_effect.cpp
++++ b/EnhancedNativeTrainer/src/features/area_effect.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -205,13 +206,13 @@ void process_areaeffect_peds_menu(){
+ 	item->isLeaf = false;
+ 	menuItems.push_back(item);
+ 
+-	listItem = new SelectFromListMenuItem(&PLAYER_HEALTH_CAPTIONS, onchange_peds_health_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.PLAYER_HEALTH_CAPTIONS", PLAYER_HEALTH_CAPTIONS), onchange_peds_health_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AreaEffectMenu.PedsHealth", "Peds Health");
+ 	listItem->value = PedsHealthIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WORLD_NPC_VEHICLESPEED_CAPTIONS, onchange_ped_accuracy_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_NPC_VEHICLESPEED_CAPTIONS", WORLD_NPC_VEHICLESPEED_CAPTIONS), onchange_ped_accuracy_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AreaEffectMenu.PedsAccuracy", "Peds Accuracy");
+ 	listItem->value = PedAccuracyIndex;
+@@ -253,7 +254,7 @@ void process_areaeffect_peds_menu(){
+ 	togItem->toggleValue = &featurePedsIncludePilots;
+ 	menuItems.push_back(togItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WORLD_REDUCEDGRIP_SNOWING_CAPTIONS, onchange_world_no_peds_gravity_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_REDUCEDGRIP_SNOWING_CAPTIONS", WORLD_REDUCEDGRIP_SNOWING_CAPTIONS), onchange_world_no_peds_gravity_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AreaEffectMenu.NPCNoGravityPeds", "NPC No Gravity Peds");
+ 	listItem->value = NoPedsGravityIndex;
+@@ -279,20 +280,20 @@ void process_areaeffect_peds_menu(){
+ 	togItem->toggleValue = &featureLawAbidingCitizens;
+ 	menuItems.push_back(togItem);
+ 
+-	listItem = new SelectFromListMenuItem(&LIMP_IF_INJURED_CAPTIONS, onchange_vigilante_blips_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.LIMP_IF_INJURED_CAPTIONS", LIMP_IF_INJURED_CAPTIONS), onchange_vigilante_blips_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AreaEffectMenu.ShowVigilanteBlips", "Show Vigilante Blips");
+ 	listItem->value = VigilanteBlipIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	draw_generic_menu<int>(menuItems, &areaeffect_ped_level_menu_index, "People Effects", onconfirm_areaeffect_ped_menu, NULL, NULL);
++	draw_generic_menu<int>(menuItems, &areaeffect_ped_level_menu_index, tr("MenuText.N0034.C01", "People Effects"), onconfirm_areaeffect_ped_menu, NULL, NULL);
+ }
+ 
+ void process_areaeffect_vehicle_menu(){
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_INVINC_MODE_CAPTIONS, onchange_veh_ped_invincibility_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_INVINC_MODE_CAPTIONS", VEH_INVINC_MODE_CAPTIONS), onchange_veh_ped_invincibility_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AreaEffectMenu.AllVehiclesInvincible", "All Vehicles Invincible");
+ 	listItem->value = VehPedInvincibilityIndex;
+@@ -352,7 +353,7 @@ void process_areaeffect_vehicle_menu(){
+ 	togItem->toggleValue = &featureNPCReducedGripVehicles;
+ 	menuItems.push_back(togItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WORLD_NPC_VEHICLESPEED_CAPTIONS, onchange_world_npc_vehicles_speed_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_NPC_VEHICLESPEED_CAPTIONS", WORLD_NPC_VEHICLESPEED_CAPTIONS), onchange_world_npc_vehicles_speed_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AreaEffectMenu.NPCVehiclesForcedSpeed", "NPC Vehicles Forced Speed");
+ 	listItem->value = NPCVehicleSpeedIndex;
+@@ -364,7 +365,7 @@ void process_areaeffect_vehicle_menu(){
+ 	togItem->toggleValue = &featureBoostNPCRadio;
+ 	menuItems.push_back(togItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_COLOUR_CAPTIONS, onchange_world_npc_vehicles_colour_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_COLOUR_CAPTIONS", VEH_COLOUR_CAPTIONS), onchange_world_npc_vehicles_colour_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AreaEffectMenu.NPCVehiclesColour", "NPC Vehicles Colour");
+ 	listItem->value = VehColourIndex;
+@@ -376,13 +377,13 @@ void process_areaeffect_vehicle_menu(){
+ 	togItem->toggleValue = &featureBusLight;
+ 	menuItems.push_back(togItem);
+ 
+-	listItem = new SelectFromListMenuItem(&LIMP_IF_INJURED_CAPTIONS, onchange_world_npc_veh_damageoncoll_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.LIMP_IF_INJURED_CAPTIONS", LIMP_IF_INJURED_CAPTIONS), onchange_world_npc_veh_damageoncoll_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AreaEffectMenu.DestroyCarOnCollision", "Destroy Car On Collision");
+ 	listItem->value = NPCVehicleDamageOnCollIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	draw_generic_menu<int>(menuItems, &areaeffect_veh_level_menu_index, "Vehicle Effects", NULL, NULL, NULL);
++	draw_generic_menu<int>(menuItems, &areaeffect_veh_level_menu_index, tr("MenuText.N0039.C01", "Vehicle Effects"), NULL, NULL, NULL);
+ }
+ 
+ void process_areaeffect_advanced_ped_menu(){
+@@ -407,7 +408,7 @@ void process_areaeffect_advanced_ped_menu(){
+ 	togItem->toggleValue = &featureAngryPedsTargetYou;
+ 	menuItems.push_back(togItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WORLD_SELECTIVE_PEDS_ANGRY_CAPTIONS, onchange_world_selective_peds_angry_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_SELECTIVE_PEDS_ANGRY_CAPTIONS", WORLD_SELECTIVE_PEDS_ANGRY_CAPTIONS), onchange_world_selective_peds_angry_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AreaEffectMenu.PedType", "Ped Type");
+ 	listItem->value = WorldSelectivePedsIndex;
+@@ -419,7 +420,7 @@ void process_areaeffect_advanced_ped_menu(){
+ 	togItem->toggleValue = &featureAngryMenManually;
+ 	menuItems.push_back(togItem);
+ 
+-	draw_generic_menu<int>(menuItems, &areaeffect_ped_advconfig_menu_index, "Peds Angry Options", NULL, NULL, NULL);
++	draw_generic_menu<int>(menuItems, &areaeffect_ped_advconfig_menu_index, tr("MenuText.N0032.C01", "Peds Angry Options"), NULL, NULL, NULL);
+ }
+ 
+ void process_areaeffect_peds_weapons_menu() {
+@@ -431,7 +432,7 @@ void process_areaeffect_peds_weapons_menu() {
+ 	togItem->toggleValue = &featurePedsWeapons;
+ 	menuItems.push_back(togItem);
+ 
+-	SelectFromListMenuItem* listItem = new SelectFromListMenuItem(&PED_WEAPON_TITLES, onchange_areaeffect_ped_weapons);
++	SelectFromListMenuItem* listItem = new SelectFromListMenuItem(tr_captions("Options.PED_WEAPON_TITLES", PED_WEAPON_TITLES), onchange_areaeffect_ped_weapons);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("AreaEffectMenu.PedsArmedWith", "Peds Armed With...");
+ 	listItem->value = pedWeaponSetIndex;
+@@ -461,7 +462,7 @@ void process_areaeffect_peds_weapons_menu() {
+ 	togItem->toggleValue = &featurePedsExplosiveAmmo;
+ 	menuItems.push_back(togItem);
+ 
+-	draw_generic_menu<int>(menuItems, &areaeffect_peds_weapons_menu_index, "Peds Weapons Options", NULL, NULL, NULL);
++	draw_generic_menu<int>(menuItems, &areaeffect_peds_weapons_menu_index, tr("MenuText.N0033.C01", "Peds Weapons Options"), NULL, NULL, NULL);
+ }
+ 
+ bool onconfirm_areaeffect_ped_menu(MenuItem<int> choice){
+diff --git a/EnhancedNativeTrainer/src/features/bodyguards.cpp b/EnhancedNativeTrainer/src/features/bodyguards.cpp
+index d42286e..d32a618 100644
+--- a/EnhancedNativeTrainer/src/features/bodyguards.cpp
++++ b/EnhancedNativeTrainer/src/features/bodyguards.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -174,9 +175,9 @@ std::string getBodSkinDetailAttribDescription(int i)
+ 	case 2:
+ 		return "Hair/Hat";
+ 	case 3:
+-		return "Top";
++		return tr("MenuText.N0079.C01", "Top");
+ 	case 4:
+-		return "Legs";
++		return tr("MenuText.N0059.C01", "Legs");
+ 	case 5:
+ 		return "Accessory/Gloves";
+ 	case 6:
+@@ -184,9 +185,9 @@ std::string getBodSkinDetailAttribDescription(int i)
+ 	case 7:
+ 	case 8:
+ 	case 9:
+-		return "Accessory";
++		return tr("MenuText.N0040.C01", "Accessory");
+ 	case 10:
+-		return "Badges";
++		return tr("MenuText.N0046.C01", "Badges");
+ 	case 11:
+ 		return "Shirt/Jacket";
+ 	default:
+@@ -201,9 +202,9 @@ std::string getBodPropDetailAttribDescription(int i)
+ 	case 0:
+ 		return "Hats/Masks/Helmets";
+ 	case 1:
+-		return "Glasses";
++		return tr("MenuText.N0057.C01", "Glasses");
+ 	case 2:
+-		return "Earrings";
++		return tr("MenuText.N0054.C01", "Earrings");
+ 	case 3:
+ 		return "??? 3";
+ 	case 4:
+@@ -271,7 +272,7 @@ bool process_bod_skinchanger_texture_menu(std::string caption)
+ 		for (int i = 0; i < textures; i++)
+ 		{
+ 			MenuItem<int> *item = new MenuItem<int>();
+-			item->caption = "Texture #" + std::to_string(i);
++			item->caption = tr("MenuText.N0078.C01", "Texture #") + std::to_string(i);
+ 			item->value = i;
+ 			menuItems.push_back(item);
+ 		}
+@@ -280,7 +281,7 @@ bool process_bod_skinchanger_texture_menu(std::string caption)
+ 	}
+ 
+ 	int currentTexture = PED::GET_PED_TEXTURE_VARIATION(spawnedENTBodyguards[b_curr_num], skinBodDetailMenuValue);
+-	draw_generic_menu<int>(menuItems, &currentTexture, "Available Textures", onconfirm_bod_skinchanger_texture_menu, onhighlight_bod_skinchanger_texture_menu, onexit_bod_skinchanger_texture_menu);
++	draw_generic_menu<int>(menuItems, &currentTexture, tr("MenuText.N0045.C01", "Available Textures"), onconfirm_bod_skinchanger_texture_menu, onhighlight_bod_skinchanger_texture_menu, onexit_bod_skinchanger_texture_menu);
+ 	return false;
+ }
+ 
+@@ -330,7 +331,7 @@ bool process_bod_skinchanger_drawable_menu(std::string caption, int component)
+ 			int textures = PED::GET_NUMBER_OF_PED_TEXTURE_VARIATIONS(spawnedENTBodyguards[b_curr_num], component, i);
+ 
+ 			MenuItem<int> *item = new MenuItem<int>();
+-			item->caption = "Drawable #" + std::to_string(i) + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(textures) + ")";
++			item->caption = tr("MenuText.N0053.C01", "Drawable #") + std::to_string(i) + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(textures) + ")";
+ 			item->value = i;
+ 			item->isLeaf = (textures <= 1);
+ 			menuItems.push_back(item);
+@@ -340,7 +341,7 @@ bool process_bod_skinchanger_drawable_menu(std::string caption, int component)
+ 	}
+ 
+ 	int currentDrawable = PED::GET_PED_DRAWABLE_VARIATION(spawnedENTBodyguards[b_curr_num], component);
+-	draw_generic_menu<int>(menuItems, &currentDrawable, "Available Drawables", onconfirm_bod_skinchanger_drawable_menu, onhighlight_bod_skinchanger_drawable_menu, onexit_bod_skinchanger_drawable_menu, b_skin_menu_interrupt);
++	draw_generic_menu<int>(menuItems, &currentDrawable, tr("MenuText.N0043.C01", "Available Drawables"), onconfirm_bod_skinchanger_drawable_menu, onhighlight_bod_skinchanger_drawable_menu, onexit_bod_skinchanger_drawable_menu, b_skin_menu_interrupt);
+ 	return false;
+ }
+ 
+@@ -403,7 +404,7 @@ bool process_bod_skinchanger_detail_menu()
+ 				std::string itemText = getBodSkinDetailAttribDescription(compIndex);
+ 
+ 				MenuItem<int> *item = new MenuItem<int>();
+-				item->caption = "Slot " + std::to_string(compIndex + 1) + ": " + itemText + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(drawables) + ")";
++				item->caption = tr("MenuText.N0077.C01", "Slot ") + std::to_string(compIndex + 1) + ": " + itemText + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(drawables) + ")";
+ 				item->value = compIndex;
+ 				item->isLeaf = false;
+ 				menuItems.push_back(item);
+@@ -411,7 +412,7 @@ bool process_bod_skinchanger_detail_menu()
+ 		}
+ 		STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED(model);
+ 	}
+-	return draw_generic_menu<int>(menuItems, &skinBodDetailMenuIndex, "Skin Details", onconfirm_bodskinchanger_detail_menu, onhighlight_bodskinchanger_detail_menu, NULL, b_skin_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, &skinBodDetailMenuIndex, tr("MenuText.N0076.C01", "Skin Details"), onconfirm_bodskinchanger_detail_menu, onhighlight_bodskinchanger_detail_menu, NULL, b_skin_menu_interrupt);
+ }
+ // end of 'modify skin'
+ 
+@@ -441,14 +442,14 @@ bool process_bod_prop_texture_menu()
+ 		int compIndex = i;
+ 
+ 		MenuItem<int>* item = new MenuItem<int>();
+-		item->caption = "Texture #" + std::to_string(i + 1);
++		item->caption = tr("MenuText.N0078.C02", "Texture #") + std::to_string(i + 1);
+ 		item->value = i;
+ 		item->isLeaf = true;
+ 		menuItems.push_back(item);
+ 	}
+ 
+ 	int lastTexturePosition = PED::GET_PED_PROP_TEXTURE_INDEX(spawnedENTBodyguards[b_curr_num], skinBodPropsCategoryValue);
+-	return draw_generic_menu<int>(menuItems, &lastTexturePosition, "Available Textures", onconfirm_bod_props_texture_menu, onhighlight_bod_props_texture_menu, NULL);
++	return draw_generic_menu<int>(menuItems, &lastTexturePosition, tr("MenuText.N0045.C02", "Available Textures"), onconfirm_bod_props_texture_menu, onhighlight_bod_props_texture_menu, NULL);
+ }
+ 
+ bool onconfirm_bod_props_drawable_menu(MenuItem<int> choice)
+@@ -511,7 +512,7 @@ bool process_bod_prop_drawable_menu()
+ 			}
+ 			else
+ 			{
+-				item->caption = "Prop Item #" + std::to_string(i + 1);
++				item->caption = tr("MenuText.N0071.C01", "Prop Item #") + std::to_string(i + 1);
+ 				int textures = PED::GET_NUMBER_OF_PED_PROP_TEXTURE_VARIATIONS(spawnedENTBodyguards[b_curr_num], skinBodPropsCategoryValue, i);
+ 				item->isLeaf = (textures <= 1);
+ 			}
+@@ -521,7 +522,7 @@ bool process_bod_prop_drawable_menu()
+ 		}
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &skinBodPropsDrawablePosition[skinBodPropsCategoryValue], "Available Props", onconfirm_bod_props_drawable_menu, onhighlight_bod_props_drawable_menu, NULL);
++	return draw_generic_menu<int>(menuItems, &skinBodPropsDrawablePosition[skinBodPropsCategoryValue], tr("MenuText.N0044.C01", "Available Props"), onconfirm_bod_props_drawable_menu, onhighlight_bod_props_drawable_menu, NULL);
+ }
+ 
+ bool onconfirm_bod_props_menu(MenuItem<int> choice)
+@@ -554,7 +555,7 @@ bool process_bod_prop_menu()
+ 			MenuItem<int>* item = new MenuItem<int>();
+ 
+ 			std::string itemText = getBodPropDetailAttribDescription(compIndex);
+-			item->caption = "Slot " + std::to_string(compIndex + 1) + ": " + itemText + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(drawables) + ")";
++			item->caption = tr("MenuText.N0077.C02", "Slot ") + std::to_string(compIndex + 1) + ": " + itemText + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(drawables) + ")";
+ 
+ 			item->value = compIndex;
+ 			item->isLeaf = false;
+@@ -569,7 +570,7 @@ bool process_bod_prop_menu()
+ 		return false;
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &skinBodPropsMenuPosition, "Prop Categories", onconfirm_bod_props_menu, NULL, NULL);
++	return draw_generic_menu<int>(menuItems, &skinBodPropsMenuPosition, tr("MenuText.N0070.C01", "Prop Categories"), onconfirm_bod_props_menu, NULL, NULL);
+ }
+ // end of 'props'
+ 
+@@ -590,7 +591,7 @@ bool process_bod_individual_weapon_menu() {
+ 	std::string label_caption = HUD::GET_FILENAME_FOR_AUDIO_CONVERSATION(&label[0]);
+ 
+ 	if (label_caption.compare("Pistol .50") == 0) {
+-		label_caption = "Pistol 50"; //menu title can't handle symbols
++		label_caption = tr("MenuText.N0068.C01", "Pistol 50"); //menu title can't handle symbols
+ 	}
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+@@ -765,7 +766,7 @@ void save_current_bod_skin(int slot)
+ 		}
+ 		if (!spawnedENTBodyguards.empty() && b_curr_num > -1 && b_curr_num < spawnedENTBodyguards.size()) {
+ 			
+-			std::string existingText = (slot != -1) ? activeSavedBodSkinSlotName : ("Saved Bodyguard " + std::to_string(lastKnownSavedBodSkinCount + 1));
++			std::string existingText = (slot != -1) ? activeSavedBodSkinSlotName : (tr("MenuText.N0074.C01", "Saved Bodyguard ") + std::to_string(lastKnownSavedBodSkinCount + 1));
+ 
+ 			keyboard_on_screen_already = true;
+ 			set_curr_message(tr("BodyguardMenu.EnterASaveName", "Enter a save name:")); // enter a savename for the selected bodyguard
+@@ -937,7 +938,7 @@ bool process_bod_savedskin_menu()
+ 
+ 		sort_menu_items_pinned(menuItems);
+ 
+-		draw_generic_menu<int>(menuItems, 0, "Saved Bodyguards", onconfirm_bod_savedskin_menu, NULL, NULL, bod_skin_save_menu_interrupt);
++		draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0075.C01", "Saved Bodyguards"), onconfirm_bod_savedskin_menu, NULL, NULL, bod_skin_save_menu_interrupt);
+ 
+ 		for (std::vector<SavedBodSkinDBRow*>::iterator it = savedBodSkins.begin(); it != savedBodSkins.end(); ++it)
+ 		{
+@@ -1040,7 +1041,7 @@ bool process_bodyguard_skins_menu(){
+ 	item->isLeaf = false;
+ 	menuItems.push_back(item);
+ 
+-	return draw_generic_menu<int>(menuItems, &skinTypesBodyguardMenuPositionMemory[0], "Bodyguard Skins", onconfirm_bodyguard_skins_menu, NULL, NULL);
++	return draw_generic_menu<int>(menuItems, &skinTypesBodyguardMenuPositionMemory[0], tr("MenuText.N0048.C01", "Bodyguard Skins"), onconfirm_bodyguard_skins_menu, NULL, NULL);
+ }
+ 
+ bool onconfirm_bodyguard_skins_menu(MenuItem<int> choice){
+@@ -1300,7 +1301,7 @@ bool process_player_skins_menu(){
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<std::string>(menuItems, &skinTypesBodyguardMenuPositionMemory[1], "Player Skins", onconfirm_bodyguards_skins_players, NULL, NULL);
++	return draw_generic_menu<std::string>(menuItems, &skinTypesBodyguardMenuPositionMemory[1], tr("MenuText.N0069.C01", "Player Skins"), onconfirm_bodyguards_skins_players, NULL, NULL);
+ }
+ 
+ bool process_npc_skins_menu(){
+@@ -1314,7 +1315,7 @@ bool process_npc_skins_menu(){
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<std::string>(menuItems, &skinTypesBodyguardMenuPositionMemory[1], "NPC Skins", onconfirm_bodyguards_skins_npcs, NULL, NULL);
++	return draw_generic_menu<std::string>(menuItems, &skinTypesBodyguardMenuPositionMemory[1], tr("MenuText.N0064.C01", "NPC Skins"), onconfirm_bodyguards_skins_npcs, NULL, NULL);
+ }
+ 
+ bool process_online_skins_menu() {
+@@ -1328,7 +1329,7 @@ bool process_online_skins_menu() {
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<std::string>(menuItems, &skinTypesBodyguardMenuPositionMemory[1], "Online Skins", onconfirm_bodyguards_skins_online, NULL, NULL);
++	return draw_generic_menu<std::string>(menuItems, &skinTypesBodyguardMenuPositionMemory[1], tr("MenuText.N0065.C01", "Online Skins"), onconfirm_bodyguards_skins_online, NULL, NULL);
+ }
+ 
+ bool process_animal_skins_menu(){
+@@ -1336,13 +1337,13 @@ bool process_animal_skins_menu(){
+ 	lastCustomBodyguardSpawn = "";
+ 	for (int i = 0; i < SKINS_ANIMALS_CAPTIONS.size(); i++){
+ 		MenuItem<std::string> *item = new MenuItem<std::string>();
+-		item->caption = SKINS_ANIMALS_CAPTIONS[i];
++		item->caption = tr_caption("Options.SKINS_ANIMALS_CAPTIONS", SKINS_ANIMALS_CAPTIONS[i]);
+ 		item->value = SKINS_ANIMALS_VALUES[i];
+ 		item->isLeaf = true;
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<std::string>(menuItems, &skinTypesBodyguardMenuPositionMemory[1], "Animal Skins", onconfirm_bodyguards_skins_animals, NULL, NULL);
++	return draw_generic_menu<std::string>(menuItems, &skinTypesBodyguardMenuPositionMemory[1], tr("MenuText.N0042.C01", "Animal Skins"), onconfirm_bodyguards_skins_animals, NULL, NULL);
+ }
+ 
+ bool onconfirm_bodyguard_weapons_category_menu(MenuItem<int> choice){
+@@ -1353,7 +1354,7 @@ bool onconfirm_bodyguard_weapons_category_menu(MenuItem<int> choice){
+ 			for(int a = 0; a < bodyguardWeaponsToggle[category].size(); a++){
+ 				*bodyguardWeaponsToggle[category].at(a) = !*bodyguardWeaponsToggle[category].at(a);
+ 			}
+-			set_status_text(tr("BodyguardMenu.AllBodyguardPrefix", "All bodyguard ") + MENU_WEAPON_CATEGORIES.at(category) + tr("BodyguardMenu.WeaponsToggledSuffix", " weapons toggled"));
++			set_status_text(tr("BodyguardMenu.AllBodyguardPrefix", "All bodyguard ") + tr_caption("Options.MENU_WEAPON_CATEGORIES", MENU_WEAPON_CATEGORIES.at(category)) + tr("BodyguardMenu.WeaponsToggledSuffix", " weapons toggled"));
+ 			break;
+ 		default:
+ 			break;
+@@ -1386,7 +1387,7 @@ bool process_bodyguard_weapons_category_menu(int category){
+ 		menuItems.push_back(toggleItem);
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, nullptr, MENU_WEAPON_CATEGORIES.at(category), onconfirm_bodyguard_weapons_category_menu, nullptr, nullptr, nullptr);
++	return draw_generic_menu<int>(menuItems, nullptr, tr_caption("Options.MENU_WEAPON_CATEGORIES", MENU_WEAPON_CATEGORIES.at(category)), onconfirm_bodyguard_weapons_category_menu, nullptr, nullptr, nullptr);
+ }
+ 
+ bool onconfirm_bodyguard_weapons_menu(MenuItem<int> choice){
+@@ -1420,7 +1421,7 @@ bool process_bodyguard_weapons_menu(){
+ 	int index = 0;
+ 	under_weapon_menu = true;
+ 
+-	for(auto a : MENU_WEAPON_CATEGORIES){
++	for(auto a : tr_captions("Options.MENU_WEAPON_CATEGORIES", MENU_WEAPON_CATEGORIES)){
+ 		item = new MenuItem<int>();
+ 		item->caption = a;
+ 		item->value = index++;
+@@ -1440,7 +1441,7 @@ bool process_bodyguard_weapons_menu(){
+ 	item->isLeaf = true;
+ 	menuItems.insert(menuItems.begin(), item);
+ 
+-	return draw_generic_menu<int>(menuItems, nullptr, "Choose Bodyguard Weapons", onconfirm_bodyguard_weapons_menu, nullptr, nullptr, nullptr);
++	return draw_generic_menu<int>(menuItems, nullptr, tr("MenuText.N0049.C01", "Choose Bodyguard Weapons"), onconfirm_bodyguard_weapons_menu, nullptr, nullptr, nullptr);
+ }
+ 
+ bool onconfirm_bodyguard_blips_menu(MenuItem<int> choice)
+@@ -1449,7 +1450,7 @@ bool onconfirm_bodyguard_blips_menu(MenuItem<int> choice)
+ }
+ 
+ void process_bodyguard_blips_menu(){
+-	const std::string caption = "Mark On Map Options";
++	const std::string caption = tr("MenuText.N0061.C01", "Mark On Map Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -1469,19 +1470,19 @@ void process_bodyguard_blips_menu(){
+ 	listItem->value = BodyBlipSizeIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_BLIPCOLOUR_CAPTIONS, onchange_body_blipcolour_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_BLIPCOLOUR_CAPTIONS", VEH_BLIPCOLOUR_CAPTIONS), onchange_body_blipcolour_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("BodyguardMenu.BlipColour", "Blip Colour");
+ 	listItem->value = BodyBlipColourIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_BLIPSYMBOL_CAPTIONS, onchange_body_blipsymbol_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_BLIPSYMBOL_CAPTIONS", VEH_BLIPSYMBOL_CAPTIONS), onchange_body_blipsymbol_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("BodyguardMenu.BlipSymbol", "Blip Symbol");
+ 	listItem->value = BodyBlipSymbolIndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&LIMP_IF_INJURED_CAPTIONS, onchange_body_blipflash_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.LIMP_IF_INJURED_CAPTIONS", LIMP_IF_INJURED_CAPTIONS), onchange_body_blipflash_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("BodyguardMenu.BlipFlashing", "Blip Flashing");
+ 	listItem->value = BodyBlipFlashIndex;
+@@ -2339,7 +2340,7 @@ bool process_bodyguard_menu(){
+ 	do{
+ 		requireRefreshOfBodyguardMainMenu = false;
+ 		
+-		const std::string caption = "Bodyguard Options";
++		const std::string caption = tr("MenuText.N0047.C01", "Bodyguard Options");
+ 
+ 		std::vector<MenuItem<int>*> menuItems;
+ 		MenuItem<int> *item;
+@@ -2409,7 +2410,7 @@ bool process_bodyguard_menu(){
+ 		toggleItem->toggleValueUpdated = NULL;
+ 		menuItems.push_back(toggleItem);
+ 
+-		listItem = new SelectFromListMenuItem(&PED_WEAPON_TITLES, onchange_bodyguards_body_weapons);
++		listItem = new SelectFromListMenuItem(tr_captions("Options.PED_WEAPON_TITLES", PED_WEAPON_TITLES), onchange_bodyguards_body_weapons);
+ 		listItem->wrap = false;
+ 		listItem->caption = tr("BodyguardMenu.ArmedWith", "Armed With...");
+ 		listItem->value = BodyWeaponSetIndex;
+@@ -2454,7 +2455,7 @@ bool process_bodyguard_menu(){
+ 		listItem->value = BodyDistanceIndex;
+ 		menuItems.push_back(listItem);
+ 
+-		listItem = new SelectFromListMenuItem(&BODY_GROUPFORMATION_CAPTIONS, onchange_body_groupformation_index);
++		listItem = new SelectFromListMenuItem(tr_captions("Options.BODY_GROUPFORMATION_CAPTIONS", BODY_GROUPFORMATION_CAPTIONS), onchange_body_groupformation_index);
+ 		listItem->wrap = false;
+ 		listItem->caption = tr("BodyguardMenu.GroupFormation", "Group Formation");
+ 		listItem->value = BodyGroupFormationIndex;
+@@ -2467,13 +2468,13 @@ bool process_bodyguard_menu(){
+ 		toggleItem->toggleValueUpdated = NULL;
+ 		menuItems.push_back(toggleItem);
+ 
+-		listItem = new SelectFromListMenuItem(&LIMP_IF_INJURED_CAPTIONS, onchange_follow_invehicle_index);
++		listItem = new SelectFromListMenuItem(tr_captions("Options.LIMP_IF_INJURED_CAPTIONS", LIMP_IF_INJURED_CAPTIONS), onchange_follow_invehicle_index);
+ 		listItem->wrap = false;
+ 		listItem->caption = tr("BodyguardMenu.FollowInVehicle", "Follow In Vehicle");
+ 		listItem->value = FollowInVehicleIndex;
+ 		menuItems.push_back(listItem);
+ 
+-		listItem = new SelectFromListMenuItem(&PLAYER_HEALTH_CAPTIONS, onchange_body_health_index);
++		listItem = new SelectFromListMenuItem(tr_captions("Options.PLAYER_HEALTH_CAPTIONS", PLAYER_HEALTH_CAPTIONS), onchange_body_health_index);
+ 		listItem->wrap = false;
+ 		listItem->caption = tr("BodyguardMenu.BodyguardHealth", "Bodyguard Health");
+ 		listItem->value = BodyHealthIndex;
+@@ -2521,7 +2522,7 @@ bool process_bodyguard_menu(){
+ 		toggleItem->toggleValue = &featureBCannotBeHeadshot;
+ 		menuItems.push_back(toggleItem);
+ 
+-		listItem = new SelectFromListMenuItem(&BODY_SHOWNUMBERS_CAPTIONS, onchange_body_shownumber_index);
++		listItem = new SelectFromListMenuItem(tr_captions("Options.BODY_SHOWNUMBERS_CAPTIONS", BODY_SHOWNUMBERS_CAPTIONS), onchange_body_shownumber_index);
+ 		listItem->wrap = false;
+ 		listItem->caption = tr("BodyguardMenu.ShowBodyguardNumber", "Show Bodyguard Number");
+ 		listItem->value = BodyShowNumbersIndex;
+diff --git a/EnhancedNativeTrainer/src/features/fuel.cpp b/EnhancedNativeTrainer/src/features/fuel.cpp
+index c1bd72f..dd28de5 100644
+--- a/EnhancedNativeTrainer/src/features/fuel.cpp
++++ b/EnhancedNativeTrainer/src/features/fuel.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -541,7 +542,7 @@ void fuel()
+ 							HUD::SET_TEXT_DROPSHADOW(10, 10, 10, 10, 255);
+ 							HUD::SET_TEXT_OUTLINE();
+ 							HUD::BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
+-							HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY("PRESS 'E' TO REFUEL");
++							HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY((tr("MenuText.N0107.C01", "PRESS 'E' TO REFUEL")).c_str());
+ 							HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.015, 0.015, 0);
+ 
+ 							HUD::SET_TEXT_FONT(4);
+@@ -552,7 +553,7 @@ void fuel()
+ 							HUD::SET_TEXT_DROPSHADOW(10, 10, 10, 10, 255);
+ 							HUD::SET_TEXT_OUTLINE();
+ 							HUD::BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
+-							HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY("PRESS 'S' TO STOP REFUELING");
++							HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY((tr("MenuText.N0108.C01", "PRESS 'S' TO STOP REFUELING")).c_str());
+ 							HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.015, 0.040, 0);
+ 
+ 							if (FUEL[0] < fuel_amount) {
+@@ -695,7 +696,7 @@ void fuel()
+ 						HUD::SET_TEXT_EDGE(1, 0, 0, 0, 255);
+ 						HUD::SET_TEXT_DROPSHADOW(0, 0, 0, 0, 255);
+ 						HUD::BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
+-						HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY("HOLD LEFT MOUSE BUTTON TO REFUEL");
++						HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY((tr("MenuText.N0101.C01", "HOLD LEFT MOUSE BUTTON TO REFUEL")).c_str());
+ 						HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.015, 0.015, 0);
+ 
+ 						if (canrefillKey && ammo > 0 && (outValue_jerrycan > 0 || VEH_FUELPRICE_VALUES[JerrycanPriceIndex] == 0)) {
+diff --git a/EnhancedNativeTrainer/src/features/misc.cpp b/EnhancedNativeTrainer/src/features/misc.cpp
+index 3f99528..fbc1452 100644
+--- a/EnhancedNativeTrainer/src/features/misc.cpp
++++ b/EnhancedNativeTrainer/src/features/misc.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -249,7 +250,7 @@ bool process_misc_hotkey_menu(){
+ 		}
+ 		else{
+ 			for each (HOTKEY_DEF var in HOTKEY_AVAILABLE_FUNCS){
+-				captions.push_back(var.caption);
++				captions.push_back(tr_caption("HotkeyFunction", var.caption));
+ 			}
+ 			callback = onchange_hotkey_function;
+ 
+@@ -262,7 +263,7 @@ bool process_misc_hotkey_menu(){
+ 		}
+ 	}
+ 
+-	draw_generic_menu<int>(menuItems, &activeLineHotkeyConfig, "Hotkey Config", NULL, NULL, NULL);
++	draw_generic_menu<int>(menuItems, &activeLineHotkeyConfig, tr("MenuText.N0360.C01", "Hotkey Config"), NULL, NULL, NULL);
+ 
+ 	return false;
+ }
+@@ -272,7 +273,7 @@ void process_misc_trainermenucoloring_menu(int part){
+ 	int index = 0;
+ 	ColorItem<int> *colorItem;
+ 
+-	for(auto a : ENTColor::colsCompCaptions){
++	for(auto a : tr_captions("MenuColor", ENTColor::colsCompCaptions)){
+ 		colorItem = new ColorItem<int>();
+ 		colorItem->caption = a;
+ 		colorItem->isLeaf = true;
+@@ -282,7 +283,7 @@ void process_misc_trainermenucoloring_menu(int part){
+ 		menuItems.push_back(colorItem);
+ 	}
+ 
+-	draw_generic_menu<int>(menuItems, nullptr, ENTColor::colsCaptions[part], nullptr, nullptr, nullptr, nullptr);
++	draw_generic_menu<int>(menuItems, nullptr, tr_caption("MenuColor", ENTColor::colsCaptions[part]), nullptr, nullptr, nullptr, nullptr);
+ }
+ 
+ bool onconfirm_trainermenucolors_menu(MenuItem<int> choice){
+@@ -307,7 +308,7 @@ void process_misc_trainermenucolors_menu(){
+ 	int index = 0;
+ 	MenuItem<int> *item;
+ 
+-	for(auto a : ENTColor::colsCaptions){
++	for(auto a : tr_captions("MenuColor", ENTColor::colsCaptions)){
+ 		item = new MenuItem<int>();
+ 		item->caption = a;
+ 		item->value = index++;
+@@ -327,7 +328,7 @@ void process_misc_trainermenucolors_menu(){
+ 	item->isLeaf = true;
+ 	menuItems.insert(menuItems.begin(), item);
+ 
+-	draw_generic_menu<int>(menuItems, nullptr, "Trainer Menu Colors", onconfirm_trainermenucolors_menu, nullptr, nullptr, nullptr);
++	draw_generic_menu<int>(menuItems, nullptr, tr("MenuText.N0388.C01", "Trainer Menu Colors"), onconfirm_trainermenucolors_menu, nullptr, nullptr, nullptr);
+ }
+ 
+ bool onconfirm_trainerconfig_menu(MenuItem<int> choice){
+@@ -342,7 +343,7 @@ bool onconfirm_trainerconfig_menu(MenuItem<int> choice){
+ }
+ 
+ void process_misc_trainerconfig_menu(){
+-	const std::string caption = "Trainer Options";
++	const std::string caption = tr("MenuText.N0389.C01", "Trainer Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -353,13 +354,13 @@ void process_misc_trainerconfig_menu(){
+ 	stdItem->isLeaf = false;
+ 	menuItems.push_back(stdItem);
+ 
+-	listItem = new SelectFromListMenuItem(&MISC_TRAINERCONTROL_CAPTIONS, onchange_misc_trainercontrol_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.MISC_TRAINERCONTROL_CAPTIONS", MISC_TRAINERCONTROL_CAPTIONS), onchange_misc_trainercontrol_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MiscMenu.ControlNavigation", "Control Navigation");
+ 	listItem->value = TrainerControlIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&MISC_TRAINERCONTROLSCROLLING_CAPTIONS, onchange_misc_trainercontrolscrolling_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.MISC_TRAINERCONTROLSCROLLING_CAPTIONS", MISC_TRAINERCONTROLSCROLLING_CAPTIONS), onchange_misc_trainercontrolscrolling_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MiscMenu.MenuScrolling", "Menu Scrolling");
+ 	listItem->value = TrainerControlScrollingIndex;
+@@ -525,7 +526,7 @@ void process_misc_cutplayer_menu() {
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	draw_generic_menu<int>(menuItems, nullptr, "View Cutscene", onconfirm_misc_cutscene_menu, nullptr, nullptr, nullptr);
++	draw_generic_menu<int>(menuItems, nullptr, tr("MenuText.N0392.C01", "View Cutscene"), onconfirm_misc_cutscene_menu, nullptr, nullptr, nullptr);
+ }
+ 
+ bool onconfirm_misc_filters_menu(MenuItem<int> choice) {
+@@ -555,7 +556,7 @@ void process_misc_filters_menu() {
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	draw_generic_menu<int>(menuItems, nullptr, "Screen Filters", onconfirm_misc_filters_menu, nullptr, nullptr, nullptr);
++	draw_generic_menu<int>(menuItems, nullptr, tr("MenuText.N0383.C01", "Screen Filters"), onconfirm_misc_filters_menu, nullptr, nullptr, nullptr);
+ }
+ 
+ bool onconfirm_misc_musicevent_menu(MenuItem<int> choice) {
+@@ -593,7 +594,7 @@ void process_misc_musicevent_menu() {
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	draw_generic_menu<int>(menuItems, nullptr, "Play Scripted Music", onconfirm_misc_musicevent_menu, nullptr, nullptr, nullptr);
++	draw_generic_menu<int>(menuItems, nullptr, tr("MenuText.N0379.C01", "Play Scripted Music"), onconfirm_misc_musicevent_menu, nullptr, nullptr, nullptr);
+ }
+ 
+ void process_misc_freezeradio_menu(){ 
+@@ -614,7 +615,7 @@ void process_misc_freezeradio_menu(){
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	draw_generic_menu<int>(menuItems, nullptr, "Freeze Radio to Station", onconfirm_misc_freezeradio_menu, nullptr, nullptr, nullptr);
++	draw_generic_menu<int>(menuItems, nullptr, tr("MenuText.N0356.C01", "Freeze Radio to Station"), onconfirm_misc_freezeradio_menu, nullptr, nullptr, nullptr);
+ }
+ 
+ bool onconfirm_airbrake_menu(MenuItem<int> choice) {
+@@ -626,7 +627,7 @@ bool onconfirm_airbrake_menu(MenuItem<int> choice) {
+ }
+  
+ void process_airbrake_global_menu() {
+-	const std::string caption = "Airbrake Menu Options";
++	const std::string caption = tr("MenuText.N0343.C01", "Airbrake Menu Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	MenuItem<int> *item;
+@@ -671,12 +672,12 @@ bool onconfirm_defmenutab_menu(MenuItem<int> choice) {
+ }
+ 
+ void process_def_menutab_menu() {
+-	const std::string caption = "Pause Menu Settings Options";
++	const std::string caption = tr("MenuText.N0375.C01", "Pause Menu Settings Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+ 	
+-	listItem = new SelectFromListMenuItem(&MISC_DEF_MENUTAB_CAPTIONS, onchange_misc_def_menutab_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.MISC_DEF_MENUTAB_CAPTIONS", MISC_DEF_MENUTAB_CAPTIONS), onchange_misc_def_menutab_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MiscMenu.DefaultPauseMenuTab", "Default Pause Menu Tab");
+ 	listItem->value = DefMenuTabIndex;
+@@ -701,7 +702,7 @@ bool onconfirm_billsettings_menu(MenuItem<int> choice) {
+ }
+ 
+ void process_billsettings_menu() {
+-	const std::string caption = "Phone Bill Options";
++	const std::string caption = tr("MenuText.N0376.C01", "Phone Bill Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -737,7 +738,7 @@ bool onconfirm_phoneonbike_menu(MenuItem<int> choice) {
+ }
+ 
+ void process_phoneonbike_menu() {
+-	const std::string caption = "Use Phone While On Bike Options";
++	const std::string caption = tr("MenuText.N0390.C01", "Use Phone While On Bike Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -776,7 +777,7 @@ bool onconfirm_phonebill_menu(MenuItem<int> choice){
+ }
+ 
+ void process_phone_bill_menu(){
+-	const std::string caption = "Phone Settings Options";
++	const std::string caption = tr("MenuText.N0378.C01", "Phone Settings Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -784,7 +785,7 @@ void process_phone_bill_menu(){
+ 
+ 	int i = 0;
+ 
+-	listItem = new SelectFromListMenuItem(&MISC_PHONE_DEFAULT_CAPTIONS, onchange_misc_phone_default_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.MISC_PHONE_DEFAULT_CAPTIONS", MISC_PHONE_DEFAULT_CAPTIONS), onchange_misc_phone_default_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MiscMenu.DefaultPhoneModel", "Default Phone Model");
+ 	listItem->value = PhoneDefaultIndex;
+@@ -837,7 +838,7 @@ bool onconfirm_radiosettings_menu(MenuItem<int> choice) {
+ }
+ 
+ void process_radio_settings_menu() {
+-	const std::string caption = "Radio Settings Options";
++	const std::string caption = tr("MenuText.N0382.C01", "Radio Settings Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -845,7 +846,7 @@ void process_radio_settings_menu() {
+ 
+ 	int i = 0;
+ 
+-	listItem = new SelectFromListMenuItem(&MISC_RADIO_OFF_CAPTIONS, onchange_misc_radio_off_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.MISC_RADIO_OFF_CAPTIONS", MISC_RADIO_OFF_CAPTIONS), onchange_misc_radio_off_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MiscMenu.RadioOff", "Radio Off");
+ 	listItem->value = RadioOffIndex;
+@@ -862,7 +863,7 @@ void process_radio_settings_menu() {
+ 	item->isLeaf = true;
+ 	menuItems.push_back(item);
+ 
+-	listItem = new SelectFromListMenuItem(&MISC_RADIO_SWITCHING_CAPTIONS, onchange_misc_radio_switching_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.MISC_RADIO_SWITCHING_CAPTIONS", MISC_RADIO_SWITCHING_CAPTIONS), onchange_misc_radio_switching_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MiscMenu.RadioStationShuffle", "Radio Station Shuffle");
+ 	listItem->value = RadioSwitchingIndex;
+@@ -902,7 +903,7 @@ bool onconfirm_hudsettings_menu(MenuItem<int> choice) {
+ }
+ 
+ void process_hud_settings_menu() {
+-	const std::string caption = "HUD Settings Options";
++	const std::string caption = tr("MenuText.N0362.C01", "HUD Settings Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 
+@@ -994,37 +995,37 @@ void onconfirm_misc_airbrake(MenuItem<int> choice){
+ void process_misc_menu(){
+ 	const int lineCount = 17;
+ 
+-	const std::string caption = "Miscellaneous Options";
++	const std::string caption = tr("MenuText.N0365.C01", "Miscellaneous Options");
+ 
+ 	StandardOrToggleMenuDef lines[lineCount] = {
+ 		// --- Core settings: the menus most players open first ---
+-		{"Trainer Options", NULL, NULL, false, STANDARD, onconfirm_misc_trainerconfig},
+-		{"HUD Settings", NULL, NULL, false, STANDARD, onconfirm_misc_hudsettings},
+-		{"Radio Settings", NULL, NULL, false, STANDARD, onconfirm_misc_radiosettings},
++		{tr("MenuText.N0389.C02", "Trainer Options"), NULL, NULL, false, STANDARD, onconfirm_misc_trainerconfig},
++		{tr("MenuText.N0361.C01", "HUD Settings"), NULL, NULL, false, STANDARD, onconfirm_misc_hudsettings},
++		{tr("MenuText.N0381.C01", "Radio Settings"), NULL, NULL, false, STANDARD, onconfirm_misc_radiosettings},
+ 
+ 		// --- Sound ---
+-		{"No Wanted Music", &featureWantedMusic, NULL, true},
+-		{"No Flight Music", &featureFlyingMusic, NULL, true},
+-		{"No Police Scanner", &featurePoliceScanner, NULL, true},
++		{tr("MenuText.N0370.C01", "No Wanted Music"), &featureWantedMusic, NULL, true},
++		{tr("MenuText.N0367.C01", "No Flight Music"), &featureFlyingMusic, NULL, true},
++		{tr("MenuText.N0368.C01", "No Police Scanner"), &featurePoliceScanner, NULL, true},
+ 
+ 		// --- Messages & camera ---
+-		{"No 'Mission Passed' Message", &featureNoComleteMessage, NULL, true},
+-		{"First Person Stunt Jump Camera", &featureFirstPersonStuntJumpCamera, NULL},
+-		{"No Stunt Jumps", &featureNoStuntJumps, NULL},
++		{tr("MenuText.N0366.C01", "No 'Mission Passed' Message"), &featureNoComleteMessage, NULL, true},
++		{tr("MenuText.N0352.C01", "First Person Stunt Jump Camera"), &featureFirstPersonStuntJumpCamera, NULL},
++		{tr("MenuText.N0369.C01", "No Stunt Jumps"), &featureNoStuntJumps, NULL},
+ 
+ 		// --- Fixes ---
+-		{"Fix Jittering Weapons In Mod Shops", &featureFixJitteringWeapons, NULL},
++		{tr("MenuText.N0353.C01", "Fix Jittering Weapons In Mod Shops"), &featureFixJitteringWeapons, NULL},
+ 
+ 		// --- Display ---
+-		{"FPS Counter", &featureShowFPS, NULL},
+-		{"Screen Filters", nullptr, nullptr, false, STANDARD, onconfirm_misc_screenfilters},
++		{tr("MenuText.N0355.C01", "FPS Counter"), &featureShowFPS, NULL},
++		{tr("MenuText.N0383.C02", "Screen Filters"), nullptr, nullptr, false, STANDARD, onconfirm_misc_screenfilters},
+ 
+ 		// --- Other settings menus ---
+-		{"Phone Settings", NULL, NULL, false, STANDARD, onconfirm_misc_phonebill},
+-		{"Pause Menu Settings", NULL, NULL, false, STANDARD, onconfirm_misc_defmenutab},
+-		{"Scripted Music", nullptr, nullptr, false, STANDARD, onconfirm_misc_musicevent},
+-		{"Cutscene Viewer", nullptr, nullptr, false, STANDARD, onconfirm_misc_cutplayer},
+-		{"Airbrake Menu", NULL, NULL, false, STANDARD, onconfirm_misc_airbrake},
++		{tr("MenuText.N0377.C01", "Phone Settings"), NULL, NULL, false, STANDARD, onconfirm_misc_phonebill},
++		{tr("MenuText.N0374.C01", "Pause Menu Settings"), NULL, NULL, false, STANDARD, onconfirm_misc_defmenutab},
++		{tr("MenuText.N0384.C01", "Scripted Music"), nullptr, nullptr, false, STANDARD, onconfirm_misc_musicevent},
++		{tr("MenuText.N0345.C01", "Cutscene Viewer"), nullptr, nullptr, false, STANDARD, onconfirm_misc_cutplayer},
++		{tr("MenuText.N0342.C01", "Airbrake Menu"), NULL, NULL, false, STANDARD, onconfirm_misc_airbrake},
+ 	};
+ 
+ 	draw_menu_from_struct_def(lines, lineCount, &activeLineIndexMisc, caption, NULL);
+diff --git a/EnhancedNativeTrainer/src/features/neonlightsmenu.cpp b/EnhancedNativeTrainer/src/features/neonlightsmenu.cpp
+index 32b1086..f39a98a 100644
+--- a/EnhancedNativeTrainer/src/features/neonlightsmenu.cpp
++++ b/EnhancedNativeTrainer/src/features/neonlightsmenu.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -76,15 +77,15 @@ void set_neonLights(bool applied, std::vector<int> extras){
+ std::string getNeonPositionLabel(int i){
+ 	switch(i){
+ 		case NEON_LEFT:
+-			return "Left";
++			return tr("MenuText.N0396.C01", "Left");
+ 		case NEON_RIGHT:
+-			return "Right";
++			return tr("MenuText.N0398.C01", "Right");
+ 		case NEON_FRONT:
+-			return "Front";
++			return tr("MenuText.N0395.C01", "Front");
+ 		case NEON_BACK:
+-			return "Back";
++			return tr("MenuText.N0393.C01", "Back");
+ 		default:
+-			return "Unknown";
++			return tr("MenuText.N0399.C01", "Unknown");
+ 	}
+ }
+ 
+@@ -106,7 +107,7 @@ bool process_neon_colour_menu(){
+ 		}
+ 
+ 		MenuItem<int> *item = new MenuItem<int>();
+-		item->caption = NEON_COLORS[i].colorString;
++		item->caption = tr_caption("NeonColor", NEON_COLORS[i].colorString);
+ 		item->isLeaf = true;
+ 		item->value = i;
+ 		menuItems.push_back(item);
+@@ -116,7 +117,7 @@ bool process_neon_colour_menu(){
+ 		colIndex = 0;
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &colIndex, "Choose Neon Lights Color", onconfirm_neon_lights_selection, onhighlight_neon_lights_selection, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, &colIndex, tr("MenuText.N0394.C01", "Choose Neon Lights Color"), onconfirm_neon_lights_selection, onhighlight_neon_lights_selection, NULL, vehicle_menu_interrupt);
+ }
+ 
+ bool onconfirm_neon_menu(MenuItem<int> choice){
+@@ -189,5 +190,5 @@ bool process_neon_lights_menu(){
+ 	chooseColourAll->isLeaf = false;
+ 	menuItems.push_back(chooseColourAll);
+ 
+-	return draw_generic_menu<int>(menuItems, &menuIndex, "Neon Lights", onconfirm_neon_menu, NULL, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, &menuIndex, tr("MenuText.N0397.C01", "Neon Lights"), onconfirm_neon_menu, NULL, NULL, vehicle_menu_interrupt);
+ }
+diff --git a/EnhancedNativeTrainer/src/features/paintmenu.cpp b/EnhancedNativeTrainer/src/features/paintmenu.cpp
+index 192676f..bc530ab 100644
+--- a/EnhancedNativeTrainer/src/features/paintmenu.cpp
++++ b/EnhancedNativeTrainer/src/features/paintmenu.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -290,7 +291,7 @@ bool process_paint_menu_fades(){
+ 	item->isLeaf = true;
+ 	menuItems.push_back(item);
+ 
+-	return draw_generic_menu<float>(menuItems, 0, "Paint Fade", onconfirm_paintfade, onhighlight_paintfade, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<float>(menuItems, 0, tr("MenuText.N0494.C01", "Paint Fade"), onconfirm_paintfade, onhighlight_paintfade, NULL, vehicle_menu_interrupt);
+ }
+ 
+ bool process_paint_menu_dirt(){
+@@ -322,7 +323,7 @@ bool process_paint_menu_dirt(){
+ 	item->isLeaf = true;
+ 	menuItems.push_back(item);
+ 
+-	return draw_generic_menu<float>(menuItems, 0, "Dirt Level", onconfirm_paintdirt, onhighlight_paintdirt, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<float>(menuItems, 0, tr("MenuText.N0438.C01", "Dirt Level"), onconfirm_paintdirt, onhighlight_paintdirt, NULL, vehicle_menu_interrupt);
+ }
+ 
+ void onhighlight_livery(MenuItem<int> choice){
+@@ -398,7 +399,7 @@ bool process_paint_menu_liveries(){
+ 			break;
+ 		}
+ 	}
+-	return draw_generic_menu<int>(menuItems, &currentSelection, "Liveries", onconfirm_livery, onhighlight_livery, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, &currentSelection, tr("MenuText.N0460.C01", "Liveries"), onconfirm_livery, onhighlight_livery, NULL, vehicle_menu_interrupt);
+ }
+ 
+ // save/load veh colours
+@@ -632,7 +633,7 @@ bool process_veh_savedcolour_menu()
+ 
+ 		sort_menu_items_pinned(menuItems);
+ 
+-		draw_generic_menu<int>(menuItems, 0, "Saved Colour Sets", onconfirm_veh_savedcolor_menu, NULL, NULL, veh_colour_menu_interrupt);
++		draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0512.C01", "Saved Colour Sets"), onconfirm_veh_savedcolor_menu, NULL, NULL, veh_colour_menu_interrupt);
+ 
+ 		for (std::vector<SavedVehColourDBRow*>::iterator it = savedVehColours.begin(); it != savedVehColours.end(); ++it)
+ 		{
+@@ -705,13 +706,13 @@ bool process_veh_randomcolour_menu() {
+ 	item->isLeaf = true;
+ 	menuItems.push_back(item);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_RAND_COLOUR_CAPTIONS, onchange_vehicles_random_colour_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_RAND_COLOUR_CAPTIONS", VEH_RAND_COLOUR_CAPTIONS), onchange_vehicles_random_colour_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("PaintMenu.Randomize", "Randomize");
+ 	listItem->value = VehRandomColourIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	draw_generic_menu<int>(menuItems, NULL, "Random Colour", onconfirm_randcolour_category_menu, NULL, NULL, vehicle_menu_interrupt);
++	draw_generic_menu<int>(menuItems, NULL, tr("MenuText.N0506.C01", "Random Colour"), onconfirm_randcolour_category_menu, NULL, NULL, vehicle_menu_interrupt);
+ 
+ 	return false;
+ }
+@@ -756,7 +757,7 @@ bool process_paint_menu(){
+ 
+ 	for(index = 0; index < MENU_PAINT_WHAT.size(); index++){
+ 		item = new MenuItem<int>();
+-		item->caption = MENU_PAINT_WHAT[index];
++		item->caption = tr_caption("Options.MENU_PAINT_WHAT", MENU_PAINT_WHAT[index]);
+ 		item->value = index;
+ 		item->isLeaf = false;
+ 		menuItems.push_back(item);
+@@ -794,7 +795,7 @@ bool process_paint_menu(){
+ 	item->isLeaf = true;
+ 	menuItems.push_back(item);
+ 
+-	return draw_generic_menu<int>(menuItems, 0, "Choose Which Part To Paint", onconfirm_paint_menu, NULL, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0426.C01", "Choose Which Part To Paint"), onconfirm_paint_menu, NULL, NULL, vehicle_menu_interrupt);
+ }
+ 
+ bool onconfirm_paint_menu_type(MenuItem<int> choice){
+@@ -833,7 +834,7 @@ bool onconfirm_paint_menu_type(MenuItem<int> choice){
+ 			PaintColorItem<int> *colorItem;
+ 
+ 			colorItem = new PaintColorItem<int>();
+-			colorItem->caption = ENTColor::colsCompCaptions[a];
++			colorItem->caption = tr_caption("MenuColor", ENTColor::colsCompCaptions[a]);
+ 			colorItem->isLeaf = true;
+ 			colorItem->colorval = components[a];
+ 			colorItem->part = whichpart;
+@@ -862,7 +863,7 @@ bool onconfirm_paint_menu_type(MenuItem<int> choice){
+ 
+ 	for(int a = 0; a < ps; a++){
+ 		item = new MenuItem<int>();
+-		item->caption = paints.at(a).name;
++		item->caption = tr_caption("PaintColor", paints.at(a).name);
+ 		item->value = a;
+ 		menuItems.push_back(item);
+ 
+@@ -919,7 +920,7 @@ bool process_paint_menu_type(){
+ 
+ 	for(index = 0; index < MENU_PAINT_TYPE.size(); index++){
+ 		item = new MenuItem<int>();
+-		item->caption = MENU_PAINT_TYPE[index];
++		item->caption = tr_caption("Options.MENU_PAINT_TYPE", MENU_PAINT_TYPE[index]);
+ 		item->value = index;
+ 		item->isLeaf = false;
+ 		menuItems.push_back(item);
+@@ -930,7 +931,7 @@ bool process_paint_menu_type(){
+ 	VEHICLE::GET_VEHICLE_EXTRA_COLOURS(veh, &pearl, &wheel);
+ 
+ 	indexItem = new PaintIndexItem<int>();
+-	indexItem->caption = MENU_PAINT_INDEX_TYPE;
++	indexItem->caption = tr_caption("PaintType", MENU_PAINT_INDEX_TYPE);
+ 	indexItem->value = index++;
+ 	indexItem->isLeaf = true;
+ 	switch (whichpart) {
+@@ -962,13 +963,13 @@ bool process_paint_menu_type(){
+ 
+ 	if (whichpart >= 0 && whichpart < 3){
+ 		item = new MenuItem<int>();
+-		item->caption = MENU_CUSTOM_PAINT_TYPE;
++		item->caption = tr_caption("PaintType", MENU_CUSTOM_PAINT_TYPE);
+ 		item->value = index++;
+ 		item->isLeaf = false;
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	rval = draw_generic_menu<int>(menuItems, NULL, "Choose Paint Type", onconfirm_paint_menu_type, NULL, NULL, vehicle_menu_interrupt);
++	rval = draw_generic_menu<int>(menuItems, NULL, tr("MenuText.N0425.C01", "Choose Paint Type"), onconfirm_paint_menu_type, NULL, NULL, vehicle_menu_interrupt);
+ 	parentIndexItem = NULL;
+ 
+ 	return rval;
+diff --git a/EnhancedNativeTrainer/src/features/propplacement.cpp b/EnhancedNativeTrainer/src/features/propplacement.cpp
+index deddbc8..7c9affc 100644
+--- a/EnhancedNativeTrainer/src/features/propplacement.cpp
++++ b/EnhancedNativeTrainer/src/features/propplacement.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Part of the Enhanced Native Trainer project.
+ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
+@@ -54,7 +55,7 @@ void begin_prop_placement(SpawnedPropInstance prop)
+ 	pp_exit_flag = false;
+ 	currentProp = prop;
+ 
+-	const std::string caption = "Object Placement";
++	const std::string caption = tr("MenuText.N0602.C01", "Object Placement");
+ 
+ 	Ped playerPed = PLAYER::PLAYER_PED_ID();
+ 
+@@ -303,19 +304,19 @@ void create_prop_placement_help_text()
+ 	switch (pp_travel_speed)
+ 	{
+ 	case 0:
+-		pp_travel_speedStr = "Very Slow";
++		pp_travel_speedStr = tr("MenuText.N0604.C01", "Very Slow");
+ 		break;
+ 	case 1:
+-		pp_travel_speedStr = "Slow";
++		pp_travel_speedStr = tr("MenuText.N0013.C02", "Slow");
+ 		break;
+ 	case 2:
+-		pp_travel_speedStr = "Normal";
++		pp_travel_speedStr = tr("MenuText.N0254.C03", "Normal");
+ 		break;
+ 	case 3:
+-		pp_travel_speedStr = "Fast";
++		pp_travel_speedStr = tr("MenuText.N0010.C02", "Fast");
+ 		break;
+ 	case 4:
+-		pp_travel_speedStr = "Very Fast";
++		pp_travel_speedStr = tr("MenuText.N0015.C02", "Very Fast");
+ 		break;
+ 	}
+ 
+@@ -325,26 +326,26 @@ void create_prop_placement_help_text()
+ 	propPlacerStatusLines.push_back("Q/Z - Move Up/Down");
+ 	propPlacerStatusLines.push_back("A/D - Rotate Left/Right (Alt: Roll)");
+ 	propPlacerStatusLines.push_back("W/S - Move Forward/Back (Alt: Pitch)");
+-	propPlacerStatusLines.push_back("Alt - Alternate Movement");
++	propPlacerStatusLines.push_back(tr("MenuText.N0599.C01", "Alt - Alternate Movement"));
+ 	propPlacerStatusLines.push_back("[ and ] - Decrease/Increase Move Speed");
+-	propPlacerStatusLines.push_back("T - Toggle Frozen Time");
+-	propPlacerStatusLines.push_back("G - Toggle Object Frozen On Exit");
+-	propPlacerStatusLines.push_back("H - Toggle This Help");
++	propPlacerStatusLines.push_back(tr("MenuText.N0014.C02", "T - Toggle Frozen Time"));
++	propPlacerStatusLines.push_back(tr("MenuText.N0600.C01", "G - Toggle Object Frozen On Exit"));
++	propPlacerStatusLines.push_back(tr("MenuText.N0011.C02", "H - Toggle This Help"));
+ 
+ 	propPlacerStatusLines.push_back(" ");
+-	propPlacerStatusLines.push_back("Default Controller Input:");
++	propPlacerStatusLines.push_back(tr("MenuText.N0009.C02", "Default Controller Input:"));
+ 	propPlacerStatusLines.push_back("Triggers - Move Up/Down");
+ 	propPlacerStatusLines.push_back("Left/Right Bumper - Rotate");
+-	propPlacerStatusLines.push_back("A - Cycle Move Speeds");
+-	propPlacerStatusLines.push_back("B - Toggle Frozen Time");
+-	propPlacerStatusLines.push_back("Y - Toggle Object Frozen On Exit");
++	propPlacerStatusLines.push_back(tr("MenuText.N0598.C01", "A - Cycle Move Speeds"));
++	propPlacerStatusLines.push_back(tr("MenuText.N0008.C02", "B - Toggle Frozen Time"));
++	propPlacerStatusLines.push_back(tr("MenuText.N0605.C01", "Y - Toggle Object Frozen On Exit"));
+ 	propPlacerStatusLines.push_back(" ");
+ 
+-	propPlacerStatusLines.push_back("Press 'Menu Back' to save and exit this mode");
++	propPlacerStatusLines.push_back(tr("MenuText.N0603.C01", "Press 'Menu Back' to save and exit this mode"));
+ 	propPlacerStatusLines.push_back(" ");
+ 
+ 	propPlacerStatusLines.push_back("Current Travel Speed: ~HUD_COLOUR_WHITE~" + pp_travel_speedStr);
+-	propPlacerStatusLines.push_back(std::string("Object Frozen On Exit: ~HUD_COLOUR_WHITE~") + (currentProp.isImmovable ? "Yes" : "No"));
++	propPlacerStatusLines.push_back(std::string("Object Frozen On Exit: ~HUD_COLOUR_WHITE~") + (currentProp.isImmovable ? tr("MenuText.N0606.C01", "Yes") : tr("MenuText.N0601.C01", "No")));
+ 
+ 	propPlacerStatusTextDrawTicksMax = GetTickCount() + 2500;
+ 	propPlacerStatusTextGxtEntry = false;
+diff --git a/EnhancedNativeTrainer/src/features/props.cpp b/EnhancedNativeTrainer/src/features/props.cpp
+index 721e5cc..0e34a1f 100644
+--- a/EnhancedNativeTrainer/src/features/props.cpp
++++ b/EnhancedNativeTrainer/src/features/props.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Part of the Enhanced Native Trainer project.
+ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
+@@ -450,7 +451,7 @@ void process_props_spawn_menu()
+ 	menuItems.push_back(toggleItem);
+ 	*/
+ 
+-	draw_generic_menu<int>(menuItems, &propCategorySelection, "Object Categories", onconfirm_prop_category, NULL, NULL, NULL);
++	draw_generic_menu<int>(menuItems, &propCategorySelection, tr("MenuText.N0626.C01", "Object Categories"), onconfirm_prop_category, NULL, NULL, NULL);
+ }
+ 
+ void onchange_spawn_alpha(int value, SelectFromListMenuItem* source)
+@@ -511,14 +512,14 @@ bool prop_spawn_options_menu()
+ 	i++;
+ 	*/
+ 
+-	SelectFromListMenuItem* alphaItem = new SelectFromListMenuItem(&ALPHA_LABELS, onchange_spawn_alpha);
++	SelectFromListMenuItem* alphaItem = new SelectFromListMenuItem(tr_captions("Options.ALPHA_LABELS", ALPHA_LABELS), onchange_spawn_alpha);
+ 	alphaItem->value = propCreationAlphaIndex;
+ 	alphaItem->caption = tr("PropsMenu.AlphaOpacity", "Alpha (Opacity)");
+ 	alphaItem->wrap = false;
+ 	menuItems.push_back(alphaItem);
+ 	i++;
+ 
+-	draw_generic_menu<int>(menuItems, &prop_spawnopt_selection, "New Object Options", NULL, NULL, NULL, NULL);
++	draw_generic_menu<int>(menuItems, &prop_spawnopt_selection, tr("MenuText.N0625.C01", "New Object Options"), NULL, NULL, NULL, NULL);
+ 	return false;
+ }
+ 
+@@ -624,7 +625,7 @@ void process_props_menu()
+ 	menuItems.push_back(item);
+ 	i++;
+ 	
+-	draw_generic_menu<int>(menuItems, &prop_menu_selection, "Objects", onconfirm_prop_menu, NULL, NULL, NULL);
++	draw_generic_menu<int>(menuItems, &prop_menu_selection, tr("MenuText.N0628.C01", "Objects"), onconfirm_prop_menu, NULL, NULL, NULL);
+ }
+ 
+ void add_props_feature_enablements(std::vector<FeatureEnabledLocalDefinition>* results)
+@@ -718,7 +719,7 @@ bool prop_spawned_instances_menu()
+ 
+ 		set_menu_per_frame_call(flash_prop_callback);
+ 
+-		draw_generic_menu<int>(menuItems, &menu_spawned_instance_index, "Spawned Instances", onconfirm_prop_instance_menu, onhighlight_prop_instance_menu, NULL, prop_instance_menu_interrupt);
++		draw_generic_menu<int>(menuItems, &menu_spawned_instance_index, tr("MenuText.N0635.C01", "Spawned Instances"), onconfirm_prop_instance_menu, onhighlight_prop_instance_menu, NULL, prop_instance_menu_interrupt);
+ 
+ 		clear_menu_per_frame_call();
+ 		if (!lastHighlightedProp.isEmpty() && ENTITY::DOES_ENTITY_EXIST(lastHighlightedProp.instance))
+@@ -903,59 +904,59 @@ std::string get_explosion_name(int id)
+ 	switch (id)
+ 	{
+ 	case EXPLOSION_DEFAULT:
+-		return "Default";
++		return tr("MenuText.N0052.C03", "Default");
+ 	case EXPLOSION_MOLOTOV:
+-		return "Molotov";
++		return tr("MenuText.N0624.C01", "Molotov");
+ 	case EXPLOSION_WATER_SPRAY_SHORT:
+-		return "Water Jet (Short)";
++		return tr("MenuText.N0638.C01", "Water Jet (Short)");
+ 	case EXPLOSION_GAS_JET_BRIEF:
+-		return "Gas Jet (Brief)";
++		return tr("MenuText.N0612.C01", "Gas Jet (Brief)");
+ 	case EXPLOSION_WATER_SPRAY_TALL:
+-		return "Water Jet (Tall)";
++		return tr("MenuText.N0639.C01", "Water Jet (Tall)");
+ 	case EXPLOSION_GAS_JET_PROLONGED:
+-		return "Gas Jet (Prolonged)";
++		return tr("MenuText.N0613.C01", "Gas Jet (Prolonged)");
+ 	case EXPLOSION_GRENADE:
+-		return "Grenade";
++		return tr("MenuText.N0614.C01", "Grenade");
+ 	case EXPLOSION_SMOKE:
+-		return "Smoke Bomb";
++		return tr("MenuText.N0634.C01", "Smoke Bomb");
+ 	case EXPLOSION_CS_GAS_1:
+-		return "CS Gas 1";
++		return tr("MenuText.N0608.C01", "CS Gas 1");
+ 	case EXPLOSION_CS_GAS_2:
+-		return "CS Gas 2";
++		return tr("MenuText.N0609.C01", "CS Gas 2");
+ 	case EXPLOSION_FLARE:
+-		return "Flare";
++		return tr("MenuText.N0611.C01", "Flare");
+ 	case EXPLOSION_MINE:
+-		return "Mine";
++		return tr("MenuText.N0622.C01", "Mine");
+ 	case EXPLOSION_WATER_SPRAY_BRIEF:
+-		return "Water Jet (Brief)";
++		return tr("MenuText.N0637.C01", "Water Jet (Brief)");
+ 	case EXPLOSION_BLIMP:
+-		return "Blimp Explosion";
++		return tr("MenuText.N0607.C01", "Blimp Explosion");
+ 	case EXPLOSION_MINI:
+-		return "Mini Detonation";
++		return tr("MenuText.N0623.C01", "Mini Detonation");
+ 	case EXPLOSION_FIREBALL_SMALL_W_RING:
+-		return "Small Fireball With Radius";
++		return tr("MenuText.N0633.C01", "Small Fireball With Radius");
+ 	case EXPLOSION_FIREBALL_SMALL_1:
+-		return "Small Fireball #1";
++		return tr("MenuText.N0630.C01", "Small Fireball #1");
+ 	case EXPLOSION_FIREBALL_SMALL_2:
+-		return "Small Fireball #2";
++		return tr("MenuText.N0631.C01", "Small Fireball #2");
+ 	case EXPLOSION_FIREBALL_SMALL_3:
+-		return "Small Fireball #3";
++		return tr("MenuText.N0632.C01", "Small Fireball #3");
+ 	case EXPLOSION_FIREBALL_MEDIUM_1:
+-		return "Medium Fireball #1";
++		return tr("MenuText.N0619.C01", "Medium Fireball #1");
+ 	case EXPLOSION_FIREBALL_MEDIUM_2:
+-		return "Medium Fireball #2";
++		return tr("MenuText.N0620.C01", "Medium Fireball #2");
+ 	case EXPLOSION_FIREBALL_MEDIUM_3:
+-		return "Medium Fireball #3";
++		return tr("MenuText.N0621.C01", "Medium Fireball #3");
+ 	case EXPLOSION_FIREBALL_LARGE_1:
+-		return "Large Fireball #1";
++		return tr("MenuText.N0615.C01", "Large Fireball #1");
+ 	case EXPLOSION_FIREBALL_LARGE_2:
+-		return "Large Fireball #2";
++		return tr("MenuText.N0616.C01", "Large Fireball #2");
+ 	case EXPLOSION_FIREBALL_LARGE_3:
+-		return "Large Fireball #3";
++		return tr("MenuText.N0617.C01", "Large Fireball #3");
+ 	case EXPLOSION_FIREBALL_LARGE_4:
+-		return "Large Fireball #4";
++		return tr("MenuText.N0618.C01", "Large Fireball #4");
+ 	default:
+-		return "Unknown Explosion ID " + std::to_string(id);
++		return tr("MenuText.N0636.C01", "Unknown Explosion ID ") + std::to_string(id);
+ 	}
+ }
+ 
+@@ -1109,7 +1110,7 @@ bool prop_spawned_single_instance_menu(int index)
+ 	togItem->caption = tr("PropsMenu.OnFire", "On Fire?");
+ 	menuItems.push_back(togItem);
+ 
+-	SelectFromListMenuItem* alphaItem = new SelectFromListMenuItem(&ALPHA_LABELS, onchange_spawn_alpha);
++	SelectFromListMenuItem* alphaItem = new SelectFromListMenuItem(tr_captions("Options.ALPHA_LABELS", ALPHA_LABELS), onchange_spawn_alpha);
+ 	alphaItem->value = propCreationAlphaIndex;
+ 	alphaItem->caption = tr("PropsMenu.AlphaOpacity", "Alpha (Opacity)");
+ 	alphaItem->wrap = false;
+@@ -1128,7 +1129,7 @@ bool prop_spawned_single_instance_menu(int index)
+ 	item->isLeaf = false;
+ 	menuItems.push_back(item);
+ 	
+-	draw_generic_menu<int>(menuItems, &singleInstanceMenuIndex, "Object Options", onconfirm_prop_single_instance_menu, NULL, NULL, NULL);
++	draw_generic_menu<int>(menuItems, &singleInstanceMenuIndex, tr("MenuText.N0627.C01", "Object Options"), onconfirm_prop_single_instance_menu, NULL, NULL, NULL);
+ 
+ 	return false;
+ }
+@@ -1155,7 +1156,7 @@ void process_prop_explosion_choices()
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	draw_generic_menu<int>(menuItems, &explosionSelection, "Explosions", onconfirm_prop_explosion, NULL, NULL, NULL);
++	draw_generic_menu<int>(menuItems, &explosionSelection, tr("MenuText.N0610.C01", "Explosions"), onconfirm_prop_explosion, NULL, NULL, NULL);
+ }
+ 
+ //Save menus
+@@ -1482,7 +1483,7 @@ bool process_savedprops_menu()
+ 
+ 		sort_menu_items_pinned(menuItems);
+ 
+-		draw_generic_menu<int>(menuItems, 0, "Saved Object Sets", onconfirm_savedprops_menu, NULL, NULL, props_save_slots_menu_interrupt);
++		draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0629.C01", "Saved Object Sets"), onconfirm_savedprops_menu, NULL, NULL, props_save_slots_menu_interrupt);
+ 
+ 		for (std::vector<SavedPropSet*>::iterator it = savedSets.begin(); it != savedSets.end(); ++it)
+ 		{
+diff --git a/EnhancedNativeTrainer/src/features/script.cpp b/EnhancedNativeTrainer/src/features/script.cpp
+index 08598c6..48d543e 100644
+--- a/EnhancedNativeTrainer/src/features/script.cpp
++++ b/EnhancedNativeTrainer/src/features/script.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -1847,7 +1848,7 @@ bool onconfirm_powerpunch_menu(MenuItem<int> choice)
+ }
+ 
+ void process_powerpunch_menu() {
+-	const std::string caption = "Power Punch Options";
++	const std::string caption = tr("MenuText.N0682.C01", "Power Punch Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -1880,7 +1881,7 @@ void process_powerpunch_menu() {
+ 	toggleItem->toggleValue = &featurePunchFireWeapons;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WEAPONS_POWERPUNCH_CAPTIONS, onchange_power_punch_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WEAPONS_POWERPUNCH_CAPTIONS", WEAPONS_POWERPUNCH_CAPTIONS), onchange_power_punch_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.PowerPunchStrength", "Power Punch Strength");
+ 	listItem->value = PowerPunchIndex;
+@@ -1896,7 +1897,7 @@ void process_powerpunch_menu() {
+ }
+ 
+ bool process_player_life_menu(){
+-	const std::string caption = "Player Data";
++	const std::string caption = tr("MenuText.N0678.C01", "Player Data");
+ 
+ 	std::vector<MenuItem<int> *> menuItems;
+ 	MenuItem<int> *item;
+@@ -1918,25 +1919,25 @@ bool process_player_life_menu(){
+ 	item->isLeaf = true;
+ 	menuItems.push_back(item);
+ 
+-	listItem = new SelectFromListMenuItem(&PLAYER_HEALTH_CAPTIONS, onchange_player_health_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.PLAYER_HEALTH_CAPTIONS", PLAYER_HEALTH_CAPTIONS), onchange_player_health_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.SetPlayerHealth", "Set Player Health");
+ 	listItem->value = current_player_health.value;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&PLAYER_ARMOR_CAPTIONS, onchange_player_armor_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.PLAYER_ARMOR_CAPTIONS", PLAYER_ARMOR_CAPTIONS), onchange_player_armor_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.SetPlayerArmor", "Set Player Armor");
+ 	listItem->value = current_player_armor.value;
+ 	menuItems.push_back(listItem);
+ 	
+-	listItem = new SelectFromListMenuItem(&REGEN_CAPTIONS, onchange_regen_callback);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.REGEN_CAPTIONS", REGEN_CAPTIONS), onchange_regen_callback);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.HealthRegenerationRate", "Health Regeneration Rate");
+ 	listItem->value = current_regen_speed.value;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&PLAYER_ARMOR_CAPTIONS, onchange_player_stats_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.PLAYER_ARMOR_CAPTIONS", PLAYER_ARMOR_CAPTIONS), onchange_player_stats_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.CharacterAbilityStats", "Character Ability Stats");
+ 	listItem->value = current_player_stats.value;
+@@ -1946,7 +1947,7 @@ bool process_player_life_menu(){
+ }
+ 
+ bool maxwantedlevel_menu() {
+-	const std::string caption = "Wanted Level Settings Options";
++	const std::string caption = tr("MenuText.N0693.C01", "Wanted Level Settings Options");
+ 
+ 	std::vector<MenuItem<int> *> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -1960,7 +1961,7 @@ bool maxwantedlevel_menu() {
+ 	toggleItem->toggleValue = &featureWantedLevelFrozen;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_STARSPUNISH_CAPTIONS, onchange_player_wanted_maxpossible_level_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_STARSPUNISH_CAPTIONS", VEH_STARSPUNISH_CAPTIONS), onchange_player_wanted_maxpossible_level_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.MaxWantedLevel", "Max Wanted Level");
+ 	listItem->value = wanted_maxpossible_level.value;
+@@ -2006,7 +2007,7 @@ bool maxwantedlevel_menu() {
+ }
+ 
+ bool mostwanted_menu() {
+-	const std::string caption = "Wanted Fugitive Options";
++	const std::string caption = tr("MenuText.N0690.C01", "Wanted Fugitive Options");
+ 
+ 	std::vector<MenuItem<int> *> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -2020,13 +2021,13 @@ bool mostwanted_menu() {
+ 	toggleItem->toggleValue = &featurePlayerMostWanted;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_STARSPUNISH_CAPTIONS, onchange_player_mostwanted_level_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_STARSPUNISH_CAPTIONS", VEH_STARSPUNISH_CAPTIONS), onchange_player_mostwanted_level_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.WantedStatusAt", "Wanted Status At");
+ 	listItem->value = mostwanted_level_enable;
+ 	menuItems.push_back(listItem);
+ 	
+-	listItem = new SelectFromListMenuItem(&VEH_STARSPUNISH_CAPTIONS, onchange_player_mostwanted_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_STARSPUNISH_CAPTIONS", VEH_STARSPUNISH_CAPTIONS), onchange_player_mostwanted_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.WantedStarsIfSeen", "Wanted Stars If Seen");
+ 	listItem->value = current_player_mostwanted;
+@@ -2042,7 +2043,7 @@ bool mostwanted_menu() {
+ }
+ 
+ bool player_movement_speed() {
+-	const std::string caption = "Player Movement Speed Options";
++	const std::string caption = tr("MenuText.N0680.C01", "Player Movement Speed Options");
+ 
+ 	std::vector<MenuItem<int> *> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -2062,19 +2063,19 @@ bool player_movement_speed() {
+ 	toggleItem->toggleValue = &featurePlayerFastRun;
+ 	menuItems.push_back(toggleItem);
+ 	
+-	listItem = new SelectFromListMenuItem(&PLAYER_MOVEMENT_CAPTIONS, onchange_player_superjump_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.PLAYER_MOVEMENT_CAPTIONS", PLAYER_MOVEMENT_CAPTIONS), onchange_player_superjump_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.SuperJump", "Super Jump");
+ 	listItem->value = current_player_superjump.value;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&PLAYER_MOVEMENT_CAPTIONS, onchange_player_jumpfly_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.PLAYER_MOVEMENT_CAPTIONS", PLAYER_MOVEMENT_CAPTIONS), onchange_player_jumpfly_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.HancockMode", "Hancock Mode");
+ 	listItem->value = current_player_jumpfly.value;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&PLAYER_MOVEMENT_CAPTIONS, onchange_player_movement_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.PLAYER_MOVEMENT_CAPTIONS", PLAYER_MOVEMENT_CAPTIONS), onchange_player_movement_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.RunningSpeed", "Running Speed:");
+ 	listItem->value = current_player_movement.value; 
+@@ -2091,7 +2092,7 @@ bool player_movement_speed() {
+ }
+ 
+ bool process_ragdoll_menu() {
+-	const std::string caption = "Ragdoll Options";
++	const std::string caption = tr("MenuText.N0686.C01", "Ragdoll Options");
+ 
+ 	std::vector<MenuItem<int> *> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -2099,7 +2100,7 @@ bool process_ragdoll_menu() {
+ 
+ 	int i = 0;
+ 
+-	listItem = new SelectFromListMenuItem(&LIMP_IF_INJURED_CAPTIONS, onchange_no_ragdoll_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.LIMP_IF_INJURED_CAPTIONS", LIMP_IF_INJURED_CAPTIONS), onchange_no_ragdoll_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.NoRagdoll", "No Ragdoll");
+ 	listItem->value = current_no_ragdoll.value;
+@@ -2111,25 +2112,25 @@ bool process_ragdoll_menu() {
+ 	toggleItem->toggleValue = &featureRagdollIfInjured;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS, onchange_shake_ragdoll_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS", VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS), onchange_shake_ragdoll_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.ShakeCameraIfShot", "Shake Camera If Shot");
+ 	listItem->value = feature_shake_ragdoll.value;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&NPC_RAGDOLL_CAPTIONS, onchange_NPC_ragdoll_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.NPC_RAGDOLL_CAPTIONS", NPC_RAGDOLL_CAPTIONS), onchange_NPC_ragdoll_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.NPCRagdollIfShot", "NPC Ragdoll If Shot");
+ 	listItem->value = current_npc_ragdoll.value;
+ 	menuItems.push_back(listItem);
+ 	
+-	listItem = new SelectFromListMenuItem(&LIMP_IF_INJURED_CAPTIONS, onchange_limp_if_injured_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.LIMP_IF_INJURED_CAPTIONS", LIMP_IF_INJURED_CAPTIONS), onchange_limp_if_injured_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.LimpIfInjured", "Limp If Injured");
+ 	listItem->value = current_limp_if_injured.value;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS, onchange_shake_injured_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS", VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS), onchange_shake_injured_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.ShakeCameraIfInjured", "Shake Camera If Injured");
+ 	listItem->value = feature_shake_injured.value;
+@@ -2139,7 +2140,7 @@ bool process_ragdoll_menu() {
+ }
+ 
+ bool process_player_prison_menu(){
+-	const std::string caption = "Prison Break Options";
++	const std::string caption = tr("MenuText.N0684.C01", "Prison Break Options");
+ 
+ 	std::vector<MenuItem<int> *> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -2147,7 +2148,7 @@ bool process_player_prison_menu(){
+ 
+ 	int i = 0;
+ 
+-	listItem = new SelectFromListMenuItem(&PLAYER_PRISON_CAPTIONS, onchange_player_prison_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.PLAYER_PRISON_CAPTIONS", PLAYER_PRISON_CAPTIONS), onchange_player_prison_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.PlayerImprisonedIf", "Player Imprisoned If");
+ 	listItem->value = current_player_prison;
+@@ -2159,13 +2160,13 @@ bool process_player_prison_menu(){
+ 	listItem->value = current_player_escapemoney;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_STARSPUNISH_CAPTIONS, onchange_player_escapestars_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_STARSPUNISH_CAPTIONS", VEH_STARSPUNISH_CAPTIONS), onchange_player_escapestars_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.NumberOfStarsAfterEscaping", "Number Of Stars After Escaping");
+ 	listItem->value = current_escape_stars;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&PLAYER_DISCHARGE_CAPTIONS, onchange_player_discharge_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.PLAYER_DISCHARGE_CAPTIONS", PLAYER_DISCHARGE_CAPTIONS), onchange_player_discharge_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.TimeToDischarge", "Time To Discharge");
+ 	listItem->value = current_player_discharge;
+@@ -2199,7 +2200,7 @@ bool process_player_prison_menu(){
+ }
+ 
+ bool process_player_forceshield_menu() {
+-	const std::string caption = "Jedi Powers Options";
++	const std::string caption = tr("MenuText.N0664.C01", "Jedi Powers Options");
+ 
+ 	std::vector<MenuItem<int> *> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -2213,7 +2214,7 @@ bool process_player_forceshield_menu() {
+ 	item->isLeaf = false;
+ 	menuItems.push_back(item);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_MASS_CAPTIONS, onchange_player_forceshield_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_MASS_CAPTIONS", VEH_MASS_CAPTIONS), onchange_player_forceshield_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("MainMenu.PlayerForceShield", "Player Force Shield");
+ 	listItem->value = current_player_forceshieldN;
+@@ -2288,53 +2289,53 @@ bool onconfirm_player_menu(MenuItem<int> choice){
+ void process_player_menu(){
+ 	const int lineCount = 29;
+ 
+-	const std::string caption = "Player Options";
++	const std::string caption = tr("MenuText.N0681.C01", "Player Options");
+ 
+ 	StandardOrToggleMenuDef lines[lineCount] = {
+ 		// --- Health & safety: the first things most players reach for ---
+-		{"Heal Player", NULL, NULL, true, STANDARD, onconfirm_player_heal},
+-		{"Invincible", &featurePlayerInvincible.enabled, &featurePlayerInvincible.updated, true},
+-		{"No Fall Damage", &featureNoFallDamage, NULL, true},
+-		{"Fire Proof", &featureFireProof, NULL, true},
+-		{"Add or Remove Cash", NULL, NULL, true, CASH},
++		{tr("MenuText.N0126.C02", "Heal Player"), NULL, NULL, true, STANDARD, onconfirm_player_heal},
++		{tr("MenuText.N0660.C01", "Invincible"), &featurePlayerInvincible.enabled, &featurePlayerInvincible.updated, true},
++		{tr("MenuText.N0669.C01", "No Fall Damage"), &featureNoFallDamage, NULL, true},
++		{tr("MenuText.N0657.C01", "Fire Proof"), &featureFireProof, NULL, true},
++		{tr("MenuText.N0653.C01", "Add or Remove Cash"), NULL, NULL, true, CASH},
+ 
+ 		// --- Appearance ---
+-		{"Player Appearance", NULL, NULL, false}, // see PLAYER_MENU_APPEARANCE_INDEX above
++		{tr("MenuText.N0676.C01", "Player Appearance"), NULL, NULL, false}, // see PLAYER_MENU_APPEARANCE_INDEX above
+ 
+ 		// --- Wanted level / police ---
+-		{"Wanted Level", NULL, NULL, true, WANTED},
+-		{"Wanted Level Settings", NULL, NULL, false, STANDARD, onconfirm_player_wanted_settings},
+-		{"Wanted Fugitive", NULL, NULL, false, STANDARD, onconfirm_player_wanted_fugitive},
++		{tr("MenuText.N0691.C01", "Wanted Level"), NULL, NULL, true, WANTED},
++		{tr("MenuText.N0692.C01", "Wanted Level Settings"), NULL, NULL, false, STANDARD, onconfirm_player_wanted_settings},
++		{tr("MenuText.N0689.C01", "Wanted Fugitive"), NULL, NULL, false, STANDARD, onconfirm_player_wanted_fugitive},
+ 
+ 		// --- Abilities & movement ---
+-		{"Unlimited Ability", &featurePlayerUnlimitedAbility, NULL, true},
+-		{"Player Movement Speed", NULL, NULL, false, STANDARD, onconfirm_player_movement_speed_item},
+-		{"Can Run In Apartments", &featurePlayerRunApartments, NULL, true},
+-		{"Noiseless", &featurePlayerNoNoise, NULL, true},
++		{tr("MenuText.N0688.C01", "Unlimited Ability"), &featurePlayerUnlimitedAbility, NULL, true},
++		{tr("MenuText.N0679.C01", "Player Movement Speed"), NULL, NULL, false, STANDARD, onconfirm_player_movement_speed_item},
++		{tr("MenuText.N0655.C01", "Can Run In Apartments"), &featurePlayerRunApartments, NULL, true},
++		{tr("MenuText.N0675.C01", "Noiseless"), &featurePlayerNoNoise, NULL, true},
+ 
+ 		// --- Visibility & vision ---
+-		{"Invisibility", &featurePlayerInvisible, NULL, true},
+-		{"Invisibility In Vehicle", &featurePlayerInvisibleInVehicle, NULL, true},
+-		{"Night Vision", &featureNightVision, &featureNightVisionUpdated, true},
+-		{"Thermal Vision", &featureThermalVision, &featureThermalVisionUpdated, true},
++		{tr("MenuText.N0661.C01", "Invisibility"), &featurePlayerInvisible, NULL, true},
++		{tr("MenuText.N0662.C01", "Invisibility In Vehicle"), &featurePlayerInvisibleInVehicle, NULL, true},
++		{tr("MenuText.N0668.C01", "Night Vision"), &featureNightVision, &featureNightVisionUpdated, true},
++		{tr("MenuText.N0687.C01", "Thermal Vision"), &featureThermalVision, &featureThermalVisionUpdated, true},
+ 
+ 		// --- Ragdoll & damage behaviour ---
+-		{"Ragdoll", NULL, NULL, false, STANDARD, onconfirm_player_ragdoll},
+-		{"Player Can Be Headshot", &featurePlayerCanBeHeadshot, NULL, false},
+-		{"No Scuba Gear Mask", &featureNoScubaGearMask, NULL, true},
+-		{"No Scuba Breathing Sound", &featureNoScubaSound, NULL, true},
++		{tr("MenuText.N0685.C01", "Ragdoll"), NULL, NULL, false, STANDARD, onconfirm_player_ragdoll},
++		{tr("MenuText.N0677.C01", "Player Can Be Headshot"), &featurePlayerCanBeHeadshot, NULL, false},
++		{tr("MenuText.N0672.C01", "No Scuba Gear Mask"), &featureNoScubaGearMask, NULL, true},
++		{tr("MenuText.N0671.C01", "No Scuba Breathing Sound"), &featureNoScubaSound, NULL, true},
+ 
+ 		// --- Respawn ---
+-		{"Manual Respawn", &featureNoAutoRespawn, NULL},
++		{tr("MenuText.N0665.C01", "Manual Respawn"), &featureNoAutoRespawn, NULL},
+ 		{"Instant Respawn On Death/Arrest", &featureRespawnsWhereDied, NULL, false},
+ 		{"First Person Death/Arrest Camera", &featureFirstPersonDeathCamera, NULL},
+ 
+ 		// --- Misc / special ---
+-		{"Animations", NULL, NULL, false, STANDARD, onconfirm_player_animations},
+-		{"Player Data", NULL, NULL, false, STANDARD, onconfirm_player_data},
+-		{"Prison Break", NULL, NULL, false, STANDARD, onconfirm_player_prison},
+-		{"Jedi Powers", NULL, NULL, false, STANDARD, onconfirm_player_jedi},
+-		{"No Whistling For Taxi", &NoTaxiWhistling, NULL, false},
++		{tr("MenuText.N0654.C01", "Animations"), NULL, NULL, false, STANDARD, onconfirm_player_animations},
++		{tr("MenuText.N0678.C02", "Player Data"), NULL, NULL, false, STANDARD, onconfirm_player_data},
++		{tr("MenuText.N0683.C01", "Prison Break"), NULL, NULL, false, STANDARD, onconfirm_player_prison},
++		{tr("MenuText.N0663.C01", "Jedi Powers"), NULL, NULL, false, STANDARD, onconfirm_player_jedi},
++		{tr("MenuText.N0674.C01", "No Whistling For Taxi"), &NoTaxiWhistling, NULL, false},
+ 	};
+ 
+ 	draw_menu_from_struct_def(lines, lineCount, &activeLineIndexPlayer, caption, onconfirm_player_menu);
+diff --git a/EnhancedNativeTrainer/src/features/skins.cpp b/EnhancedNativeTrainer/src/features/skins.cpp
+index 7d2e45a..fc2c767 100644
+--- a/EnhancedNativeTrainer/src/features/skins.cpp
++++ b/EnhancedNativeTrainer/src/features/skins.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -157,9 +158,9 @@ std::string getSkinDetailAttribDescription(int i)
+ 	case 2:
+ 		return "Hair/Hat";
+ 	case 3:
+-		return "Top";
++		return tr("MenuText.N0079.C02", "Top");
+ 	case 4:
+-		return "Legs";
++		return tr("MenuText.N0059.C02", "Legs");
+ 	case 5:
+ 		return "Accessory/Gloves";
+ 	case 6:
+@@ -167,9 +168,9 @@ std::string getSkinDetailAttribDescription(int i)
+ 	case 7:
+ 	case 8:
+ 	case 9:
+-		return "Accessory";
++		return tr("MenuText.N0040.C02", "Accessory");
+ 	case 10:
+-		return "Badges";
++		return tr("MenuText.N0046.C02", "Badges");
+ 	case 11:
+ 		return "Shirt/Jacket";
+ 	default:
+@@ -184,9 +185,9 @@ std::string getPropDetailAttribDescription(int i)
+ 	case 0:
+ 		return "Hats/Masks/Helmets";
+ 	case 1:
+-		return "Glasses";
++		return tr("MenuText.N0057.C02", "Glasses");
+ 	case 2:
+-		return "Earrings";
++		return tr("MenuText.N0054.C02", "Earrings");
+ 	case 3:
+ 		return "??? 3";
+ 	case 4:
+@@ -372,7 +373,7 @@ bool process_skinchanger_texture_menu(std::string caption)
+ 		for (int i = 0; i < textures; i++)
+ 		{
+ 			MenuItem<int> *item = new MenuItem<int>();
+-			item->caption = "Texture #" + std::to_string(i);
++			item->caption = tr("MenuText.N0078.C03", "Texture #") + std::to_string(i);
+ 			item->value = i;
+ 			menuItems.push_back(item);
+ 		}
+@@ -381,7 +382,7 @@ bool process_skinchanger_texture_menu(std::string caption)
+ 	}
+ 
+ 	int currentTexture = PED::GET_PED_TEXTURE_VARIATION(PLAYER::PLAYER_PED_ID(), skinDetailMenuValue);
+-	draw_generic_menu<int>(menuItems, &currentTexture, "Available Textures", onconfirm_skinchanger_texture_menu, onhighlight_skinchanger_texture_menu, onexit_skinchanger_texture_menu);
++	draw_generic_menu<int>(menuItems, &currentTexture, tr("MenuText.N0045.C03", "Available Textures"), onconfirm_skinchanger_texture_menu, onhighlight_skinchanger_texture_menu, onexit_skinchanger_texture_menu);
+ 	return false;
+ }
+ 
+@@ -438,7 +439,7 @@ bool process_skinchanger_drawable_menu(std::string caption, int component)
+ 			int textures = PED::GET_NUMBER_OF_PED_TEXTURE_VARIATIONS(PLAYER::PLAYER_PED_ID(), component, i);
+ 
+ 			MenuItem<int> *item = new MenuItem<int>();
+-			item->caption = "Drawable #" + std::to_string(i) + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(textures) + ")";
++			item->caption = tr("MenuText.N0053.C02", "Drawable #") + std::to_string(i) + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(textures) + ")";
+ 			item->value = i;
+ 			item->isLeaf = (textures <= 1);
+ 			menuItems.push_back(item);
+@@ -448,7 +449,7 @@ bool process_skinchanger_drawable_menu(std::string caption, int component)
+ 	}
+ 
+ 	int currentDrawable = PED::GET_PED_DRAWABLE_VARIATION(PLAYER::PLAYER_PED_ID(), component);
+-	draw_generic_menu<int>(menuItems, &currentDrawable, "Available Drawables", onconfirm_skinchanger_drawable_menu, onhighlight_skinchanger_drawable_menu, onexit_skinchanger_drawable_menu);
++	draw_generic_menu<int>(menuItems, &currentDrawable, tr("MenuText.N0043.C02", "Available Drawables"), onconfirm_skinchanger_drawable_menu, onhighlight_skinchanger_drawable_menu, onexit_skinchanger_drawable_menu);
+ 	return false;
+ }
+ 
+@@ -513,7 +514,7 @@ bool process_skinchanger_detail_menu()
+ 				std::string itemText = getSkinDetailAttribDescription(compIndex);
+ 
+ 				MenuItem<int> *item = new MenuItem<int>();
+-				item->caption = "Slot " + std::to_string(compIndex + 1) + ": " + itemText + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(drawables) + ")";
++				item->caption = tr("MenuText.N0077.C03", "Slot ") + std::to_string(compIndex + 1) + ": " + itemText + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(drawables) + ")";
+ 				item->value = compIndex;
+ 				item->isLeaf = false;
+ 				menuItems.push_back(item);
+@@ -523,7 +524,7 @@ bool process_skinchanger_detail_menu()
+ 		STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED(model);
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &skinDetailMenuIndex, "Skin Details", onconfirm_skinchanger_detail_menu, onhighlight_skinchanger_detail_menu, NULL);
++	return draw_generic_menu<int>(menuItems, &skinDetailMenuIndex, tr("MenuText.N0076.C02", "Skin Details"), onconfirm_skinchanger_detail_menu, onhighlight_skinchanger_detail_menu, NULL);
+ }
+ 
+ /*
+@@ -552,7 +553,7 @@ bool process_skinchanger_choices_players()
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<std::string>(menuItems, &skinTypesMenuPositionMemory[0], "Player Appearance", onconfirm_skinchanger_choices_players, NULL, NULL);
++	return draw_generic_menu<std::string>(menuItems, &skinTypesMenuPositionMemory[0], tr("MenuText.N0676.C02", "Player Appearance"), onconfirm_skinchanger_choices_players, NULL, NULL);
+ }
+ 
+ /*
+@@ -581,7 +582,7 @@ bool process_skinchanger_choices_online_npc()
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<std::string>(menuItems, &skinTypesMenuPositionMemory[0], "Online NPC Skins", onconfirm_skinchanger_choices_online_npc, NULL, NULL);
++	return draw_generic_menu<std::string>(menuItems, &skinTypesMenuPositionMemory[0], tr("MenuText.N0695.C01", "Online NPC Skins"), onconfirm_skinchanger_choices_online_npc, NULL, NULL);
+ }
+ 
+ 
+@@ -619,13 +620,13 @@ bool process_skinchanger_choices_animals()
+ 	for (int i = 0; i < SKINS_ANIMAL_CAPTIONS.size(); i++)
+ 	{
+ 		MenuItem<std::string> *item = new MenuItem<std::string>();
+-		item->caption = SKINS_ANIMAL_CAPTIONS[i];
++		item->caption = tr_caption("Options.SKINS_ANIMAL_CAPTIONS", SKINS_ANIMAL_CAPTIONS[i]);
+ 		item->value = SKINS_ANIMAL_VALUES[i];
+ 		item->isLeaf = true;
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<std::string>(menuItems, &skinTypesMenuPositionMemory[1], "Animal Skins", onconfirm_skinchanger_choices_animals, NULL, NULL);
++	return draw_generic_menu<std::string>(menuItems, &skinTypesMenuPositionMemory[1], tr("MenuText.N0042.C02", "Animal Skins"), onconfirm_skinchanger_choices_animals, NULL, NULL);
+ }
+ 
+ /*
+@@ -654,7 +655,7 @@ bool process_skinchanger_choices_misc()
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<std::string>(menuItems, &skinTypesMenuPositionMemory[2], "General Skins", onconfirm_skinchanger_choices_misc, NULL, NULL);
++	return draw_generic_menu<std::string>(menuItems, &skinTypesMenuPositionMemory[2], tr("MenuText.N0694.C01", "General Skins"), onconfirm_skinchanger_choices_misc, NULL, NULL);
+ }
+ 
+ bool onconfirm_skinchanger_choices_test(MenuItem<std::string> choice)
+@@ -817,7 +818,7 @@ bool process_skinchanger_category_menu()
+ 	item->isLeaf = true;
+ 	menuItems.push_back(item);
+ 
+-	return draw_generic_menu<int>(menuItems, &skinCategoryPosition, "Skin Categories", onconfirm_skinchanger_category_menu, NULL, NULL);
++	return draw_generic_menu<int>(menuItems, &skinCategoryPosition, tr("MenuText.N0700.C01", "Skin Categories"), onconfirm_skinchanger_category_menu, NULL, NULL);
+ }
+ 
+ bool process_skinchanger_menu()
+@@ -901,13 +902,13 @@ bool process_skinchanger_menu()
+ 	toggleItem->toggleValue = &featurenoblood;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&SKINS_AUTO_SKIN_SAVED_CAPTIONS, onchange_auto_apply_skin_saved_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.SKINS_AUTO_SKIN_SAVED_CAPTIONS", SKINS_AUTO_SKIN_SAVED_CAPTIONS), onchange_auto_apply_skin_saved_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("SkinsMenu.AutoApplyLastSavedSkin", "Auto Apply Last Saved Skin");
+ 	listItem->value = AutoApplySkinSavedIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	return draw_generic_menu<int>(menuItems, &activeLineIndexSkinChanger, "Player Skin Options", onconfirm_skinchanger_menu, NULL, NULL); // skinMainMenuPosition
++	return draw_generic_menu<int>(menuItems, &activeLineIndexSkinChanger, tr("MenuText.N0696.C01", "Player Skin Options"), onconfirm_skinchanger_menu, NULL, NULL); // skinMainMenuPosition
+ }
+ 
+ /**
+@@ -941,7 +942,7 @@ bool process_prop_texture_menu()
+ 		int compIndex = i;
+ 
+ 		MenuItem<int> *item = new MenuItem<int>();
+-		item->caption = "Texture #" + std::to_string(i + 1);
++		item->caption = tr("MenuText.N0078.C04", "Texture #") + std::to_string(i + 1);
+ 		item->value = i;
+ 		item->isLeaf = true;
+ 		menuItems.push_back(item);
+@@ -949,7 +950,7 @@ bool process_prop_texture_menu()
+ 
+ 	Ped playerPed = PLAYER::PLAYER_PED_ID();
+ 	int lastTexturePosition = PED::GET_PED_PROP_TEXTURE_INDEX(playerPed, skinPropsCategoryValue);
+-	return draw_generic_menu<int>(menuItems, &lastTexturePosition, "Available Textures", onconfirm_props_texture_menu, onhighlight_props_texture_menu, NULL);
++	return draw_generic_menu<int>(menuItems, &lastTexturePosition, tr("MenuText.N0045.C04", "Available Textures"), onconfirm_props_texture_menu, onhighlight_props_texture_menu, NULL);
+ }
+ 
+ bool onconfirm_props_drawable_menu(MenuItem<int> choice)
+@@ -1013,7 +1014,7 @@ bool process_prop_drawable_menu()
+ 			}
+ 			else
+ 			{
+-				item->caption = "Prop Item #" + std::to_string(i + 1);
++				item->caption = tr("MenuText.N0071.C02", "Prop Item #") + std::to_string(i + 1);
+ 				int textures = PED::GET_NUMBER_OF_PED_PROP_TEXTURE_VARIATIONS(PLAYER::PLAYER_PED_ID(), skinPropsCategoryValue, i);
+ 				item->isLeaf = (textures <= 1);
+ 			}
+@@ -1023,7 +1024,7 @@ bool process_prop_drawable_menu()
+ 		}
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &skinPropsDrawablePosition[skinPropsCategoryValue], "Available Props", onconfirm_props_drawable_menu, onhighlight_props_drawable_menu, NULL);
++	return draw_generic_menu<int>(menuItems, &skinPropsDrawablePosition[skinPropsCategoryValue], tr("MenuText.N0044.C02", "Available Props"), onconfirm_props_drawable_menu, onhighlight_props_drawable_menu, NULL);
+ }
+ 
+ bool onconfirm_props_menu(MenuItem<int> choice)
+@@ -1056,7 +1057,7 @@ bool process_prop_menu()
+ 			MenuItem<int> *item = new MenuItem<int>();
+ 
+ 			std::string itemText = getPropDetailAttribDescription(compIndex);
+-			item->caption = "Slot " + std::to_string(compIndex + 1) + ": " + itemText + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(drawables) + ")";
++			item->caption = tr("MenuText.N0077.C04", "Slot ") + std::to_string(compIndex + 1) + ": " + itemText + " ~HUD_COLOUR_GREYLIGHT~(" + std::to_string(drawables) + ")";
+ 
+ 			item->value = compIndex;
+ 			item->isLeaf = false;
+@@ -1071,7 +1072,7 @@ bool process_prop_menu()
+ 		return false;
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &skinPropsMenuPosition, "Prop Categories", onconfirm_props_menu, NULL, NULL);
++	return draw_generic_menu<int>(menuItems, &skinPropsMenuPosition, tr("MenuText.N0070.C02", "Prop Categories"), onconfirm_props_menu, NULL, NULL);
+ }
+ 
+ bool skin_save_menu_interrupt()
+@@ -1215,7 +1216,7 @@ bool process_savedskin_menu()
+ 
+ 		sort_menu_items_pinned(menuItems);
+ 
+-		draw_generic_menu<int>(menuItems, 0, "Saved Skins", onconfirm_savedskin_menu, NULL, NULL, skin_save_menu_interrupt);
++		draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0699.C01", "Saved Skins"), onconfirm_savedskin_menu, NULL, NULL, skin_save_menu_interrupt);
+ 
+ 		for (std::vector<SavedSkinDBRow*>::iterator it = savedSkins.begin(); it != savedSkins.end(); ++it)
+ 		{
+diff --git a/EnhancedNativeTrainer/src/features/teleportation.cpp b/EnhancedNativeTrainer/src/features/teleportation.cpp
+index 908363b..a2de58a 100644
+--- a/EnhancedNativeTrainer/src/features/teleportation.cpp
++++ b/EnhancedNativeTrainer/src/features/teleportation.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -1066,7 +1067,7 @@ bool onconfirm_3dmarker_menu(MenuItem<int> choice)
+ }
+ 
+ void set_3d_marker(){
+-	const std::string caption = "3D Marker Options";
++	const std::string caption = tr("MenuText.N0704.C01", "3D Marker Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -1108,7 +1109,7 @@ bool onconfirm_chauffeur_menu(MenuItem<int> choice)
+ }
+ 
+ void getTelChauffeurIndex(){
+-	const std::string caption = "Chauffeur To Marker Options";
++	const std::string caption = tr("MenuText.N0705.C01", "Chauffeur To Marker Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	MenuItem<int> *item;
+@@ -1141,7 +1142,7 @@ void getTelChauffeurIndex(){
+ 	listItem->value = TelChauffeur_altitude_Index;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&TEL_CHAUFFEUR_DRIVINGSTYLES_CAPTIONS, onchange_tel_chauffeur_drivingstyles_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.TEL_CHAUFFEUR_DRIVINGSTYLES_CAPTIONS", TEL_CHAUFFEUR_DRIVINGSTYLES_CAPTIONS), onchange_tel_chauffeur_drivingstyles_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("TeleportMenu.DrivingStyle", "Driving Style");
+ 	listItem->value = TelChauffeur_drivingstyles_Index;
+@@ -1445,7 +1446,7 @@ bool process_teleport_menu(int categoryIndex){
+ 			menuItems.push_back(item);
+ 		}
+ 
+-		bool result = draw_generic_menu<int>(menuItems, &mainMenuIndex, "Teleport Locations", onconfirm_teleport_category, NULL, NULL);
++		bool result = draw_generic_menu<int>(menuItems, &mainMenuIndex, tr("MenuText.N0706.C01", "Teleport Locations"), onconfirm_teleport_category, NULL, NULL);
+ 		return result;
+ 	}
+ 	else{
+@@ -1453,12 +1454,12 @@ bool process_teleport_menu(int categoryIndex){
+ 
+ 		for (int i = 0; i < VOV_LOCATIONS[categoryIndex].size(); i++){
+ 			MenuItem<int> *item = new MenuItem<int>();
+-			item->caption = VOV_LOCATIONS[categoryIndex][i].text;
++			item->caption = tr_caption("TeleportLocation", VOV_LOCATIONS[categoryIndex][i].text);
+ 			item->value = i;
+ 			menuItems.push_back(item);
+ 		}
+ 
+-		return draw_generic_menu<int>(menuItems, &lastMenuChoiceInCategories[lastChosenCategory], "Teleport Locations", onconfirm_teleport_location, NULL, NULL);
++		return draw_generic_menu<int>(menuItems, &lastMenuChoiceInCategories[lastChosenCategory], tr("MenuText.N0706.C02", "Teleport Locations"), onconfirm_teleport_location, NULL, NULL);
+ 	}
+ }
+ 
+diff --git a/EnhancedNativeTrainer/src/features/time.cpp b/EnhancedNativeTrainer/src/features/time.cpp
+index 18c6b01..d22b20a 100644
+--- a/EnhancedNativeTrainer/src/features/time.cpp
++++ b/EnhancedNativeTrainer/src/features/time.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -149,18 +150,18 @@ bool onconfirm_time_set_menu(MenuItem<int> choice){
+ 
+ void onconfirm_time_flow_rate(MenuItem<int> choice) {
+ 	if (timeFlowRateLocked = !timeFlowRateLocked) {
+-		set_status_text(tr("TimeMenu.TimeFlowRatePrefix", "Time flow rate: ") + TIME_FLOW_RATE_CAPTIONS.at(choice.value));
++		set_status_text(tr("TimeMenu.TimeFlowRatePrefix", "Time flow rate: ") + tr_caption("Options.TIME_FLOW_RATE_CAPTIONS", TIME_FLOW_RATE_CAPTIONS.at(choice.value)));
+ 	}
+ }
+ 
+ void onchange_game_speed_callback(int value, SelectFromListMenuItem* source) {
+ 	timeSpeedIndex = value;
+-	set_status_text(tr("TimeMenu.GameSpeedPrefix", "Game speed: ") + TIME_SPEED_CAPTIONS.at(value));
++	set_status_text(tr("TimeMenu.GameSpeedPrefix", "Game speed: ") + tr_caption("Options.TIME_SPEED_CAPTIONS", TIME_SPEED_CAPTIONS.at(value)));
+ }
+ 
+ void onchange_aiming_speed_callback(int value, SelectFromListMenuItem* source) {
+ 	timeSpeedIndexWhileAiming = value;
+-	set_status_text(tr("TimeMenu.AimingSpeedPrefix", "Aiming speed: ") + TIME_SPEED_CAPTIONS.at(value));
++	set_status_text(tr("TimeMenu.AimingSpeedPrefix", "Aiming speed: ") + tr_caption("Options.TIME_SPEED_CAPTIONS", TIME_SPEED_CAPTIONS.at(value)));
+ }
+ 
+ void onchange_time_flow_rate_callback(int value, SelectFromListMenuItem *source) {
+@@ -227,13 +228,13 @@ void all_time_flow_rate() {
+ 		togItem->toggleValueUpdated = NULL;
+ 		menuItems.push_back(togItem);
+ 
+-		SelectFromListMenuItem *listItem = new SelectFromListMenuItem(&TIME_SPEED_CAPTIONS, onchange_hotkey_flow_rate_callback);
++		SelectFromListMenuItem *listItem = new SelectFromListMenuItem(tr_captions("Options.TIME_SPEED_CAPTIONS", TIME_SPEED_CAPTIONS), onchange_hotkey_flow_rate_callback);
+ 		listItem->wrap = false;
+ 		listItem->caption = tr("TimeMenu.GlobalGameSpeed", "Global Game Speed");
+ 		listItem->value = HotkeyFlowRateIndex;
+ 		menuItems.push_back(listItem);
+ 
+-		listItem = new SelectFromListMenuItem(&TIME_SPEED_CAPTIONS, onchange_aiming_speed_callback);
++		listItem = new SelectFromListMenuItem(tr_captions("Options.TIME_SPEED_CAPTIONS", TIME_SPEED_CAPTIONS), onchange_aiming_speed_callback);
+ 		listItem->wrap = false;
+ 		listItem->caption = tr("TimeMenu.GameSpeedWhileAiming", "Game Speed While Aiming");
+ 		listItem->value = timeSpeedIndexWhileAiming;
+@@ -246,7 +247,7 @@ void all_time_flow_rate() {
+ 		togItem->toggleValueUpdated = NULL;
+ 		menuItems.push_back(togItem);
+ 
+-		listItem = new SelectFromListMenuItem(&TIME_FLOW_RATE_CAPTIONS, onchange_time_flow_rate_callback);
++		listItem = new SelectFromListMenuItem(tr_captions("Options.TIME_FLOW_RATE_CAPTIONS", TIME_FLOW_RATE_CAPTIONS), onchange_time_flow_rate_callback);
+ 		listItem->caption = tr("TimeMenu.TimeFlowRate", "Time Flow Rate");
+ 		listItem->value = timeFlowRateIndex.value;
+ 		listItem->wrap = false;
+@@ -273,7 +274,7 @@ void all_time_flow_rate() {
+ 		togItem->toggleValueUpdated = NULL;
+ 		menuItems.push_back(togItem);
+ 
+-		draw_generic_menu<int>(menuItems, nullptr, "Time Settings", onconfirm_time_flowrate_menu, nullptr, nullptr, flowtime_menu_interrupt);
++		draw_generic_menu<int>(menuItems, nullptr, tr("MenuText.N0756.C01", "Time Settings"), onconfirm_time_flowrate_menu, nullptr, nullptr, flowtime_menu_interrupt);
+ 	}
+ 	while (requireRefreshOfTime);
+ }
+@@ -330,7 +331,7 @@ void process_time_set_menu(){
+ 	item->isLeaf = true;
+ 	menuItems.push_back(item);
+ 
+-	draw_generic_menu<int>(menuItems, nullptr, "Set Time To ", onconfirm_time_set_menu, nullptr, nullptr, nullptr);
++	draw_generic_menu<int>(menuItems, nullptr, tr("MenuText.N0750.C01", "Set Time To "), onconfirm_time_set_menu, nullptr, nullptr, nullptr);
+ }
+ 
+ bool onconfirm_time_menu(MenuItem<int> choice){
+@@ -370,7 +371,7 @@ bool onconfirm_time_menu(MenuItem<int> choice){
+ }
+ 
+ void process_time_menu(){
+-	const std::string caption = "Time Options";
++	const std::string caption = tr("MenuText.N0755.C01", "Time Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 
+@@ -509,7 +510,7 @@ void movetime_day_forward(){
+ 	CLOCK::SET_CLOCK_TIME(gameHour, gameMins, 0);
+ 
+ 	std::ostringstream ss;
+-	ss << "Date is now: " << get_day_of_game_week() << " ";
++	ss << tr("MenuText.N0731.C01", "Date is now: ") << get_day_of_game_week() << " ";
+ 	ss << std::setfill('0') << std::setw(2) << CLOCK::GET_CLOCK_DAY_OF_MONTH();
+ 	ss << ".";
+ 	ss << std::setfill('0') << std::setw(2) << CLOCK::GET_CLOCK_MONTH();
+@@ -563,7 +564,7 @@ void movetime_day_backward(){
+ 	CLOCK::SET_CLOCK_TIME(gameHour, gameMins, 0);
+ 
+ 	std::ostringstream ss;
+-	ss << "Date is now " << get_day_of_game_week() << " ";
++	ss << tr("MenuText.N0730.C01", "Date is now ") << get_day_of_game_week() << " ";
+ 	ss << std::setfill('0') << std::setw(2) << calDay;
+ 	ss << ".";
+ 	ss << std::setfill('0') << std::setw(2) << calMon;
+@@ -612,7 +613,7 @@ void set_date() {
+ 	}
+ 
+ 	std::ostringstream ss;
+-	ss << "Date is now " << get_day_of_game_week() << " ";
++	ss << tr("MenuText.N0730.C02", "Date is now ") << get_day_of_game_week() << " ";
+ 	ss << std::setfill('0') << std::setw(2) << tmp_Day;
+ 	ss << ".";
+ 	ss << std::setfill('0') << std::setw(2) << tmp_Mon;
+@@ -749,19 +750,19 @@ std::string get_day_of_game_week(){
+ 	int day = CLOCK::GET_CLOCK_DAY_OF_WEEK();
+ 	switch(day){
+ 		case 0:
+-			return "Sun";
++			return tr("MenuText.N0751.C01", "Sun");
+ 		case 1:
+-			return "Mon";
++			return tr("MenuText.N0743.C01", "Mon");
+ 		case 2:
+-			return "Tue";
++			return tr("MenuText.N0757.C01", "Tue");
+ 		case 3:
+-			return "Wed";
++			return tr("MenuText.N0759.C01", "Wed");
+ 		case 4:
+-			return "Thu";
++			return tr("MenuText.N0753.C01", "Thu");
+ 		case 5:
+-			return "Fri";
++			return tr("MenuText.N0734.C01", "Fri");
+ 		case 6:
+-			return "Sat";
++			return tr("MenuText.N0747.C01", "Sat");
+ 	}
+ 	return std::string();
+ }
+@@ -998,27 +999,27 @@ void update_time_features(Player player){
+ 		char year_to_show_char_modifiable[10];
+ 		sprintf(day_to_show_char_modifiable, "%d", calDay);
+ 		sprintf(year_to_show_char_modifiable, "%d", calYear);
+-		char* month_to_show_char = "0";
+-		if (calMon == 1) month_to_show_char = "January";
+-		if (calMon == 2) month_to_show_char = "February";
+-		if (calMon == 3) month_to_show_char = "March";
+-		if (calMon == 4) month_to_show_char = "April";
+-		if (calMon == 5) month_to_show_char = "May";
+-		if (calMon == 6) month_to_show_char = "June";
+-		if (calMon == 7) month_to_show_char = "July";
+-		if (calMon == 8) month_to_show_char = "August";
+-		if (calMon == 9) month_to_show_char = "September";
+-		if (calMon == 10) month_to_show_char = "October";
+-		if (calMon == 11) month_to_show_char = "November";
+-		if (calMon == 12) month_to_show_char = "December";
+-		char* week_to_show_char = "0";
+-		if (day == 0) week_to_show_char = "Sunday";
+-		if (day == 1) week_to_show_char = "Monday";
+-		if (day == 2) week_to_show_char = "Tuesday";
+-		if (day == 3) week_to_show_char = "Wednesday";
+-		if (day == 4) week_to_show_char = "Thursday";
+-		if (day == 5) week_to_show_char = "Friday";
+-		if (day == 6) week_to_show_char = "Saturday";
++		std::string month_to_show_char = "0";
++		if (calMon == 1) month_to_show_char = tr("MenuText.N0737.C01", "January");
++		if (calMon == 2) month_to_show_char = tr("MenuText.N0733.C01", "February");
++		if (calMon == 3) month_to_show_char = tr("MenuText.N0740.C01", "March");
++		if (calMon == 4) month_to_show_char = tr("MenuText.N0728.C01", "April");
++		if (calMon == 5) month_to_show_char = tr("MenuText.N0741.C01", "May");
++		if (calMon == 6) month_to_show_char = tr("MenuText.N0739.C01", "June");
++		if (calMon == 7) month_to_show_char = tr("MenuText.N0738.C01", "July");
++		if (calMon == 8) month_to_show_char = tr("MenuText.N0729.C01", "August");
++		if (calMon == 9) month_to_show_char = tr("MenuText.N0749.C01", "September");
++		if (calMon == 10) month_to_show_char = tr("MenuText.N0746.C01", "October");
++		if (calMon == 11) month_to_show_char = tr("MenuText.N0745.C01", "November");
++		if (calMon == 12) month_to_show_char = tr("MenuText.N0732.C01", "December");
++		std::string week_to_show_char = "0";
++		if (day == 0) week_to_show_char = tr("MenuText.N0752.C01", "Sunday");
++		if (day == 1) week_to_show_char = tr("MenuText.N0744.C01", "Monday");
++		if (day == 2) week_to_show_char = tr("MenuText.N0758.C01", "Tuesday");
++		if (day == 3) week_to_show_char = tr("MenuText.N0760.C01", "Wednesday");
++		if (day == 4) week_to_show_char = tr("MenuText.N0754.C01", "Thursday");
++		if (day == 5) week_to_show_char = tr("MenuText.N0735.C01", "Friday");
++		if (day == 6) week_to_show_char = tr("MenuText.N0748.C01", "Saturday");
+ 
+ 		// day of the week
+ 		HUD::SET_TEXT_FONT(4);
+@@ -1029,7 +1030,7 @@ void update_time_features(Player player){
+ 		HUD::SET_TEXT_DROPSHADOW(10, 10, 10, 10, 100);
+ 		HUD::SET_TEXT_OUTLINE();
+ 		HUD::BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
+-		HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(week_to_show_char);
++		HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(week_to_show_char.c_str());
+ 		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.003, 0.210, 0);
+ 		// day of the month
+ 		HUD::SET_TEXT_FONT(4);
+@@ -1052,7 +1053,7 @@ void update_time_features(Player player){
+ 		HUD::SET_TEXT_DROPSHADOW(10, 10, 10, 10, 100);
+ 		HUD::SET_TEXT_OUTLINE();
+ 		HUD::BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
+-		HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(month_to_show_char);
++		HUD::ADD_TEXT_COMPONENT_SUBSTRING_KEYBOARD_DISPLAY(month_to_show_char.c_str());
+ 		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.003, 0.250, 0);
+ 		// year of the century
+ 		HUD::SET_TEXT_FONT(4);
+diff --git a/EnhancedNativeTrainer/src/features/tyresmokemenu.cpp b/EnhancedNativeTrainer/src/features/tyresmokemenu.cpp
+index acd65fb..db90ff6 100644
+--- a/EnhancedNativeTrainer/src/features/tyresmokemenu.cpp
++++ b/EnhancedNativeTrainer/src/features/tyresmokemenu.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ #include "vehicles.h"
+ #include "..\ui_support\menu_functions.h"
+ #include "..\io\config_io.h"
+@@ -82,5 +83,5 @@ bool process_smoke_colour_menu(){
+ 		colIndex = 0;
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &colIndex, "Choose Tire Smoke Color", onconfirm_smoke_selection, onhighlight_smoke_selection, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, &colIndex, tr("MenuText.N0761.C01", "Choose Tire Smoke Color"), onconfirm_smoke_selection, onhighlight_smoke_selection, NULL, vehicle_menu_interrupt);
+ }
+\ No newline at end of file
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp b/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp
+index 478e491..c2b83fc 100644
+--- a/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp
++++ b/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ #include "..\ui_support\menu_functions.h"
+ #include "..\io\config_io.h"
+ #include "../features/vehicles.h"
+@@ -203,7 +204,7 @@ bool process_veh_weapons_menu()
+ 	toggleItem->toggleValue = &featureAutoalignInAir;
+ 	menuItems.push_back(toggleItem);
+ 
+-	return draw_generic_menu<int>(menuItems, 0, "Plane Bomb Options", onconfirm_veh_weapons_menu, NULL, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0762.C01", "Plane Bomb Options"), onconfirm_veh_weapons_menu, NULL, NULL, vehicle_menu_interrupt);
+ }
+ 
+ void reset_veh_weapons_globals()
+diff --git a/EnhancedNativeTrainer/src/features/vehicles.cpp b/EnhancedNativeTrainer/src/features/vehicles.cpp
+index 2fc4f29..4b15f32 100644
+--- a/EnhancedNativeTrainer/src/features/vehicles.cpp
++++ b/EnhancedNativeTrainer/src/features/vehicles.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -1222,20 +1223,20 @@ bool onconfirm_vehdoor_menu(MenuItem<int> choice){
+ }
+ 
+ bool process_veh_door_menu(){
+-	const std::string caption = "Vehicle Control Options";
++	const std::string caption = tr("MenuText.N0856.C01", "Vehicle Control Options");
+ 
+ 	Vehicle veh = PED::GET_VEHICLE_PED_IS_USING(PLAYER::PLAYER_PED_ID());
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	
+ 	const std::vector<std::string> DOOR_NAMES = {
+-		"Front Left Door",
+-		"Front Right Door",
+-		"Rear Left Door",
+-		"Rear Right Door",
+-		"Hood",
+-		"Trunk ",
+-		"Trunk 2"
++		tr("MenuText.N0814.C01", "Front Left Door"),
++		tr("MenuText.N0816.C01", "Front Right Door"),
++		tr("MenuText.N0840.C01", "Rear Left Door"),
++		tr("MenuText.N0842.C01", "Rear Right Door"),
++		tr("MenuText.N0823.C01", "Hood"),
++		tr("MenuText.N0853.C01", "Trunk "),
++		tr("MenuText.N0854.C01", "Trunk 2")
+ 	};
+ 
+ 	ToggleMenuItem<int>* toggleItem = new ToggleMenuItem<int>();
+@@ -1421,13 +1422,13 @@ bool process_veh_seat_menu()
+ 		int maxSeats = VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(currVehModel);
+ 
+ 		std::vector<std::string> SEAT_NAMES = {
+-			"Driver",
+-			"Front Passenger"			
++			tr("MenuText.N0808.C01", "Driver"),
++			tr("MenuText.N0815.C01", "Front Passenger")
+ 		};
+ 
+ 		for (int i = 0; i < maxSeats; i++) 
+ 		{
+-			SEAT_NAMES.push_back("Rear Passenger " + std::to_string(i + 1));
++			SEAT_NAMES.push_back(tr("MenuText.N0841.C01", "Rear Passenger ") + std::to_string(i + 1));
+ 
+ 			MenuItem<int> *item = new MenuItem<int>();
+ 			item->value = i - 1;
+@@ -1440,7 +1441,7 @@ bool process_veh_seat_menu()
+ 		set_status_text(tr("VehicleMenu.PlayerNotInVehicle", "Player not in vehicle"));
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &vehSeatIndexMenuIndex, "Seat Options", onconfirm_seat_menu, NULL, NULL);
++	return draw_generic_menu<int>(menuItems, &vehSeatIndexMenuIndex, tr("MenuText.N0846.C01", "Seat Options"), onconfirm_seat_menu, NULL, NULL);
+ }
+ 
+ bool onconfirm_colours_menu(MenuItem<int> choice)
+@@ -1459,7 +1460,7 @@ bool onconfirm_speed_menu(MenuItem<int> choice)
+ }
+ 
+ void process_speed_menu(){
+-	const std::string caption = "Speed And Altitude Options";
++	const std::string caption = tr("MenuText.N0848.C01", "Speed And Altitude Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 
+@@ -1504,7 +1505,7 @@ void process_speed_menu(){
+ 	listItem->value = SpeedSizeIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&SPEED_POSITION_CAPTIONS, onchange_speed_position_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.SPEED_POSITION_CAPTIONS", SPEED_POSITION_CAPTIONS), onchange_speed_position_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.Position", "Position:");
+ 	listItem->value = SpeedPositionIndexN;
+@@ -1519,7 +1520,7 @@ bool onconfirm_visualize_menu(MenuItem<int> choice)
+ }
+ 
+ void process_visualize_menu() {
+-	const std::string caption = "Vehicle Indicators Options";
++	const std::string caption = tr("MenuText.N0857.C01", "Vehicle Indicators Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -1527,7 +1528,7 @@ void process_visualize_menu() {
+ 
+ 	int i = 0;
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_TURN_SIGNALS_CAPTIONS, onchange_veh_turn_signals_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_TURN_SIGNALS_CAPTIONS", VEH_TURN_SIGNALS_CAPTIONS), onchange_veh_turn_signals_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.EnableIndicators", "Enable Indicators");
+ 	listItem->value = turnSignalsIndex;
+@@ -1539,7 +1540,7 @@ void process_visualize_menu() {
+ 	listItem->value = turnSignalsAngleIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS, onchange_veh_turn_signals_acceleration_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS", VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS), onchange_veh_turn_signals_acceleration_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.TurnIndicatorsOffIfAcceleratedForSec", "Turn Indicators Off If Accelerated For (sec)");
+ 	listItem->value = turnSignalsAccelerationIndex;
+@@ -1551,13 +1552,13 @@ void process_visualize_menu() {
+ 	toggleItem->toggleValue = &featureHazards;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_VISLIGHT_CAPTIONS, onchange_veh_vislight_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_VISLIGHT_CAPTIONS", VEH_VISLIGHT_CAPTIONS), onchange_veh_vislight_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.N2DSprite", "2D Sprite");
+ 	listItem->value = VisLightIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_VISLIGHT_CAPTIONS, onchange_veh_vislight3d_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_VISLIGHT_CAPTIONS", VEH_VISLIGHT_CAPTIONS), onchange_veh_vislight3d_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.N3DVector", "3D Vector");
+ 	listItem->value = VisLight3dIndex;
+@@ -1584,25 +1585,25 @@ bool onconfirm_speedlimit_menu(MenuItem<int> choice)
+ }
+ 
+ void process_speedlimit_menu() {
+-	const std::string caption = "Speed Limit Options";
++	const std::string caption = tr("MenuText.N0849.C01", "Speed Limit Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+ 	int i = 0;
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_SPEEDLIMITER_CAPTIONS, onchange_veh_speedlimiter_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_SPEEDLIMITER_CAPTIONS", VEH_SPEEDLIMITER_CAPTIONS), onchange_veh_speedlimiter_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.CommonSpeedLimit", "Common Speed Limit");
+ 	listItem->value = speedLimiterIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_SPEEDLIMITER_CAPTIONS, onchange_veh_cityspeedlimiter_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_SPEEDLIMITER_CAPTIONS", VEH_SPEEDLIMITER_CAPTIONS), onchange_veh_cityspeedlimiter_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.CityAutoSpeedLimit", "City Auto Speed Limit");
+ 	listItem->value = speedCityLimiterIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_SPEEDLIMITER_CAPTIONS, onchange_veh_countryspeedlimiter_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_SPEEDLIMITER_CAPTIONS", VEH_SPEEDLIMITER_CAPTIONS), onchange_veh_countryspeedlimiter_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.CountryAutoSpeedLimit", "Country Auto Speed Limit");
+ 	listItem->value = speedCountryLimiterIndex;
+@@ -1617,32 +1618,32 @@ bool onconfirm_fuel_colour_menu(MenuItem<int> choice)
+ }
+ 
+ bool process_fuel_colour_menu(){
+-	const std::string caption = "RGB Settings";
++	const std::string caption = tr("MenuText.N0843.C01", "RGB Settings");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+ 
+ 	int i = 0;
+ 
+-	listItem = new SelectFromListMenuItem(&FUEL_COLOURS_R_CAPTIONS, onchange_fuel_colours_r_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.FUEL_COLOURS_R_CAPTIONS", FUEL_COLOURS_R_CAPTIONS), onchange_fuel_colours_r_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.R", "R:");
+ 	listItem->value = FuelColours_R_IndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&FUEL_COLOURS_R_CAPTIONS, onchange_fuel_colours_g_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.FUEL_COLOURS_R_CAPTIONS", FUEL_COLOURS_R_CAPTIONS), onchange_fuel_colours_g_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.G", "G:");
+ 	listItem->value = FuelColours_G_IndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&FUEL_COLOURS_R_CAPTIONS, onchange_fuel_colours_b_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.FUEL_COLOURS_R_CAPTIONS", FUEL_COLOURS_R_CAPTIONS), onchange_fuel_colours_b_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.B", "B:");
+ 	listItem->value = FuelColours_B_IndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	return draw_generic_menu<int>(menuItems, 0, "Fuel Bar Colour", onconfirm_fuel_colour_menu, NULL, NULL);
++	return draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0817.C01", "Fuel Bar Colour"), onconfirm_fuel_colour_menu, NULL, NULL);
+ }
+ 
+ bool onconfirm_enginedegrade_menu(MenuItem<int> choice)
+@@ -1651,7 +1652,7 @@ bool onconfirm_enginedegrade_menu(MenuItem<int> choice)
+ }
+ 
+ void process_engine_degrade_menu() {
+-	const std::string caption = "Engine Damage Options";
++	const std::string caption = tr("MenuText.N0810.C01", "Engine Damage Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -1677,31 +1678,31 @@ void process_engine_degrade_menu() {
+ 	toggleItem->toggleValue = &featureLimpMode;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_ENGINEHEALTH_CAPTIONS, onchange_car_enginehealth_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_ENGINEHEALTH_CAPTIONS", VEH_ENGINEHEALTH_CAPTIONS), onchange_car_enginehealth_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.CarEngineHealthMin", "Car Engine Health (Min %)");
+ 	listItem->value = CarEngineHealthIndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_ENGINEHEALTH_CAPTIONS, onchange_bike_enginehealth_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_ENGINEHEALTH_CAPTIONS", VEH_ENGINEHEALTH_CAPTIONS), onchange_bike_enginehealth_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.BikeEngineHealthMin", "Bike Engine Health (Min %)");
+ 	listItem->value = BikeEngineHealthIndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_ENGINEHEALTH_CAPTIONS, onchange_boat_enginehealth_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_ENGINEHEALTH_CAPTIONS", VEH_ENGINEHEALTH_CAPTIONS), onchange_boat_enginehealth_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.BoatEngineHealthMin", "Boat Engine Health (Min %)");
+ 	listItem->value = BoatEngineHealthIndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_ENGINEHEALTH_CAPTIONS, onchange_plane_enginehealth_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_ENGINEHEALTH_CAPTIONS", VEH_ENGINEHEALTH_CAPTIONS), onchange_plane_enginehealth_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.PlaneEngineHealthMin", "Plane Engine Health (Min %)");
+ 	listItem->value = PlaneEngineHealthIndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_ENGINEHEALTH_CAPTIONS, onchange_heli_enginehealth_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_ENGINEHEALTH_CAPTIONS", VEH_ENGINEHEALTH_CAPTIONS), onchange_heli_enginehealth_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.HeliEngineHealthMin", "Heli Engine Health (Min %)");
+ 	listItem->value = HeliEngineHealthIndexN;
+@@ -1737,7 +1738,7 @@ void process_engine_degrade_menu() {
+ 	listItem->value = HeliEngineDegradeIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_ENGINEHEALTH_CAPTIONS, onchange_restoration_speed_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_ENGINEHEALTH_CAPTIONS", VEH_ENGINEHEALTH_CAPTIONS), onchange_restoration_speed_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.EngineRecoverySpeedPerMinute", "Engine Recovery Speed (% Per Minute)");
+ 	listItem->value = RestorationSpeedIndexN;
+@@ -1752,7 +1753,7 @@ bool onconfirm_routineofringer_menu(MenuItem<int> choice)
+ }
+ 
+ void process_routine_of_ringer_menu() {
+-	const std::string caption = "Car Thief Options";
++	const std::string caption = tr("MenuText.N0803.C01", "Car Thief Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem* listItem;
+@@ -1766,7 +1767,7 @@ void process_routine_of_ringer_menu() {
+ 	toggleItem->toggleValue = &featureRoutineOfRinger;
+ 	menuItems.push_back(toggleItem);
+ 	
+-	listItem = new SelectFromListMenuItem(&VEH_RINGER_SKILL_CAPTIONS, onchange_skill_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_RINGER_SKILL_CAPTIONS", VEH_RINGER_SKILL_CAPTIONS), onchange_skill_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.ThiefSkills", "Thief Skills");
+ 	listItem->value = RingerSkillIndex;
+@@ -1814,13 +1815,13 @@ void process_routine_of_ringer_menu() {
+ 	listItem->value = RingerCallCopSecIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_STARSPUNISH_CAPTIONS, onchange_breaking_attempt_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_STARSPUNISH_CAPTIONS", VEH_STARSPUNISH_CAPTIONS), onchange_breaking_attempt_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.PoliceResponseToBreakIn", "Police Response To Break In");
+ 	listItem->value = RingerBreakAttemptIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_STARSPUNISH_CAPTIONS, onchange_drag_out_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_STARSPUNISH_CAPTIONS", VEH_STARSPUNISH_CAPTIONS), onchange_drag_out_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.PoliceResponseForGTA", "Police Response For GTA");
+ 	listItem->value = RingerDragOutIndex;
+@@ -1871,7 +1872,7 @@ void DrawSprite(char * Streamedtexture, char * textureName, float x, float y, fl
+ }
+ 
+ void process_fuel_menu(){
+-	const std::string caption = "Fuel Consumption Options";
++	const std::string caption = tr("MenuText.N0818.C01", "Fuel Consumption Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	MenuItem<int> *item;
+@@ -1886,43 +1887,43 @@ void process_fuel_menu(){
+ 	toggleItem->toggleValue = &featureFuel;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_FUELBLIPS_CAPTIONS, onchange_fuel_blips_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_FUELBLIPS_CAPTIONS", VEH_FUELBLIPS_CAPTIONS), onchange_fuel_blips_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.Blips", "Blips");
+ 	listItem->value = FuelBlipsIndex;
+ 	menuItems.push_back(listItem);
+ 	
+-	listItem = new SelectFromListMenuItem(&VEH_CARFUEL_CAPTIONS, onchange_idle_consumption_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_CARFUEL_CAPTIONS", VEH_CARFUEL_CAPTIONS), onchange_idle_consumption_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.IdleConsumption", "Idle Consumption");
+ 	listItem->value = IdleConsumptionIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_CARFUEL_CAPTIONS, onchange_car_consumption_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_CARFUEL_CAPTIONS", VEH_CARFUEL_CAPTIONS), onchange_car_consumption_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.CarFuelConsumption", "Car Fuel Consumption");
+ 	listItem->value = CarConsumptionIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_CARFUEL_CAPTIONS, onchange_bike_consumption_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_CARFUEL_CAPTIONS", VEH_CARFUEL_CAPTIONS), onchange_bike_consumption_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.BikeFuelConsumption", "Bike Fuel Consumption");
+ 	listItem->value = BikeConsumptionIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_CARFUEL_CAPTIONS, onchange_boat_consumption_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_CARFUEL_CAPTIONS", VEH_CARFUEL_CAPTIONS), onchange_boat_consumption_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.BoatFuelConsumption", "Boat Fuel Consumption");
+ 	listItem->value = BoatConsumptionIndex;
+ 	menuItems.push_back(listItem);
+ 	
+-	listItem = new SelectFromListMenuItem(&VEH_CARFUEL_CAPTIONS, onchange_plane_consumption_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_CARFUEL_CAPTIONS", VEH_CARFUEL_CAPTIONS), onchange_plane_consumption_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.PlaneFuelConsumption", "Plane Fuel Consumption");
+ 	listItem->value = PlaneConsumptionIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_CARFUEL_CAPTIONS, onchange_heli_consumption_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_CARFUEL_CAPTIONS", VEH_CARFUEL_CAPTIONS), onchange_heli_consumption_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.HeliFuelConsumption", "Heli Fuel Consumption");
+ 	listItem->value = HeliConsumptionIndex;
+@@ -1934,13 +1935,13 @@ void process_fuel_menu(){
+ 	listItem->value = RefuelingSpeedIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_FUELPRICE_CAPTIONS, onchange_fuelprice_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_FUELPRICE_CAPTIONS", VEH_FUELPRICE_CAPTIONS), onchange_fuelprice_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.GasStationFuelPrice", "Gas Station Fuel Price");
+ 	listItem->value = FuelPriceIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_FUELPRICE_CAPTIONS, onchange_canprice_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_FUELPRICE_CAPTIONS", VEH_FUELPRICE_CAPTIONS), onchange_canprice_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.JerryCanFuelPrice", "Jerry Can Fuel Price");
+ 	listItem->value = JerrycanPriceIndex;
+@@ -1958,13 +1959,13 @@ void process_fuel_menu(){
+ 	listItem->value = Random2Index;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_FUELBARPOSITION_CAPTIONS, onchange_barposition_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_FUELBARPOSITION_CAPTIONS", VEH_FUELBARPOSITION_CAPTIONS), onchange_barposition_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.FuelBarPosition", "Fuel Bar Position");
+ 	listItem->value = BarPositionIndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&FUEL_COLOURS_R_CAPTIONS, onchange_fuel_background_opacity_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.FUEL_COLOURS_R_CAPTIONS", FUEL_COLOURS_R_CAPTIONS), onchange_fuel_background_opacity_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.FuelBarBackgroundOpacity", "Fuel Bar Background Opacity");
+ 	listItem->value = FuelBackground_Opacity_IndexN;
+@@ -2055,7 +2056,7 @@ bool onconfirm_vehicle_remember_menu(MenuItem<int> choice)
+ }
+ 
+ void process_remember_vehicles_menu() {
+-	const std::string caption = "Vehicle Tracking Options";
++	const std::string caption = tr("MenuText.N0859.C01", "Vehicle Tracking Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	MenuItem<int> *item;
+@@ -2070,7 +2071,7 @@ void process_remember_vehicles_menu() {
+ 	toggleItem->toggleValue = &featureRememberVehicles;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_VEHREMEMBER_CAPTIONS, onchange_veh_remember_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_VEHREMEMBER_CAPTIONS", VEH_VEHREMEMBER_CAPTIONS), onchange_veh_remember_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.NumberOfVehiclesToTrack", "Number Of Vehicles To Track");
+ 	listItem->value = VehRememberIndex;
+@@ -2088,19 +2089,19 @@ void process_remember_vehicles_menu() {
+ 	listItem->value = VehBlipSizeIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_BLIPCOLOUR_CAPTIONS, onchange_veh_blipcolour_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_BLIPCOLOUR_CAPTIONS", VEH_BLIPCOLOUR_CAPTIONS), onchange_veh_blipcolour_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.BlipColour", "Blip Colour");
+ 	listItem->value = VehBlipColourIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_BLIPSYMBOL_CAPTIONS, onchange_veh_blipsymbol_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_BLIPSYMBOL_CAPTIONS", VEH_BLIPSYMBOL_CAPTIONS), onchange_veh_blipsymbol_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.BlipSymbol", "Blip Symbol");
+ 	listItem->value = VehBlipSymbolIndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&LIMP_IF_INJURED_CAPTIONS, onchange_veh_blipflash_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.LIMP_IF_INJURED_CAPTIONS", LIMP_IF_INJURED_CAPTIONS), onchange_veh_blipflash_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.BlipFlashing", "Blip Flashing");
+ 	listItem->value = VehBlipFlashIndex;
+@@ -2151,7 +2152,7 @@ bool onconfirm_road_laws_menu(MenuItem<int> choice)
+ }
+ 
+ void process_road_laws_menu(){
+-	const std::string caption = "Road Laws Options";
++	const std::string caption = tr("MenuText.N0844.C01", "Road Laws Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -2177,7 +2178,7 @@ void process_road_laws_menu(){
+ 	listItem->value = PirsuitRangeIndexN;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_STARSPUNISH_CAPTIONS, onchange_stars_punish_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_STARSPUNISH_CAPTIONS", VEH_STARSPUNISH_CAPTIONS), onchange_stars_punish_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.WantedLevelForEvadingArrest", "Wanted Level For Evading Arrest");
+ 	listItem->value = StarsPunishIndex;
+@@ -2213,13 +2214,13 @@ void process_road_laws_menu(){
+ 	toggleItem->toggleValue = &featureCopsUseRadio;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_SPEEDINGCITY_CAPTIONS, onchange_speeding_city_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_SPEEDINGCITY_CAPTIONS", VEH_SPEEDINGCITY_CAPTIONS), onchange_speeding_city_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.SpeedingInCity", "Speeding In City");
+ 	listItem->value = SpeedingCityIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_SPEEDINGCITY_CAPTIONS, onchange_speeding_speedway_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_SPEEDINGCITY_CAPTIONS", VEH_SPEEDINGCITY_CAPTIONS), onchange_speeding_speedway_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.SpeedingOnFreeway", "Speeding On Freeway");
+ 	listItem->value = SpeedingSpeedwayIndex;
+@@ -2368,7 +2369,7 @@ void onconfirm_veh_carthief(MenuItem<int> choice){
+ }
+ 
+ void process_veh_menu(){
+-	const std::string caption = "Vehicle Options";
++	const std::string caption = tr("MenuText.N0858.C01", "Vehicle Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	MenuItem<int> *item;
+@@ -2427,26 +2428,26 @@ void process_veh_menu(){
+ 	item->onConfirmFunction = onconfirm_veh_mods;
+ 	menuItems.push_back(item);
+ 
+-	listItem = new SelectFromListMenuItem(&FUEL_COLOURS_R_CAPTIONS, onchange_veh_invisibility_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.FUEL_COLOURS_R_CAPTIONS", FUEL_COLOURS_R_CAPTIONS), onchange_veh_invisibility_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.VehicleInvisibility", "Vehicle Invisibility");
+ 	listItem->value = VehInvisIndexN;
+ 	menuItems.push_back(listItem);
+ 
+ 	// --- Performance ---
+-	listItem = new SelectFromListMenuItem(&VEH_SPEED_BOOST_CAPTIONS, onchange_veh_speed_boost_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_SPEED_BOOST_CAPTIONS", VEH_SPEED_BOOST_CAPTIONS), onchange_veh_speed_boost_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.SpeedBoost", "Speed Boost");
+ 	listItem->value = speedBoostIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_ENG_POW_CAPTIONS, onchange_veh_eng_pow_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_ENG_POW_CAPTIONS", VEH_ENG_POW_CAPTIONS), onchange_veh_eng_pow_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.EnginePowerMultiplier", "Engine Power Multiplier");
+ 	listItem->value = engPowMultIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&LIMP_IF_INJURED_CAPTIONS, onchange_veh_nitrous_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.LIMP_IF_INJURED_CAPTIONS", LIMP_IF_INJURED_CAPTIONS), onchange_veh_nitrous_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.Nitrous", "Nitrous");
+ 	listItem->value = NitrousIndex;
+@@ -2458,13 +2459,13 @@ void process_veh_menu(){
+ 	listItem->value = NitrousPowerIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_INFINITEBOOST_CAPTIONS, onchange_veh_infiniteboost_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_INFINITEBOOST_CAPTIONS", VEH_INFINITEBOOST_CAPTIONS), onchange_veh_infiniteboost_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.InfiniteRocketBoost", "Infinite Rocket Boost");
+ 	listItem->value = InfiniteBoostIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_MASS_CAPTIONS, onchange_veh_mass_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_MASS_CAPTIONS", VEH_MASS_CAPTIONS), onchange_veh_mass_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.VehicleForceShield", "Vehicle Force Shield");
+ 	listItem->value = VehMassMultIndex;
+@@ -2490,26 +2491,26 @@ void process_veh_menu(){
+ 	item->onConfirmFunction = onconfirm_veh_speedlimiter;
+ 	menuItems.push_back(item);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS, onchange_heavy_veh_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS", VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS), onchange_heavy_veh_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.HeavyVehicle", "Heavy Vehicle");
+ 	listItem->value = HeavyVehIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS, onchange_veh_jumpy_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS", VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS), onchange_veh_jumpy_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.VehicleJump", "Vehicle Jump");
+ 	listItem->value = JumpyVehIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_HYDRAULICS_CAPTIONS, onchange_veh_hydraulics_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_HYDRAULICS_CAPTIONS", VEH_HYDRAULICS_CAPTIONS), onchange_veh_hydraulics_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.SuspensionHeight", "Suspension Height");
+ 	listItem->value = HydraulicsIndex;
+ 	menuItems.push_back(listItem);
+ 
+ 	// --- Durability & handling ---
+-	listItem = new SelectFromListMenuItem(&VEH_INVINC_MODE_CAPTIONS, onchange_veh_invincibility_mode);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_INVINC_MODE_CAPTIONS", VEH_INVINC_MODE_CAPTIONS), onchange_veh_invincibility_mode);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.VehicleInvincibility", "Vehicle Invincibility");
+ 	listItem->value = VehInvincibilityIndex;
+@@ -2559,13 +2560,13 @@ void process_veh_menu(){
+ 	menuItems.push_back(toggleItem);
+ 
+ 	// --- Engine & fuel ---
+-	listItem = new SelectFromListMenuItem(&VEH_ENGINERUNNING_CAPTIONS, onchange_veh_enginerunning_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_ENGINERUNNING_CAPTIONS", VEH_ENGINERUNNING_CAPTIONS), onchange_veh_enginerunning_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.KeepEngineRunning", "Keep Engine Running");
+ 	listItem->value = EngineRunningIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_AUTO_SHUT_ENGINE_CAPTIONS, onchange_veh_autoshutengine_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_AUTO_SHUT_ENGINE_CAPTIONS", VEH_AUTO_SHUT_ENGINE_CAPTIONS), onchange_veh_autoshutengine_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.ShutEngineAfterS", "Shut Engine After (s)");
+ 	listItem->value = AutoShutEngineIndex;
+@@ -2606,7 +2607,7 @@ void process_veh_menu(){
+ 	item->onConfirmFunction = onconfirm_veh_seats;
+ 	menuItems.push_back(item);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_SPEEDLIMITER_CAPTIONS, onchange_door_autolock_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_SPEEDLIMITER_CAPTIONS", VEH_SPEEDLIMITER_CAPTIONS), onchange_door_autolock_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.AutolockDriverDoorAt", "Autolock Driver Door At");
+ 	listItem->value = DoorAutolockIndex;
+@@ -2625,7 +2626,7 @@ void process_veh_menu(){
+ 	menuItems.push_back(toggleItem);
+ 
+ 	// --- Lights & visuals ---
+-	listItem = new SelectFromListMenuItem(&VEH_LIGHTSOFF_CAPTIONS, onchange_veh_lightsOff_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_LIGHTSOFF_CAPTIONS", VEH_LIGHTSOFF_CAPTIONS), onchange_veh_lightsOff_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.VehicleLightsOffByDefault", "Vehicle Lights Off By Default");
+ 	listItem->value = lightsOffIndex;
+@@ -2697,7 +2698,7 @@ void process_veh_menu(){
+ 	toggleItem->toggleValue = &featureMileage;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WORLD_REDUCEDGRIP_SNOWING_CAPTIONS, onchange_veh_never_dirty);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_REDUCEDGRIP_SNOWING_CAPTIONS", WORLD_REDUCEDGRIP_SNOWING_CAPTIONS), onchange_veh_never_dirty);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehicleMenu.VehicleNeverGetsDirty", "Vehicle Never Gets Dirty");
+ 	listItem->value = featureNeverDirty;
+@@ -5045,7 +5046,7 @@ bool process_carspawn_menu() {
+ 	item->value = -3;
+ 	menuItems.push_back(item);
+ 
+-	return draw_generic_menu<int>(menuItems, &activeLineIndexCarSpawnMenu, "Vehicle Categories", onconfirm_spawn_menu_cars, nullptr, nullptr, nullptr);
++	return draw_generic_menu<int>(menuItems, &activeLineIndexCarSpawnMenu, tr("MenuText.N0855.C01", "Vehicle Categories"), onconfirm_spawn_menu_cars, nullptr, nullptr, nullptr);
+ }
+ 
+ //Gets the user's selection and requests it to be spawned
+@@ -5105,7 +5106,7 @@ static std::string disambiguate_variant_caption(const char* rawModelName, const
+ 	for (const auto& [prefix, label] : VARIANT_NAME_PREFIXES)
+ 	{
+ 		if (_strnicmp(rawModelName, prefix.c_str(), prefix.size()) == 0 && caption.find(label) == std::string::npos)
+-			return caption + " (" + label + ")";
++			return caption + " (" + tr_caption("VehicleVariant", label) + ")";
+ 	}
+ 	return caption;
+ }
+@@ -5800,7 +5801,7 @@ bool process_savedveh_menu(){
+ 
+ 		sort_menu_items_pinned(menuItems);
+ 
+-		draw_generic_menu<int>(menuItems, 0, "Saved Vehicles", onconfirm_savedveh_menu, NULL, NULL, vehicle_save_menu_interrupt);
++		draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0845.C01", "Saved Vehicles"), onconfirm_savedveh_menu, NULL, NULL, vehicle_save_menu_interrupt);
+ 
+ 		for(std::vector<SavedVehicleDBRow*>::iterator it = savedVehs.begin(); it != savedVehs.end(); ++it){
+ 			delete (*it);
+diff --git a/EnhancedNativeTrainer/src/features/vehmod_interiorcols.cpp b/EnhancedNativeTrainer/src/features/vehmod_interiorcols.cpp
+index 59b52e8..6e19839 100644
+--- a/EnhancedNativeTrainer/src/features/vehmod_interiorcols.cpp
++++ b/EnhancedNativeTrainer/src/features/vehmod_interiorcols.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ #include "vehicles.h"
+ #include "..\ui_support\menu_functions.h"
+ #include "..\io\config_io.h"
+@@ -199,12 +200,12 @@ bool process_dash_colour_menu(){
+ 		}
+ 
+ 		item = new MenuItem<int>();
+-		item->caption = b.name;
++		item->caption = tr_caption("PaintColor", b.name);
+ 		item->value = a;
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &colIndex, "Choose Dash Color", onconfirm_dash_colour_selection, onhighlight_dash_colour_selection, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, &colIndex, tr("MenuText.N0862.C01", "Choose Dash Color"), onconfirm_dash_colour_selection, onhighlight_dash_colour_selection, NULL, vehicle_menu_interrupt);
+ }
+ 
+ void apply_trim_colors(int colorIndex){
+@@ -240,12 +241,12 @@ bool process_trim_colour_menu(){
+ 		}
+ 
+ 		item = new MenuItem<int>();
+-		item->caption = b.name;
++		item->caption = tr_caption("PaintColor", b.name);
+ 		item->value = a;
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &colIndex, "Choose Trim Color", onconfirm_trim_colour_selection, onhighlight_trim_colour_selection, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, &colIndex, tr("MenuText.N0863.C01", "Choose Trim Color"), onconfirm_trim_colour_selection, onhighlight_trim_colour_selection, NULL, vehicle_menu_interrupt);
+ }
+ 
+ bool onconfirm_trim_colour_menu(MenuItem<int> choice){
+@@ -286,5 +287,5 @@ bool process_interior_colour_menu(){
+ 	chooseTrimColor->isLeaf = false;
+ 	menuItems.push_back(chooseTrimColor);
+ 
+-	return draw_generic_menu<int>(menuItems, 0, "Interior Colors", onconfirm_trim_colour_menu, NULL, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0864.C01", "Interior Colors"), onconfirm_trim_colour_menu, NULL, NULL, vehicle_menu_interrupt);
+ }
+diff --git a/EnhancedNativeTrainer/src/features/vehmodmenu.cpp b/EnhancedNativeTrainer/src/features/vehmodmenu.cpp
+index 6af9bc3..18e997d 100644
+--- a/EnhancedNativeTrainer/src/features/vehmodmenu.cpp
++++ b/EnhancedNativeTrainer/src/features/vehmodmenu.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -51,7 +52,7 @@ const std::vector<std::string> wheel_names { "Sport", "Muscle", "Lowrider", "SUV
+ 
+ std::map<int, std::string> mod_slots;
+ 
+-const char* getLocalisedModCategory(int modType)
++std::string getLocalisedModCategory(int modType)
+ {
+ 	Vehicle veh = PED::GET_VEHICLE_PED_IS_USING(PLAYER::PLAYER_PED_ID());
+ 	Hash model = ENTITY::GET_ENTITY_MODEL(veh);
+@@ -165,9 +166,9 @@ const char* getLocalisedModCategory(int modType)
+ 	case MOD_LIVERY:
+ 		return HUD::GET_FILENAME_FOR_AUDIO_CONVERSATION("CMM_MOD_S23");
+ 	case SPECIAL_ID_FOR_WHEEL_CATEGORY:
+-		return "Wheel Category";
++		return tr("MenuText.N0897.C01", "Wheel Category");
+ 	case SPECIAL_ID_FOR_WHEEL_SELECTION:
+-		return "Wheel Choice";
++		return tr("MenuText.N0898.C01", "Wheel Choice");
+ 	case SPECIAL_ID_FOR_WINDOW_TINT:
+ 		return HUD::GET_FILENAME_FOR_AUDIO_CONVERSATION("CMOD_GLD2_2");
+ 	case SPECIAL_ID_FOR_LICENSE_PLATES:
+@@ -176,10 +177,10 @@ const char* getLocalisedModCategory(int modType)
+ 	{
+ 		//std::string label = std::string(HUD::GET_FILENAME_FOR_AUDIO_CONVERSATION("CMM_MOD_G3")) + " " + std::string(HUD::GET_FILENAME_FOR_AUDIO_CONVERSATION("VEUI_AUD_TIT"));
+ 		//return &label[0];
+-		return "Engine Sound";
++		return tr("MenuText.N0874.C01", "Engine Sound");
+ 	}
+ 	case SPECIAL_ID_FOR_XENON_COLOUR:
+-		return "Xenon Lights Colour";
++		return tr("MenuText.N0899.C01", "Xenon Lights Colour");
+ 	default: 
+ 		auto name = VEHICLE::GET_MOD_SLOT_NAME(veh, modType);
+ 		if (name == nullptr)
+@@ -193,14 +194,14 @@ const char* getLocalisedModCategory(int modType)
+ std::string geSpecialItemTitle(int category, int index){
+ 	switch (category){
+ 	case SPECIAL_ID_FOR_LICENSE_PLATES:
+-		if (index <= 5) return PLATE_NAMES[index];
+-		else return ("Modded Plate " + std::to_string(index - 5));
++		if (index <= 5) return tr_caption("PlateStyle", PLATE_NAMES[index]);
++		else return (tr("MenuText.N0885.C01", "Modded Plate ") + std::to_string(index - 5));
+ 
+ 	case SPECIAL_ID_FOR_ENGINE_SOUND:
+ 		return ENGINE_SOUND[index];
+ 
+ 	case SPECIAL_ID_FOR_WHEEL_CATEGORY:
+-		return wheel_names[index];
++		return tr_caption("Options.wheel_names", wheel_names[index]);
+ 
+ 	case SPECIAL_ID_FOR_WINDOW_TINT:
+ 		std::string engine_label = "CMOD_WIN_" + std::to_string(index);
+@@ -248,32 +249,32 @@ std::string getHornTitle(int index){
+ 	case 32: v_3 = "HORN_LUXE2"; break; //Classical Horn Loop 1
+ 	case 33: v_3 = "HORN_LUXE1"; break; //Classical Horn 8
+ 	case 34: v_3 = "HORN_LUXE3"; break; //Classical Horn Loop 2
+-	case 35: return "Classical Horn Loop 1 Preview"; break;
+-	case 36: return "Classical Horn 8 Preview"; break;
+-	case 37: return "Classical Horn Loop 2 Preview"; break;
++	case 35: return tr("MenuText.N0871.C01", "Classical Horn Loop 1 Preview"); break;
++	case 36: return tr("MenuText.N0870.C01", "Classical Horn 8 Preview"); break;
++	case 37: return tr("MenuText.N0872.C01", "Classical Horn Loop 2 Preview"); break;
+ 	case 38: v_3 = "HORN_HWEEN1"; break; //Halloween Loop 1
+-	case 39: return "Halloween Loop 1 Preview"; break;
++	case 39: return tr("MenuText.N0881.C01", "Halloween Loop 1 Preview"); break;
+ 	case 40: v_3 = "HORN_HWEEN2"; break; //Halloween Loop 2
+-	case 41: return "Halloween Loop 2 Preview"; break;
++	case 41: return tr("MenuText.N0882.C01", "Halloween Loop 2 Preview"); break;
+ 	case 42: v_3 = "HORN_LOWRDER1"; break; //San Andreas Loop
+-	case 43: return "San Andreas Loop Preview"; break;
++	case 43: return tr("MenuText.N0889.C01", "San Andreas Loop Preview"); break;
+ 	case 44: v_3 = "HORN_LOWRDER2"; break; //Liberty City Loop
+-	case 45: return "Liberty City Loop Preview"; break;
++	case 45: return tr("MenuText.N0883.C01", "Liberty City Loop Preview"); break;
+ 	case 46: v_3 = "HORN_XM15_1"; break; //Festive Loop 1
+-	case 47: return "Festive Bells 1"; break;
++	case 47: return tr("MenuText.N0876.C01", "Festive Bells 1"); break;
+ 	case 48: v_3 = "HORN_XM15_2"; break; //Festive Loop 2
+-	case 49: return "Festive Bells 2"; break;
++	case 49: return tr("MenuText.N0877.C01", "Festive Bells 2"); break;
+ 	case 50: v_3 = "HORN_XM15_3"; break; //Festive Loop 3
+-	case 51: return "Festive Bells 3"; break;
++	case 51: return tr("MenuText.N0878.C01", "Festive Bells 3"); break;
+ 	}
+ 
+ 	if (v_3 == NULL){
+-		return "Unknown Horn";
++		return tr("MenuText.N0894.C01", "Unknown Horn");
+ 	}
+ 	else{
+ 		const char* label = HUD::GET_FILENAME_FOR_AUDIO_CONVERSATION(v_3);
+ 		if (label == NULL){
+-			return "Unknown Horn";
++			return tr("MenuText.N0894.C02", "Unknown Horn");
+ 		}
+ 		return std::string(label);
+ 	}
+@@ -334,7 +335,7 @@ std::string getNormalItemTitle(Vehicle veh, int category, int index){
+ 	if (index == -1){
+ 		if (category == 16){
+ 			std::string armour_label = HUD::GET_FILENAME_FOR_AUDIO_CONVERSATION("CMOD_GLD2_0");
+-			modItemNameStr ="No " + armour_label;
++			modItemNameStr =tr("MenuText.N0601.C02", "No ") + armour_label;
+ 		}
+ 		else {
+ 			modItemNameStr = tr("VehModMenu.StockPrefix", "Stock ") + mod_slots[lastSelectedModValue];
+@@ -498,12 +499,12 @@ bool process_vehmod_wheel_selection(){
+ 	//	}
+ 	//}
+ 
+-	std::string caption = "All Wheels";
++	std::string caption = tr("MenuText.N0865.C01", "All Wheels");
+ 	if (wheelpart == 1){
+-		caption = "Front Wheels";
++		caption = tr("MenuText.N0880.C01", "Front Wheels");
+ 	}
+ 	else if (wheelpart == 2){
+-		caption = "Rear Wheels";
++		caption = tr("MenuText.N0888.C01", "Rear Wheels");
+ 	}
+ 
+ 	return draw_generic_menu<int>(menuItems, &modChoiceMenuIndex, caption, onconfirm_vehmod_wheel_selection, nullptr, nullptr, nullptr);
+@@ -748,7 +749,7 @@ bool process_vehmod_engine_sound() {
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	draw_generic_menu<int>(menuItems, &modChoiceMenuIndex, "Engine Sounds List", onconfirm_vehmod_category_menu, NULL, NULL, vehicle_menu_interrupt);
++	draw_generic_menu<int>(menuItems, &modChoiceMenuIndex, tr("MenuText.N0875.C01", "Engine Sounds List"), onconfirm_vehmod_category_menu, NULL, NULL, vehicle_menu_interrupt);
+ 
+ 	return false;
+ }
+@@ -757,13 +758,13 @@ bool process_custom_engine_multiplier() {
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem* listItem;
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_ENG_POW_CAPTIONS, onchange_custom_eng_pow_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_ENG_POW_CAPTIONS", VEH_ENG_POW_CAPTIONS), onchange_custom_eng_pow_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("VehModMenu.CustomEnginePowerMultiplier", "Custom Engine Power Multiplier");
+ 	listItem->value = engCustomPowMultIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	draw_generic_menu<int>(menuItems, NULL, "Custom Engine Power Multiplier", onconfirm_vehmod_category_menu, NULL, NULL, vehicle_menu_interrupt);
++	draw_generic_menu<int>(menuItems, NULL, tr("MenuText.N0873.C01", "Custom Engine Power Multiplier"), onconfirm_vehmod_category_menu, NULL, NULL, vehicle_menu_interrupt);
+ 
+ 	return false;
+ }
+@@ -1070,7 +1071,7 @@ bool process_vehmod_menu(){
+ 	BOOL isAircraft = is_this_a_heli_or_plane(veh);
+ 	BOOL isWeird = is_this_a_bicycle(veh) || is_this_a_boat_or_sub(veh) || is_this_a_train(veh);
+ 
+-	const std::string caption = "Vehicle Mod Options";
++	const std::string caption = tr("MenuText.N0895.C01", "Vehicle Mod Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	
+@@ -1117,7 +1118,7 @@ bool process_vehmod_menu(){
+ 		{
+ 			//Number of vehicle mods
+ 			for (int i = 0; i < 50; i++) {
+-				mod_slots.insert(std::pair<int, const char*>(i, getLocalisedModCategory(i)));
++				mod_slots.insert(std::pair<int, std::string>(i, getLocalisedModCategory(i)));
+ 
+ 				if (i == 23 || i == 24 || i == 21) {
+ 					continue;
+@@ -1262,7 +1263,7 @@ bool process_vehmod_menu(){
+ 	}
+ 
+ 	set_menu_per_frame_call(update_vehicle_stats_mod_menu_widget);
+-	draw_generic_menu<int>(menuItems, 0, "Vehicle Mods", onconfirm_vehmod_menu, NULL, NULL, vehicle_menu_interrupt);
++	draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0896.C01", "Vehicle Mods"), onconfirm_vehmod_menu, NULL, NULL, vehicle_menu_interrupt);
+ 	clear_menu_per_frame_call();
+ 	return false;
+ }
+diff --git a/EnhancedNativeTrainer/src/features/weapons.cpp b/EnhancedNativeTrainer/src/features/weapons.cpp
+index d6e9fef..bf1a5da 100644
+--- a/EnhancedNativeTrainer/src/features/weapons.cpp
++++ b/EnhancedNativeTrainer/src/features/weapons.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -180,7 +181,7 @@ std::string resolve_dlc_weapon_caption(const DlcWeaponData &data) {
+ 	if (rawLen > 0) return std::string(data.nameLabel, rawLen);
+ 
+ 	std::stringstream ss;
+-	ss << "Weapon 0x" << std::hex << std::uppercase << (unsigned int)data.weaponHash;
++	ss << tr("MenuText.N0957.C01", "Weapon 0x") << std::hex << std::uppercase << (unsigned int)data.weaponHash;
+ 	return ss.str();
+ }
+ 
+@@ -880,7 +881,7 @@ bool process_individual_weapon_menu(int weaponIndex, int* selectionIndexPtr){
+ 	if (label_caption.empty()) label_caption = label;
+ 
+ 	if(label_caption.compare("Pistol .50") == 0){
+-		label_caption = "Pistol 50"; //menu title can't handle symbols
++		label_caption = tr("MenuText.N0068.C02", "Pistol 50"); //menu title can't handle symbols
+ 	}
+ 
+ 	std::string value = VOV_WEAPON_VALUES[lastSelectedWeaponCategory].at(weaponIndex);
+@@ -1122,7 +1123,7 @@ bool process_weapons_in_category_menu(int category){
+ 		menuItems.push_back(item);
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &weaponSelectionIndex, MENU_WEAPON_CATEGORIES[category], onconfirm_weapon_in_category, NULL, NULL);
++	return draw_generic_menu<int>(menuItems, &weaponSelectionIndex, tr_caption("Options.MENU_WEAPON_CATEGORIES", MENU_WEAPON_CATEGORIES[category]), onconfirm_weapon_in_category, NULL, NULL);
+ }
+ 
+ bool onconfirm_weaponlist_menu(MenuItem<int> choice){
+@@ -1139,7 +1140,7 @@ bool process_weaponlist_menu(){
+ 
+ 	for(int i = 0; i < MENU_WEAPON_CATEGORIES.size(); i++){
+ 		MenuItem<int> *item = new MenuItem<int>();
+-		item->caption = MENU_WEAPON_CATEGORIES[i];
++		item->caption = tr_caption("Options.MENU_WEAPON_CATEGORIES", MENU_WEAPON_CATEGORIES[i]);
+ 		item->value = i;
+ 		item->isLeaf = false;
+ 		menuItems.push_back(item);
+@@ -1155,7 +1156,7 @@ bool process_weaponlist_menu(){
+ 		}
+ 	}
+ 
+-	return draw_generic_menu<int>(menuItems, &weaponSelectionIndex, "Weapon Categories", onconfirm_weaponlist_menu, NULL, NULL);
++	return draw_generic_menu<int>(menuItems, &weaponSelectionIndex, tr("MenuText.N0958.C01", "Weapon Categories"), onconfirm_weaponlist_menu, NULL, NULL);
+ }
+ 
+ // Addon Weapons - the runtime-discovered counterpart to the static category menus
+@@ -1293,7 +1294,7 @@ bool onconfirm_coparmed_menu(MenuItem<int> choice)
+ }
+ 
+ void process_copweapon_menu(){
+-	const std::string caption = "Cop Weapons Options";
++	const std::string caption = tr("MenuText.N0925.C01", "Cop Weapons Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -1331,7 +1332,7 @@ void process_copweapon_menu(){
+ 	toggleItem->toggleValue = &featureArmyMelee;
+ 	menuItems.push_back(toggleItem);
+ 	
+-	listItem = new SelectFromListMenuItem(&WEAPONS_COPALARM_CAPTIONS, onchange_cop_alarm_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WEAPONS_COPALARM_CAPTIONS", WEAPONS_COPALARM_CAPTIONS), onchange_cop_alarm_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WeaponMenu.When", "When");
+ 	listItem->value = CopAlarmIndex;
+@@ -1427,7 +1428,7 @@ bool onconfirm_pedagainstweapons_menu(MenuItem<int> choice)
+ }
+ 
+ void process_pedagainstweapons_menu(){
+-	const std::string caption = "Peds Don't Like Weapons Options";
++	const std::string caption = tr("MenuText.N0944.C01", "Peds Don't Like Weapons Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -1465,13 +1466,13 @@ void process_pedagainstweapons_menu(){
+ 	toggleItem->toggleValue = &featurePoliceAgainst;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WEAPONS_CHANCEPOLICECALLING_CAPTIONS, onchange_chance_police_calling_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WEAPONS_CHANCEPOLICECALLING_CAPTIONS", WEAPONS_CHANCEPOLICECALLING_CAPTIONS), onchange_chance_police_calling_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WeaponMenu.ChanceOfCallingPolice", "Chance Of Calling Police");
+ 	listItem->value = ChancePoliceCallingIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WEAPONS_CHANCEPOLICECALLING_CAPTIONS, onchange_chance_attacking_you_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WEAPONS_CHANCEPOLICECALLING_CAPTIONS", WEAPONS_CHANCEPOLICECALLING_CAPTIONS), onchange_chance_attacking_you_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WeaponMenu.ChanceOfAttackingYou", "Chance Of Attacking You");
+ 	listItem->value = ChanceAttackingYouIndex;
+@@ -1707,7 +1708,7 @@ bool process_saveweapon_menu()
+ 
+ 		sort_menu_items_pinned(menuItems);
+ 
+-		draw_generic_menu<int>(menuItems, 0, "Saved Weapons", onconfirm_weapon_save_menu, NULL, NULL, weapon_save_menu_interrupt);
++		draw_generic_menu<int>(menuItems, 0, tr("MenuText.N0947.C01", "Saved Weapons"), onconfirm_weapon_save_menu, NULL, NULL, weapon_save_menu_interrupt);
+ 
+ 		for (std::vector<SavedWeaponDBRow*>::iterator it = savedWeapon.begin(); it != savedWeapon.end(); ++it)
+ 		{
+@@ -1934,7 +1935,7 @@ void onconfirm_addon_weapons_menu_item(MenuItem<int> choice){
+ bool process_weapon_menu(){
+ 	int i = 0;
+ 
+-	const std::string caption = "Weapon Options";
++	const std::string caption = tr("MenuText.N0959.C01", "Weapon Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem* listItem;
+@@ -1991,7 +1992,7 @@ bool process_weapon_menu(){
+ 	item->onConfirmFunction = onconfirm_saved_weapons_menu;
+ 	menuItems.push_back(item);
+ 
+-	listItem = new SelectFromListMenuItem(&WEAPONS_SAVED_LOAD_CAPTIONS, onchange_weapon_load_saved_modifier);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WEAPONS_SAVED_LOAD_CAPTIONS", WEAPONS_SAVED_LOAD_CAPTIONS), onchange_weapon_load_saved_modifier);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WeaponMenu.EquipSavedWeapons", "Equip Saved Weapons");
+ 	listItem->value = WeaponsSavedLoad;
+@@ -2101,19 +2102,19 @@ bool process_weapon_menu(){
+ 	toggleItem->toggleValue = &featureRapidFire;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WEAPONS_RAPIDFIRE_CAPTIONS, onchange_weapons_rapidfire_modifier);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WEAPONS_RAPIDFIRE_CAPTIONS", WEAPONS_RAPIDFIRE_CAPTIONS), onchange_weapons_rapidfire_modifier);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WeaponMenu.RapidFireSpeed", "Rapid Fire Speed");
+ 	listItem->value = RapidFireIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WEAPONS_FIREMODE_CAPTIONS, onchange_weapons_firemode_modifier);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WEAPONS_FIREMODE_CAPTIONS", WEAPONS_FIREMODE_CAPTIONS), onchange_weapons_firemode_modifier);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WeaponMenu.FireMode", "Fire Mode");
+ 	listItem->value = WeaponsFireModeIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WEAPONS_NORETICLE_CAPTIONS, onchange_weapon_no_reticle_modifier);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WEAPONS_NORETICLE_CAPTIONS", WEAPONS_NORETICLE_CAPTIONS), onchange_weapon_no_reticle_modifier);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WeaponMenu.NoReticle", "No Reticle");
+ 	listItem->value = WeaponsNoReticle;
+@@ -2216,13 +2217,13 @@ bool process_weapon_menu(){
+ 
+ 	// --- Vision / visual ---
+ 
+-	listItem = new SelectFromListMenuItem(&WEAPONS_SNIPERVISION_CAPTIONS, onchange_sniper_vision_modifier);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WEAPONS_SNIPERVISION_CAPTIONS", WEAPONS_SNIPERVISION_CAPTIONS), onchange_sniper_vision_modifier);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WeaponMenu.ToggleVisionForSniperRifles", "Toggle Vision For Sniper Rifles");
+ 	listItem->value = SniperVisionIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&FUEL_COLOURS_R_CAPTIONS, onchange_weap_strobe_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.FUEL_COLOURS_R_CAPTIONS", FUEL_COLOURS_R_CAPTIONS), onchange_weap_strobe_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WeaponMenu.FlashlightStrobe", "Flashlight Strobe");
+ 	listItem->value = WeapStrobeIndexN;
+@@ -2236,7 +2237,7 @@ bool process_weapon_menu(){
+ 
+ 	// --- Vehicle ---
+ 
+-	listItem = new SelectFromListMenuItem(&WEAPONS_VEHICLE_CAPTIONS, onchange_vehicle_weapon_modifier);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WEAPONS_VEHICLE_CAPTIONS", WEAPONS_VEHICLE_CAPTIONS), onchange_vehicle_weapon_modifier);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WeaponMenu.VehicleWeapon", "Vehicle Weapon");
+ 	listItem->value = VehCurrWeaponIndex;
+@@ -3494,7 +3495,7 @@ std::vector<MenuItem<int>*> build_weapon_tint_menu_items(Hash weaponHash) {
+ 	for (int i = 0; i < tintCount; i++) {
+ 		MenuItem<int> *item = new MenuItem<int>();
+ 		std::string label = HUD::GET_FILENAME_FOR_AUDIO_CONVERSATION((char*)(std::string(prefix) + std::to_string(i)).c_str());
+-		item->caption = label.empty() ? ("Livery " + std::to_string(i)) : label;
++		item->caption = label.empty() ? (tr("MenuText.N0931.C01", "Livery ") + std::to_string(i)) : label;
+ 		item->value = i;
+ 		items.push_back(item);
+ 	}
+diff --git a/EnhancedNativeTrainer/src/features/world.cpp b/EnhancedNativeTrainer/src/features/world.cpp
+index 59a6cae..b153a89 100644
+--- a/EnhancedNativeTrainer/src/features/world.cpp
++++ b/EnhancedNativeTrainer/src/features/world.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -226,7 +227,7 @@ bool onconfirm_weathersettings_menu(MenuItem<int> choice) {
+ }
+ 
+ void process_world_weathersettings_menu() {
+-	const std::string caption = "Weather Settings";
++	const std::string caption = tr("MenuText.N1024.C01", "Weather Settings");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -236,13 +237,13 @@ void process_world_weathersettings_menu() {
+ 	toggleItem->toggleValue = &featureWeatherFreeze.enabled;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&MISC_WEATHER_CHANGE_CAPTIONS, onchange_weather_change_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.MISC_WEATHER_CHANGE_CAPTIONS", MISC_WEATHER_CHANGE_CAPTIONS), onchange_weather_change_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.ChangeWeather", "Change Weather");
+ 	listItem->value = WeatherChangeIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&MISC_WEATHER_METHOD_CAPTIONS, onchange_weather_method_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.MISC_WEATHER_METHOD_CAPTIONS", MISC_WEATHER_METHOD_CAPTIONS), onchange_weather_method_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.Method", "Method");
+ 	listItem->value = WeatherMethodIndexN;
+@@ -254,31 +255,31 @@ void process_world_weathersettings_menu() {
+ 	toggleItem->toggleValueUpdated = &featureSnow.updated;
+ 	menuItems.push_back(toggleItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS, onchange_world_reducedgrip_snowing_c_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS", VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS), onchange_world_reducedgrip_snowing_c_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.ReducedGripIfSnowing", "Reduced Grip If Snowing");
+ 	listItem->value = RadarReducedGripSnowingCustomIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS, onchange_world_reducedgrip_raining_c_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS", VEH_TURN_SIGNALS_ACCELERATION_CAPTIONS), onchange_world_reducedgrip_raining_c_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.SlipperyWhenWet", "Slippery When Wet");
+ 	listItem->value = RadarReducedGripRainingCustomIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WORLD_LIGHTNING_INTENSITY_CAPTIONS, onchange_lightning_intensity_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_LIGHTNING_INTENSITY_CAPTIONS", WORLD_LIGHTNING_INTENSITY_CAPTIONS), onchange_lightning_intensity_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.LightningIntensity", "Lightning Intensity");
+ 	listItem->value = featureLightIntensityIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WORLD_WIND_STRENGTH_CAPTIONS, onchange_world_wind_strength_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_WIND_STRENGTH_CAPTIONS", WORLD_WIND_STRENGTH_CAPTIONS), onchange_world_wind_strength_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.WindStrength", "Wind Strength");
+ 	listItem->value = WindStrengthIndex;
+ 	menuItems.push_back(listItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WORLD_WAVES_CAPTIONS, onchange_world_waves_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_WAVES_CAPTIONS", WORLD_WAVES_CAPTIONS), onchange_world_waves_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.WavesIntensity", "Waves Intensity");
+ 	listItem->value = WorldWavesIndex;
+@@ -312,7 +313,7 @@ bool onconfirm_weather_menu(MenuItem<std::string> choice)
+ 		MISC::SET_WEATHER_TYPE_NOW("EXTRASUNNY");
+ 		if (screenfltr == "DEFAULT" || screenfltr == "") GRAPHICS::CLEAR_TIMECYCLE_MODIFIER();
+ 		lastWeather = "EXTRASUNNY";
+-		lastWeatherName = "Extra Sunny";
++		lastWeatherName = tr("MenuText.N0980.C01", "Extra Sunny");
+ 		mixed_w1 = "EXTRASUNNY";
+ 		break;
+ 	default:
+@@ -340,27 +341,27 @@ bool onconfirm_weather_menu(MenuItem<std::string> choice)
+ 
+ void process_weather_menu()
+ {
+-	const std::string caption = "Weather Options";
++	const std::string caption = tr("MenuText.N1023.C01", "Weather Options");
+ 
+ 	StringStandardOrToggleMenuDef lines[] = {
+-		{ "Reset Weather", "RESETWEATHER", NULL, NULL, true },
+-		{ "Extra Sunny", "EXTRASUNNY", NULL, NULL, true },
+-		{ "Clear", "CLEAR", NULL, NULL, true },
+-		{ "Cloudy", "CLOUDS", NULL, NULL, true },
+-		{ "Smog", "SMOG", NULL, NULL, true },
+-		{ "Foggy", "FOGGY", NULL, NULL, true },
+-		{ "Overcast", "OVERCAST", NULL, NULL, true },
+-		{ "Rain", "RAIN", NULL, NULL, true },
+-		{ "Stormy", "THUNDER", NULL, NULL, true },
+-		{ "Clearing", "CLEARING", NULL, NULL, true },
+-		{ "Neutral", "NEUTRAL", NULL, NULL, true },
+-		{ "Snow", "SNOW", NULL, NULL, true },
+-		{ "Blizzard", "BLIZZARD", NULL, NULL, true },
+-		{ "Light Snow", "SNOWLIGHT", NULL, NULL, true },
+-		{ "Christmas", "XMAS", NULL, NULL, true },
+-		{ "Halloween", "HALLOWEEN", NULL, NULL, true },
+-		{ "Rain Halloween", "RAIN_HALLOWEEN", NULL, NULL, true },
+-		{ "Snow Halloween", "SNOW_HALLOWEEN", NULL, NULL, true }
++		{ tr("MenuText.N1008.C01", "Reset Weather"), "RESETWEATHER", NULL, NULL, true },
++		{ tr("MenuText.N0980.C02", "Extra Sunny"), "EXTRASUNNY", NULL, NULL, true },
++		{ tr("MenuText.N0969.C01", "Clear"), "CLEAR", NULL, NULL, true },
++		{ tr("MenuText.N0973.C01", "Cloudy"), "CLOUDS", NULL, NULL, true },
++		{ tr("MenuText.N1011.C01", "Smog"), "SMOG", NULL, NULL, true },
++		{ tr("MenuText.N0981.C01", "Foggy"), "FOGGY", NULL, NULL, true },
++		{ tr("MenuText.N1000.C01", "Overcast"), "OVERCAST", NULL, NULL, true },
++		{ tr("MenuText.N1005.C01", "Rain"), "RAIN", NULL, NULL, true },
++		{ tr("MenuText.N1015.C01", "Stormy"), "THUNDER", NULL, NULL, true },
++		{ tr("MenuText.N0971.C01", "Clearing"), "CLEARING", NULL, NULL, true },
++		{ tr("MenuText.N0251.C02", "Neutral"), "NEUTRAL", NULL, NULL, true },
++		{ tr("MenuText.N1012.C01", "Snow"), "SNOW", NULL, NULL, true },
++		{ tr("MenuText.N0964.C01", "Blizzard"), "BLIZZARD", NULL, NULL, true },
++		{ tr("MenuText.N0993.C01", "Light Snow"), "SNOWLIGHT", NULL, NULL, true },
++		{ tr("MenuText.N0966.C01", "Christmas"), "XMAS", NULL, NULL, true },
++		{ tr("MenuText.N0986.C01", "Halloween"), "HALLOWEEN", NULL, NULL, true },
++		{ tr("MenuText.N1006.C01", "Rain Halloween"), "RAIN_HALLOWEEN", NULL, NULL, true },
++		{ tr("MenuText.N1013.C01", "Snow Halloween"), "SNOW_HALLOWEEN", NULL, NULL, true }
+ 	};
+ 	// Was a hardcoded 19 with only 18 entries listed above - the phantom 19th slot got
+ 	// zero-initialised (empty caption, isLeaf false) instead of an intended menu entry,
+@@ -421,32 +422,32 @@ void process_clouds_menu()
+ {
+ 	const int lineCount = 22; // 22
+ 
+-	const std::string caption = "Clouds Options";
++	const std::string caption = tr("MenuText.N0972.C01", "Clouds Options");
+ 
+ 	StringStandardOrToggleMenuDef lines[lineCount] = {
+-		{ "Freeze Clouds", "FREEZECLOUDS", &featureCloudsFreeze, NULL, true },
+-		{ "No Clouds", "NOCLOUDS", NULL, NULL, true },
++		{ tr("MenuText.N0982.C01", "Freeze Clouds"), "FREEZECLOUDS", &featureCloudsFreeze, NULL, true },
++		{ tr("MenuText.N0998.C01", "No Clouds"), "NOCLOUDS", NULL, NULL, true },
+ 		//
+-		{ "Altostratus", "altostratus", NULL, NULL, true },
+-		{ "Cirrocumulus", "cirrocumulus", NULL, NULL, true },
+-		{ "Cirrus", "Cirrus", NULL, NULL, true },
+-		{ "Clear 01", "Clear 01", NULL, NULL, true },
+-		{ "Cloudy 01", "Cloudy 01", NULL, NULL, true },
+-		{ "Contrails", "Contrails", NULL, NULL, true },
+-		{ "Horizon", "Horizon", NULL, NULL, true },
+-		{ "Horizonband 1", "horizonband1", NULL, NULL, true },
+-		{ "Horizonband 2", "horizonband2", NULL, NULL, true },
+-		{ "Horizonband 3", "horizonband3", NULL, NULL, true },
+-		{ "Horsey", "horsey", NULL, NULL, true },
+-		{ "Nimbus", "Nimbus", NULL, NULL, true },
+-		{ "Puffs", "Puffs", NULL, NULL, true },
+-		{ "Rain", "RAIN", NULL, NULL, true },
+-		{ "Shower", "shower", NULL, NULL, true },
+-		{ "Snowy 01", "Snowy 01", NULL, NULL, true },
+-		{ "Stormy 01", "Stormy 01", NULL, NULL, true },
+-		{ "Stratoscumulus", "stratoscumulus", NULL, NULL, true },
+-		{ "Stripey", "Stripey", NULL, NULL, true },
+-		{ "Wispy", "Wispy", NULL, NULL, true },
++		{ tr("MenuText.N0961.C01", "Altostratus"), "altostratus", NULL, NULL, true },
++		{ tr("MenuText.N0967.C01", "Cirrocumulus"), "cirrocumulus", NULL, NULL, true },
++		{ tr("MenuText.N0968.C01", "Cirrus"), "Cirrus", NULL, NULL, true },
++		{ tr("MenuText.N0970.C01", "Clear 01"), "Clear 01", NULL, NULL, true },
++		{ tr("MenuText.N0974.C01", "Cloudy 01"), "Cloudy 01", NULL, NULL, true },
++		{ tr("MenuText.N0975.C01", "Contrails"), "Contrails", NULL, NULL, true },
++		{ tr("MenuText.N0987.C01", "Horizon"), "Horizon", NULL, NULL, true },
++		{ tr("MenuText.N0988.C01", "Horizonband 1"), "horizonband1", NULL, NULL, true },
++		{ tr("MenuText.N0989.C01", "Horizonband 2"), "horizonband2", NULL, NULL, true },
++		{ tr("MenuText.N0990.C01", "Horizonband 3"), "horizonband3", NULL, NULL, true },
++		{ tr("MenuText.N0991.C01", "Horsey"), "horsey", NULL, NULL, true },
++		{ tr("MenuText.N0997.C01", "Nimbus"), "Nimbus", NULL, NULL, true },
++		{ tr("MenuText.N1003.C01", "Puffs"), "Puffs", NULL, NULL, true },
++		{ tr("MenuText.N1005.C02", "Rain"), "RAIN", NULL, NULL, true },
++		{ tr("MenuText.N1010.C01", "Shower"), "shower", NULL, NULL, true },
++		{ tr("MenuText.N1014.C02", "Snowy 01"), "Snowy 01", NULL, NULL, true },
++		{ tr("MenuText.N1016.C03", "Stormy 01"), "Stormy 01", NULL, NULL, true },
++		{ tr("MenuText.N1017.C01", "Stratoscumulus"), "stratoscumulus", NULL, NULL, true },
++		{ tr("MenuText.N1018.C01", "Stripey"), "Stripey", NULL, NULL, true },
++		{ tr("MenuText.N1025.C01", "Wispy"), "Wispy", NULL, NULL, true },
+ 		//
+ 	};
+ 
+@@ -530,7 +531,7 @@ bool onconfirm_world_menu(MenuItem<int> choice)
+ 
+ void process_world_menu()
+ {
+-	const std::string caption = "World Options";
++	const std::string caption = tr("MenuText.N1026.C01", "World Options");
+ 
+ 	std::vector<MenuItem<int>*> menuItems;
+ 	SelectFromListMenuItem *listItem;
+@@ -600,7 +601,7 @@ void process_world_menu()
+ 	togItem->toggleValueUpdated = &featureWorldRandomTrains.updated;
+ 	menuItems.push_back(togItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WORLD_TRAIN_SPEED_CAPTIONS, onchange_world_train_speed_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_TRAIN_SPEED_CAPTIONS", WORLD_TRAIN_SPEED_CAPTIONS), onchange_world_train_speed_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.TrainSpeed", "Train Speed");
+ 	listItem->value = TrainSpeedIndex;
+@@ -627,7 +628,7 @@ void process_world_menu()
+ 	togItem->toggleValue = &featureNoPoliceBlips;
+ 	menuItems.push_back(togItem);
+ 
+-	listItem = new SelectFromListMenuItem(&LIMP_IF_INJURED_CAPTIONS, onchange_cop_blips_perm_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.LIMP_IF_INJURED_CAPTIONS", LIMP_IF_INJURED_CAPTIONS), onchange_cop_blips_perm_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.ShowPoliceBlipsPermanently", "Show Police Blips Permanently");
+ 	listItem->value = CopBlipPermIndex;
+@@ -665,7 +666,7 @@ void process_world_menu()
+ 	togItem->toggleValue = &featureFullMap;
+ 	menuItems.push_back(togItem);
+ 
+-	listItem = new SelectFromListMenuItem(&WORLD_RADAR_MAP_CAPTIONS, onchange_world_radar_map_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_RADAR_MAP_CAPTIONS", WORLD_RADAR_MAP_CAPTIONS), onchange_world_radar_map_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.RadarMapSize", "Radar Map Size");
+ 	listItem->value = RadarMapIndexN;
+@@ -706,7 +707,7 @@ void process_world_menu()
+ 	menuItems.push_back(togItem);
+ 
+ 	// --- Environment & physics ---
+-	listItem = new SelectFromListMenuItem(&WORLD_GRAVITY_LEVEL_CAPTIONS, onchange_gravity_level_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_GRAVITY_LEVEL_CAPTIONS", WORLD_GRAVITY_LEVEL_CAPTIONS), onchange_gravity_level_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.GravityLevel", "Gravity Level");
+ 	listItem->value = featureGravityLevelIndex;
+@@ -726,7 +727,7 @@ void process_world_menu()
+ 	menuItems.push_back(togItem);
+ 
+ 	// --- Freeroam & misc ---
+-	listItem = new SelectFromListMenuItem(&WORLD_FREEROAM_ACTIVITIES_CAPTIONS, onchange_freeroam_activities_index);
++	listItem = new SelectFromListMenuItem(tr_captions("Options.WORLD_FREEROAM_ACTIVITIES_CAPTIONS", WORLD_FREEROAM_ACTIVITIES_CAPTIONS), onchange_freeroam_activities_index);
+ 	listItem->wrap = false;
+ 	listItem->caption = tr("WorldMenu.NoFreeroamActivities", "No Freeroam Activities");
+ 	listItem->value = featureFreeroamActivitiesIndex;
+diff --git a/EnhancedNativeTrainer/src/features/xenonColourMenu.cpp b/EnhancedNativeTrainer/src/features/xenonColourMenu.cpp
+index ae5d932..74b2a42 100644
+--- a/EnhancedNativeTrainer/src/features/xenonColourMenu.cpp
++++ b/EnhancedNativeTrainer/src/features/xenonColourMenu.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ #include "vehicles.h"
+ #include "..\ui_support\menu_functions.h"
+ #include "..\io\config_io.h"
+@@ -34,10 +35,10 @@ bool process_xenon_colour_menu() {
+ 		XenonColour thisCol = XENON_COLOURS[i];
+ 		
+ 		MenuItem<int> *item = new MenuItem<int>();
+-		item->caption = XENON_COLOURS[i].colorString;
++		item->caption = tr_caption("XenonColor", XENON_COLOURS[i].colorString);
+ 		item->isLeaf = true;
+ 		item->value = i;
+ 		menuItems.push_back(item);
+ 	}
+-	return draw_generic_menu<int>(menuItems, 0, "Choose Xenon Color", onconfirm_xenon_selection, onhighlight_xenon_selection, NULL, vehicle_menu_interrupt);
++	return draw_generic_menu<int>(menuItems, 0, tr("MenuText.N1028.C01", "Choose Xenon Color"), onconfirm_xenon_selection, onhighlight_xenon_selection, NULL, vehicle_menu_interrupt);
+ }
+\ No newline at end of file
+diff --git a/EnhancedNativeTrainer/src/io/translation.cpp b/EnhancedNativeTrainer/src/io/translation.cpp
+index 540d8f1..95ea385 100644
+--- a/EnhancedNativeTrainer/src/io/translation.cpp
++++ b/EnhancedNativeTrainer/src/io/translation.cpp
+@@ -71,16 +71,18 @@ void load_translations(){
+ 	std::istringstream stream(contents);
+ 	int loaded = 0;
+ 	for(std::string line; std::getline(stream, line); ){
+-		// getline on a \r\n file leaves a trailing \r - trim() below handles that too, but
+-		// strip it first so an all-whitespace-after-\r line isn't mistaken for having content.
+-		line = trim(line);
+-		if(line.empty() || line[0] == ';' || line[0] == '#' || line[0] == '[') continue;
++		// Keep spaces in values: prefixes/suffixes intentionally use them when
++		// concatenating names or numbers. Strip only the CR from a CRLF line.
++		if(!line.empty() && line.back() == '\r') line.pop_back();
++		const std::string stripped = trim(line);
++		if(stripped.empty() || stripped[0] == ';' || stripped[0] == '#' || stripped[0] == '[') continue;
+ 
+ 		size_t eq = line.find('=');
+ 		if(eq == std::string::npos) continue;
+ 
+ 		std::string key = trim(line.substr(0, eq));
+-		std::string value = trim(line.substr(eq + 1));
++		std::string value = line.substr(eq + 1);
++		if(trim(value).empty()) value.clear();
+ 		if(key.empty()) continue;
+ 
+ 		translations[key] = value;
+@@ -118,6 +120,8 @@ static void save_translations(){
+ }
+ 
+ std::string tr(const std::string& key, const std::string& englishDefault){
++	// No filesystem access or registration before explicit runtime loading.
++	if(translation_ini_path.empty()) return englishDefault;
+ 	auto it = translations.find(key);
+ 	if(it != translations.end()){
+ 		if(!it->second.empty()){
+diff --git a/EnhancedNativeTrainer/src/io/translation.h b/EnhancedNativeTrainer/src/io/translation.h
+index 28f3fc2..e3e6e52 100644
+--- a/EnhancedNativeTrainer/src/io/translation.h
++++ b/EnhancedNativeTrainer/src/io/translation.h
+@@ -6,6 +6,7 @@ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
+ #pragma once
+ 
+ #include <string>
++#include <vector>
+ 
+ /**
+ Load user-supplied translations from "Enhanced Native Trainer\translation.ini".
+@@ -23,3 +24,19 @@ is self-populating - a translator can open it and see every label paired
+ with its English text, ready to edit.
+ */
+ std::string tr(const std::string& key, const std::string& englishDefault);
++
++// For a specific caption table only. Never call this on engine identifiers or
++// arbitrary HUD strings. The caller supplies the table's stable namespace.
++inline std::string tr_caption(const std::string& scope, const std::string& english){
++	return english.empty() ? english : tr(scope + "." + english, english);
++}
++
++// Called when constructing a menu, after load_translations(). Return an owned
++// copy so SelectFromListMenuItem uses its owning constructor, while the source
++// table remains usable for comparisons, persistence and game-native arguments.
++template<class Captions>
++inline std::vector<std::string> tr_captions(const std::string& scope, const Captions& captions){
++	std::vector<std::string> result;
++	for(const auto& caption : captions) result.push_back(tr_caption(scope, caption));
++	return result;
++}
+diff --git a/EnhancedNativeTrainer/src/ui_support/menu_functions.cpp b/EnhancedNativeTrainer/src/ui_support/menu_functions.cpp
+index 8b039e6..739b2d5 100644
+--- a/EnhancedNativeTrainer/src/ui_support/menu_functions.cpp
++++ b/EnhancedNativeTrainer/src/ui_support/menu_functions.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
+ http://dev-c.com
+@@ -360,7 +361,7 @@ bool CashItem<T>::onConfirm(){
+ 	}
+ 	STATS::STAT_SET_INT(hash, newAmount, 1);
+ 	
+-	cash >= 0 ? set_status_text("Cash added") : set_status_text("Cash removed");
++	cash >= 0 ? set_status_text(tr("MenuText.N0333.C01", "Cash added")) : set_status_text(tr("MenuText.N0334.C01", "Cash removed"));
+ 
+ 	return true;
+ }
+diff --git a/EnhancedNativeTrainer/src/ui_support/menu_functions.h b/EnhancedNativeTrainer/src/ui_support/menu_functions.h
+index 8ba9fbc..4d225ab 100644
+--- a/EnhancedNativeTrainer/src/ui_support/menu_functions.h
++++ b/EnhancedNativeTrainer/src/ui_support/menu_functions.h
+@@ -501,19 +501,19 @@ class LifeItem: public MenuItem<T>{
+ 		switch(lifeType){
+ 			case HEALTH:
+ 				ENTITY::SET_ENTITY_HEALTH(PLAYER::PLAYER_PED_ID(), life, 0, 0);
+-				set_status_text("Current health modified");
++				set_status_text(tr("MenuText.N0336.C01", "Current health modified"));
+ 				break;
+ 			case MAXHEALTH:
+ 				PED::SET_PED_MAX_HEALTH(PLAYER::PLAYER_PED_ID(), life);
+-				set_status_text("Maximum health modified");
++				set_status_text(tr("MenuText.N0339.C01", "Maximum health modified"));
+ 				break;
+ 			case ARMOR:
+ 				PED::SET_PED_ARMOUR(PLAYER::PLAYER_PED_ID(), life);
+-				set_status_text("Current armor modified");
++				set_status_text(tr("MenuText.N0335.C01", "Current armor modified"));
+ 				break;
+ 			case MAXARMOR:
+ 				PLAYER::SET_PLAYER_MAX_ARMOUR(PLAYER::PLAYER_ID(), life);
+-				set_status_text("Maximum armor modified");
++				set_status_text(tr("MenuText.N0338.C01", "Maximum armor modified"));
+ 				break;
+ 			default:
+ 				break;
+@@ -1151,7 +1151,7 @@ bool draw_generic_menu(std::vector<MenuItem<T>*> items, int *menuSelectionPtr, s
+ template<typename T>
+ bool draw_generic_menu(MenuParameters<T> params){
+ 	if(params.items.size() == 0){
+-		set_status_text("Whoops, nothing to see here");
++		set_status_text(tr("MenuText.N0341.C01", "Whoops, nothing to see here"));
+ 		return false;
+ 	}
+ 

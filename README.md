@@ -1,68 +1,62 @@
-# Enhanced Native Trainer 简体中文汉化
+# Enhanced Native Trainer 简体中文菜单补丁
 
-为 GTA V Enhanced 的 Enhanced Native Trainer 整理简体中文译文，并补齐未接入翻译表的菜单文字。
+面向 GTA V Enhanced 故事模式、基于 ENT 58.0 固定源码的菜单汉化。
 
-**当前状态：文字审阅阶段。** 目前提供汉化对照稿和整理数据，尚未修改修改器源码、编译 ASI 或发布可安装补丁。项目面向线下／故事模式。
+**当前状态：源码接入和本机 Release/x64 编译已完成，已有待实机验收的候选构建。游戏内覆盖率、字形、截断和功能尚未验证，不能称为“完整汉化已验收”。**
 
-已完成[首轮审阅修订](docs/首轮审阅处理.md)：修订 153 个新增索引的译文及 115 条现有译文建议，保留暂定项。功能含义的核对记录见[源码语义核对](docs/源码语义核对.md)。
+常规菜单译文采用两轮审校后的版本。1534个角色、地点和动作资源候选仍为后续范围，不阻塞本次菜单补丁。历史审阅稿及审阅数据保持原样。
 
-已完成[第二轮勘误与统一译名](docs/第二轮审阅处理.md)：修正 3 处重复文字，统一 10 处菜单标题及选项译名；现有键累计提出 125 条修订建议。
+## 当前产物
 
-## 先看对照稿
-
-**[打开汉化英中对照稿（待确认）](ENT_汉化英中对照_待确认.md)**
-
-- 1,028 个英文审阅索引，保留初稿 N 编号，展开为 1,536 条源码显示上下文。
-- 981 条现有译文，附对应英文、翻译键名和本轮修订拟译；原始基线保持不变。
-- 术语约定、易误译项和待确认范围。
-- 另有 1,534 个角色、地点及动作资源候选尚未逐条拟译；当前不宣称已完成完整汉化。
-
-所有拟译均为待确认草案。可以提交 Issue，按 `编号 → 建议译文 → 原因` 提出修改，也可以直接修改对照稿或翻译数据后提交 Pull Request。
-
-## 文件说明
-
-| 文件 | 内容 |
+| 内容 | 位置与状态 |
 |---|---|
-| `ENT_汉化英中对照_待确认.md` | 供人工核对的完整审阅稿 |
-| `review-data/proposed-translations.tsv` | 手工拟译词条；部分数字、单位和颜色组合由脚本生成 |
-| `review-data/round1-revisions.json` | 首轮及后续累计修订；按编号、翻译键和源码位置记录拟译及核验状态 |
-| `review-data/review-id-map.json` | 初稿的固定 N 编号 |
-| `review-data/context-catalogue.json` | 逐处显示上下文与全部现有翻译键的审阅目录 |
-| `review-data/baseline-translation.ini` | 现有翻译表的审阅基线，不是已补全的安装文件 |
-| `review-data/english-candidates.json` | 源码英文候选及其上下文、文件位置 |
-| `review-data/baseline-provenance.json` | 固定源码提交、审阅日期及参考文件校验值 |
-| `review-data/review-manifest.json` | 对照稿生成统计与文件核验记录 |
-| `review-data/build_review.py` | 使用固定源码与基线文件生成对照稿的脚本 |
-| `review-data/check_review.py` | 编号、上下文语义、占位符及基线完整性核验 |
+| 安装用翻译表 | [`localization/translation.ini`](localization/translation.ini)，2148个键 |
+| 源码接入补丁 | [`patches/menu-localization.patch`](patches/menu-localization.patch)，应用于固定上游提交 |
+| 每处上下文的处理记录 | [`localization/context-bindings.json`](localization/context-bindings.json) |
+| 构建和验证记录 | [`docs/实现与验证.md`](docs/实现与验证.md) |
+| 本次构建哈希与测试回执 | [`validation/build-report.json`](validation/build-report.json) |
+| 安装及回退说明 | [`docs/安装与实机验收.md`](docs/安装与实机验收.md) |
+| 本地安装包与对应源码包 | 执行打包后位于 `dist/`；二进制不混入 Git 源码历史 |
 
-## 重新生成对照稿
+981个旧键全部保留，应用其中125条修订。新增1167个有效键，按菜单调用位置、选项表或已有室内自定义命名空间区分；同一英文在不同功能里可以有不同译文。
 
-需要 Python 3.9 或更高版本，以及 Git。脚本使用 Python 标准库，不安装依赖，也不写入游戏目录。
+1536条审阅上下文中，1410条连接到显示时的翻译读取，87条属于程序标识，39条属于已无显示调用的旧武器色调表。后一类的现行菜单使用游戏 GXT 译名。这些是**固定审阅目录的处理统计**，不是对全部菜单的游戏内覆盖率测量。
 
-在本仓库根目录执行：
+## 构建
 
-```sh
-git clone https://github.com/FIying-Scotsman/GTAV-EnhancedNativeTrainer.git upstream-ent
-git -C upstream-ent checkout d1356bcbb96c61ea39e775bd286e51c8adb01ae2
+需要 Windows、Python 3.10+、Git、带 C++ x64 工具和 Windows SDK 的 Visual Studio Build Tools。本机验证使用 VS 2022 的 v143 工具集。上游工程声明 v145，构建脚本通过命令行指定 v143。
+
+```powershell
+.\scripts\build.ps1
+python scripts/package.py
+```
+
+脚本取得并核验上游 `d1356bcbb96c61ea39e775bd286e51c8adb01ae2`，在 `build/source/` 生成独立源码，输出 ASI，运行检查及实际 C++ 翻译读取器测试。`upstream-ent/` 保持为只读参照；`build/source/` 是可再生构建目录，不应放入手工修改。
+
+安装包只包含本次 ASI、翻译表及说明；对应源码包包含构建所需的修改后源码、上游导入库和重建说明。ScriptHookV、ASI Loader 与游戏本体不在包内。
+
+## 验证范围
+
+- 原有审阅完整性检查通过；125条修订逐键核对。
+- 新键的格式占位符和 GTA 控制标记校核通过。
+- 275个静态数据表保持原值；显示与游戏资源标识分开处理。
+- 实际生产 C++ 读取器对全部2148个键逐一核验，并测试 UTF-8、BOM、CRLF、空值回退、缺文件回退、空格保存及列表存储期。
+- Release/x64 编译通过；安装包记录 ASI、翻译表及源码 SHA-256。
+- **游戏内测试未完成**，实机检查表见安装说明。
+
+## 译文来源与后续修改
+
+[`ENT_汉化英中对照_待确认.md`](ENT_汉化英中对照_待确认.md) 保留原文件名，作为冻结的审阅证据。两轮修订见 [首轮记录](docs/首轮审阅处理.md)、[第二轮记录](docs/第二轮审阅处理.md)，功能含义核对见 [源码语义核对](docs/源码语义核对.md)。
+
+`review-data/baseline-translation.ini` 是原始基线，不能作为此次安装文件。接入脚本使用 `context-catalogue.json` 中的上下文及现有键名，不按英文做全局运行时替换。需要调整暂定词时，可先在实机记录具体菜单、键名及截图，再更新对应审阅来源并重建。
+
+重新生成历史审阅稿：
+
+```powershell
 python review-data/build_review.py
 python review-data/check_review.py
 ```
 
-`upstream-ent/` 是本地参照源码目录，不纳入本仓库提交。源码按固定提交核对，防止后续版本变化使译文编号和位置失去对应关系。
-
-修订稿由初稿种子和 `review-data/round1-revisions.json` 的显式修订共同生成。该文件保留原名，累计收录后续勘误，以 `revision` 和逐条 `status` 标明轮次；`before` 始终保留最初拟译或原始翻译基线。修订按固定编号、现有翻译键和源码位置匹配，并验证修订前值；修改初稿种子时也须检查对应修订是否过时。
-
-同一英文可以有不同译文，例如霓虹灯 `Front → 前方`、轮毂 `VehModMenu.Front → 前轮`。**禁止将通用词条表用于运行时全局替换。** 后续接入应使用 `context-catalogue.json` 中的上下文或现有翻译键。核验脚本检查本轮修订的占位符和 GTA 文本控制标记，不代替对所有旧译文的完整安全校核。
-
-## 下一步
-
-- 确认功能术语和常用菜单译文。
-- 统一人名、地名及品牌色名的译名。
-- 按确认结果补齐翻译文件，并接入遗漏的显示文字。
-- 编译后进行游戏内显示与功能验证，再发布安装包。
-
 ## 上游与许可
 
-参照项目：[FIying-Scotsman/GTAV-EnhancedNativeTrainer](https://github.com/FIying-Scotsman/GTAV-EnhancedNativeTrainer)。当前审阅基于 ENT 58.0 的固定提交 `d1356bcbb96c61ea39e775bd286e51c8adb01ae2`。
-
-本仓库保留上游项目的 GPL v2 许可证，详见 [LICENSE.md](LICENSE.md)；来源和贡献说明见 [NOTICE.md](NOTICE.md)。本仓库是独立的中文汉化整理项目。
+上游：[FIying-Scotsman/GTAV-EnhancedNativeTrainer](https://github.com/FIying-Scotsman/GTAV-EnhancedNativeTrainer)，固定提交 `d1356bcbb96c61ea39e775bd286e51c8adb01ae2`。保留 GPL v2 许可证及原作者声明，见 [LICENSE.md](LICENSE.md) 和 [NOTICE.md](NOTICE.md)。本仓库是独立汉化项目。

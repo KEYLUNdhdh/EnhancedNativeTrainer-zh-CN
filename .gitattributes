@@ -3,8 +3,15 @@
 *.json text eol=lf
 *.tsv text eol=lf
 *.ini -text
+# Patch context lines carry the original source indentation and whitespace.
+*.patch -text -whitespace
+*.ps1 text eol=lf
+*.cpp text eol=lf
+*.h text eol=lf
 .gitattributes text eol=lf
 .gitignore text eol=lf
 # Preserve the reviewed document and baseline bytes, including intentional separators.
 ENT_汉化英中对照_待确认.md -text whitespace=cr-at-eol
 review-data/baseline-translation.ini -text -whitespace
+# Prefix/suffix values intentionally retain spaces used during concatenation.
+localization/translation.ini -text -whitespace

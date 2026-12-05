@@ -1,0 +1,76 @@
+{
+  "version": "ENT-58.0-zh-CN-menu-rc1",
+  "status": "candidate_pending_in_game_validation",
+  "created_at": "2026-12-05T19:26:02.485341+08:00",
+  "upstream_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
+  "review_commit": "e0ac25bac85c20451617d94f52815477b52091df",
+  "build": {
+    "configuration": "Release",
+    "platform": "x64",
+    "toolset": "v143",
+    "msvc_tools_version": "14.44.35207",
+    "windows_sdk": "10.0.26100.0",
+    "errors": 0,
+    "warnings": 0
+  },
+  "pe": {
+    "machine": "AMD64",
+    "dll": true
+  },
+  "validation": {
+    "status": "passed",
+    "ini_keys": 2148,
+    "revised_existing_keys": 125,
+    "reviewed_contexts": 1536,
+    "integrated_contexts": 1410,
+    "preserved_identifier_contexts": 87,
+    "inactive_legacy_caption_contexts": 39,
+    "unchanged_static_tables": 275,
+    "inherited_token_mismatches": [],
+    "in_game_validation": "not_run"
+  },
+  "runtime_test": "PASS: production loader, all 2148 translations, UTF-8, BOM/CRLF, whitespace, persistence, context separation, owned lists, missing-file and blank fallback",
+  "source_patch_sha256": "5fcc325f978a7585add63ba737fa1e3270d0c1ff3b619ece97b4bb747237a34f",
+  "source_archive": {
+    "filename": "ENT-58.0-zh-CN-menu-rc1-source.zip",
+    "sha256": "b1c37a09b9fe6cdc4447f846b3687eefdb04514d432a14908029e19b40f9f57b"
+  },
+  "files": {
+    "EnhancedNativeTrainer.asi": {
+      "bytes": 12532224,
+      "sha256": "945c4c3ee9949f5cd11f6d33b574251c4ea236991b77d210a2d6aa5f35e1e866"
+    },
+    "Enhanced Native Trainer/translation.ini": {
+      "bytes": 101172,
+      "sha256": "2c4f2b480f3a18438bb6072f52ac25806e64b06413aaf3b2b85b88eaea018726"
+    },
+    "INSTALL-zh-CN.md": {
+      "bytes": 2699,
+      "sha256": "143599f97aa39c17cad8c2cfc1355899ff3128bb6605949dfaaa636ff5acd7d2"
+    },
+    "LICENSE.md": {
+      "bytes": 18385,
+      "sha256": "4fa9969f58ba3459e32be8dfc9e1bb663b096e73a2dcefe854cf6676046d8418"
+    },
+    "NOTICE.md": {
+      "bytes": 1035,
+      "sha256": "4b2045c0baf4d8cdf913897e1ffbffafbbf11bda04970000a344115281b5601f"
+    }
+  },
+  "archives": {
+    "ENT-58.0-zh-CN-menu-rc1.zip": "be49607895e70ebfba01facaf12e08bedbcd0377c9e5742c11055cebbda38b34",
+    "ENT-58.0-zh-CN-menu-rc1-source.zip": "b1c37a09b9fe6cdc4447f846b3687eefdb04514d432a14908029e19b40f9f57b"
+  },
+  "source_file_count": 166,
+  "game_installation_modified": false,
+  "in_game_test_owner": "user",
+  "test_receipt": {
+    "status": "passed",
+    "files": {
+      "tests/translation_test.cpp": "f18b703a44211686970fa4f0282ae29a3376e9737c9ea88b295f2ef1579299eb",
+      "build/source/EnhancedNativeTrainer/src/io/translation.cpp": "cebeef1cf73195f0be3f6cf52055e56bd0255f06232d816cd02512a056e4eb49",
+      "build/source/EnhancedNativeTrainer/src/io/translation.h": "778e557977d2b426b4ce147f76db6d73a1b0d549daa1133699fad2df21570e58",
+      "localization/translation.ini": "2c4f2b480f3a18438bb6072f52ac25806e64b06413aaf3b2b85b88eaea018726"
+    }
+  }
+}
