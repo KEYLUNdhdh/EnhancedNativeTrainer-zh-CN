@@ -1,0 +1,2310 @@
+{
+  "revision": "round1",
+  "review_date": "2026-12-05",
+  "source_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
+  "policy_priority": [
+    "GTA 游戏内官方简体中文",
+    "Rockstar 简体中文官方用语",
+    "中文玩家常用表达",
+    "根据修改器功能意译"
+  ],
+  "approval_status": "文本修订；尚未授权安装或修改修改器源码",
+  "proposed_revisions": {
+    "N0007": {
+      "english": "Airbrake Mode",
+      "before": "穿墙飞行模式",
+      "chinese": "自由移动模式",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0020": {
+      "english": "Movement Clipsets",
+      "before": "行走动作组",
+      "chinese": "移动姿势",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0032": {
+      "english": "Peds Angry Options",
+      "before": "行人攻击性设置",
+      "chinese": "NPC攻击性设置",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "N0033": {
+      "english": "Peds Weapons Options",
+      "before": "行人武器设置",
+      "chinese": "NPC武器设置",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "N0067": {
+      "english": "Pistol .50",
+      "before": ".50 口径手枪",
+      "chinese": "0.5 口径手枪",
+      "status": "采用审阅建议；官方 GXT2 待核验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0068": {
+      "english": "Pistol 50",
+      "before": ".50 口径手枪",
+      "chinese": "0.5 口径手枪",
+      "status": "采用审阅建议；官方 GXT2 待核验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0069": {
+      "english": "Player Skins",
+      "before": "玩家模型",
+      "chinese": "玩家角色模型",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0082": {
+      "english": "Careless Driver",
+      "before": "激进驾驶",
+      "chinese": "鲁莽驾驶",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0111": {
+      "english": "Clean Car",
+      "before": "清洁车辆",
+      "chinese": "清洗载具",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0114": {
+      "english": "Doors Locked",
+      "before": "车门已上锁",
+      "chinese": "车门锁定",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0122": {
+      "english": "Fix Car",
+      "before": "修理车辆",
+      "chinese": "修复载具",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0124": {
+      "english": "Give All Weapons",
+      "before": "给予所有武器",
+      "chinese": "获得所有武器",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0128": {
+      "english": "Kill All Nearby Peds",
+      "before": "杀死附近所有行人",
+      "chinese": "杀死附近所有NPC",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "N0129": {
+      "english": "Kill Engine",
+      "before": "关闭引擎",
+      "chinese": "摧毁引擎",
+      "status": "源码已核对；游戏内待验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-ENGINE"
+      ]
+    },
+    "N0131": {
+      "english": "Muffled Radio",
+      "before": "收音机低通音效",
+      "chinese": "电台声音闷化",
+      "status": "待游戏内试听",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-RADIO"
+      ]
+    },
+    "N0137": {
+      "english": "Remove Waypoint Marker",
+      "before": "清除导航标记",
+      "chinese": "清除导导航点",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "N0149": {
+      "english": "Teleport To Vehicle As Passenger",
+      "before": "传送到车辆乘客座",
+      "chinese": "传送至载具乘客座位",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0164": {
+      "english": "Autoshop: Lombank West",
+      "before": "改装铺：朗邦银行西部",
+      "chinese": "改装铺：隆班银行西",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0165": {
+      "english": "Autoshop: Maze Bank Building",
+      "before": "改装铺：花园银行大楼",
+      "chinese": "改装铺：花园银行塔",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0166": {
+      "english": "Autoshop: Maze Bank West",
+      "before": "改装铺：花园银行西部",
+      "chinese": "改装铺：花园银行西岸",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0191": {
+      "english": "Cocaine Warehouse",
+      "before": "可卡因仓库",
+      "chinese": "可卡因作坊",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0229": {
+      "english": "Kortz Center: Exhibition Basement",
+      "before": "科尔兹中心：地下展厅",
+      "chinese": "科兹中心：地下展厅",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0230": {
+      "english": "Kortz Center: Exhibition Room",
+      "before": "科尔兹中心：展厅",
+      "chinese": "科兹中心：展厅",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0231": {
+      "english": "Kortz Center: Loading Bay Tunnel",
+      "before": "科尔兹中心：装卸区隧道",
+      "chinese": "科兹中心：装卸区隧道",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0232": {
+      "english": "Kortz Center: Sewers Access",
+      "before": "科尔兹中心：下水道入口",
+      "chinese": "科兹中心：下水道入口",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0243": {
+      "english": "Mansion: The Tongva Estate",
+      "before": "豪宅：通瓦庄园",
+      "chinese": "豪宅：通瓦房产",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0244": {
+      "english": "Mansion: The Vinewood Residence",
+      "before": "豪宅：好麦坞公馆",
+      "chinese": "豪宅：好麦坞宅邸",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0258": {
+      "english": "Office Garage: Lombank West",
+      "before": "办公室车库：朗邦银行西部",
+      "chinese": "办公室车库：隆班银行西",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0259": {
+      "english": "Office Garage: Maze Bank Building",
+      "before": "办公室车库：花园银行大楼",
+      "chinese": "办公室车库：花园银行塔",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0260": {
+      "english": "Office Garage: Maze Bank West",
+      "before": "办公室车库：花园银行西部",
+      "chinese": "办公室车库：花园银行西岸",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0291": {
+      "english": "The Tongva Estate",
+      "before": "通瓦庄园",
+      "chinese": "通瓦房产",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0292": {
+      "english": "The Vinewood Residence",
+      "before": "好麦坞公馆",
+      "chinese": "好麦坞宅邸",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0342": {
+      "english": "Airbrake Menu",
+      "before": "穿墙飞行菜单",
+      "chinese": "自由移动菜单",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0343": {
+      "english": "Airbrake Menu Options",
+      "before": "穿墙飞行设置",
+      "chinese": "自由移动设置",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0365": {
+      "english": "Miscellaneous Options",
+      "before": "杂项设置",
+      "chinese": "其他功能设置",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0386": {
+      "english": "Stats",
+      "before": "统计",
+      "chinese": "统计资料",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0390": {
+      "english": "Use Phone While On Bike Options",
+      "before": "骑摩托时使用手机的设置",
+      "chinese": "骑车时使用手机设置",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0395": {
+      "english": "Front",
+      "before": "前轮",
+      "chinese": "前方",
+      "status": "上下文已核对：霓虹灯",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-FRONT"
+      ]
+    },
+    "N0401": {
+      "english": "Anthracite Black",
+      "before": "无烟煤黑",
+      "chinese": "煤黑色",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0408": {
+      "english": "Bleached Brown",
+      "before": "漂白棕",
+      "chinese": "浅褐色",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0410": {
+      "english": "Bluish Silver",
+      "before": "蓝调银",
+      "chinese": "蓝银色",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0438": {
+      "english": "Dirt Level",
+      "before": "脏污程度",
+      "chinese": "污渍程度",
+      "status": "源码已核对：数值增大更脏",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-DIRT"
+      ]
+    },
+    "N0439": {
+      "english": "Epsilon Blue",
+      "before": "厄普西隆蓝",
+      "chinese": "Epsilon 蓝",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0470": {
+      "english": "Matte Desert Tan",
+      "before": "哑光沙漠棕褐色",
+      "chinese": "哑光沙漠棕",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0494": {
+      "english": "Paint Fade",
+      "before": "漆面褪色",
+      "chinese": "车漆褪色程度",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0495": {
+      "english": "Pearlescent",
+      "before": "珠光色",
+      "chinese": "珠光漆",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0529": {
+      "english": "Util",
+      "before": "实用漆",
+      "chinese": "普通漆",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0530": {
+      "english": "Util Black",
+      "before": "实用漆：黑色",
+      "chinese": "普通漆：黑色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0531": {
+      "english": "Util Black Poly",
+      "before": "实用漆：聚合黑",
+      "chinese": "普通漆：聚合黑",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0532": {
+      "english": "Util Blue",
+      "before": "实用漆：蓝色",
+      "chinese": "普通漆：蓝色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0533": {
+      "english": "Util Bright Blue",
+      "before": "实用漆：亮蓝色",
+      "chinese": "普通漆：亮蓝色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0534": {
+      "english": "Util Bright Red",
+      "before": "实用漆：亮红色",
+      "chinese": "普通漆：亮红色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0535": {
+      "english": "Util Brown",
+      "before": "实用漆：棕色",
+      "chinese": "普通漆：棕色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0536": {
+      "english": "Util Dark Blue",
+      "before": "实用漆：深蓝色",
+      "chinese": "普通漆：深蓝色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0537": {
+      "english": "Util Dark Green",
+      "before": "实用漆：深绿色",
+      "chinese": "普通漆：深绿色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0538": {
+      "english": "Util Dark Silver",
+      "before": "实用漆：深银色",
+      "chinese": "普通漆：深银色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0539": {
+      "english": "Util Garnet Red",
+      "before": "实用漆：石榴红",
+      "chinese": "普通漆：石榴红",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0540": {
+      "english": "Util Green",
+      "before": "实用漆：绿色",
+      "chinese": "普通漆：绿色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0541": {
+      "english": "Util Gun Metal",
+      "before": "实用漆：枪灰色",
+      "chinese": "普通漆：枪灰色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0542": {
+      "english": "Util Light Brown",
+      "before": "实用漆：浅棕色",
+      "chinese": "普通漆：浅棕色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0543": {
+      "english": "Util Lightning Blue",
+      "before": "实用漆：闪电蓝",
+      "chinese": "普通漆：闪电蓝",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0544": {
+      "english": "Util Maui Blue Poly",
+      "before": "实用漆：毛伊聚合蓝",
+      "chinese": "普通漆：毛伊聚合蓝",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0545": {
+      "english": "Util Medium Brown",
+      "before": "实用漆：中棕色",
+      "chinese": "普通漆：中棕色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0546": {
+      "english": "Util Midnight Blue",
+      "before": "实用漆：午夜蓝",
+      "chinese": "普通漆：午夜蓝",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0547": {
+      "english": "Util Off-White",
+      "before": "实用漆：米白色",
+      "chinese": "普通漆：米白色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0548": {
+      "english": "Util Red",
+      "before": "实用漆：红色",
+      "chinese": "普通漆：红色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0549": {
+      "english": "Util Sea Foam Blue",
+      "before": "实用漆：海沫蓝",
+      "chinese": "普通漆：海沫蓝",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0550": {
+      "english": "Util Shadow Silver",
+      "before": "实用漆：暗影银",
+      "chinese": "普通漆：暗影银",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0551": {
+      "english": "Util Silver",
+      "before": "实用漆：银色",
+      "chinese": "普通漆：银色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "Util 系列暂译普通漆，未完成 GXT2 对照。",
+      "evidence": []
+    },
+    "N0555": {
+      "english": "Worn",
+      "before": "旧化漆",
+      "chinese": "做旧漆",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0556": {
+      "english": "Worn Black",
+      "before": "旧化黑色",
+      "chinese": "做旧黑色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0557": {
+      "english": "Worn Blue",
+      "before": "旧化蓝色",
+      "chinese": "做旧蓝色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0558": {
+      "english": "Worn Blue Silver",
+      "before": "旧化蓝银色",
+      "chinese": "做旧蓝银色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0559": {
+      "english": "Worn Brown",
+      "before": "旧化棕色",
+      "chinese": "做旧棕色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0560": {
+      "english": "Worn Dark Blue",
+      "before": "旧化深蓝色",
+      "chinese": "做旧深蓝色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0561": {
+      "english": "Worn Dark Brown",
+      "before": "旧化深棕色",
+      "chinese": "做旧深棕色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0562": {
+      "english": "Worn Dark Green",
+      "before": "旧化深绿色",
+      "chinese": "做旧深绿色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0563": {
+      "english": "Worn Dark Red",
+      "before": "旧化深红色",
+      "chinese": "做旧深红色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0564": {
+      "english": "Worn Golden Red",
+      "before": "旧化金红色",
+      "chinese": "做旧金红色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0565": {
+      "english": "Worn Graphite",
+      "before": "旧化石墨色",
+      "chinese": "做旧石墨色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0566": {
+      "english": "Worn Green",
+      "before": "旧化绿色",
+      "chinese": "做旧绿色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0567": {
+      "english": "Worn Honey Beige",
+      "before": "旧化蜜米色",
+      "chinese": "做旧蜜米色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0568": {
+      "english": "Worn Light Blue",
+      "before": "旧化浅蓝色",
+      "chinese": "做旧浅蓝色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0569": {
+      "english": "Worn Light Orange",
+      "before": "旧化浅橙色",
+      "chinese": "做旧浅橙色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0570": {
+      "english": "Worn Off-White",
+      "before": "旧化米白色",
+      "chinese": "做旧米白色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0571": {
+      "english": "Worn Olive Army Green",
+      "before": "旧化军用橄榄绿",
+      "chinese": "做旧军用橄榄绿",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0572": {
+      "english": "Worn Orange",
+      "before": "旧化橙色",
+      "chinese": "做旧橙色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0573": {
+      "english": "Worn Pale Orange",
+      "before": "旧化淡橙色",
+      "chinese": "做旧淡橙色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0574": {
+      "english": "Worn Red",
+      "before": "旧化红色",
+      "chinese": "做旧红色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0575": {
+      "english": "Worn Sea Wash",
+      "before": "旧化水洗海绿",
+      "chinese": "做旧海绿色",
+      "status": "暂定；GXT2／色号待核验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0576": {
+      "english": "Worn Shadow Silver",
+      "before": "旧化暗影银",
+      "chinese": "做旧暗影银",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0577": {
+      "english": "Worn Silver",
+      "before": "旧化银色",
+      "chinese": "做旧银色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0578": {
+      "english": "Worn Silver Gray",
+      "before": "旧化银灰色",
+      "chinese": "做旧银灰色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0579": {
+      "english": "Worn Straw Beige",
+      "before": "旧化稻草米色",
+      "chinese": "做旧稻草米色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0580": {
+      "english": "Worn Taxi Yellow",
+      "before": "旧化出租车黄",
+      "chinese": "做旧出租车黄",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0581": {
+      "english": "Worn White",
+      "before": "旧化白色",
+      "chinese": "做旧白色",
+      "status": "按首轮意见修订",
+      "reason": "统一 Worn 系列措辞。",
+      "evidence": []
+    },
+    "N0628": {
+      "english": "Objects",
+      "before": "对象",
+      "chinese": "物体",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0629": {
+      "english": "Saved Object Sets",
+      "before": "已保存的对象集",
+      "chinese": "已保存的物体组合",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0635": {
+      "english": "Spawned Instances",
+      "before": "已生成实例",
+      "chinese": "已生成的物体",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0685": {
+      "english": "Ragdoll",
+      "before": "布娃娃物理",
+      "chinese": "布娃娃效果",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0686": {
+      "english": "Ragdoll Options",
+      "before": "布娃娃物理设置",
+      "chinese": "布娃娃效果设置",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0689": {
+      "english": "Wanted Fugitive",
+      "before": "通缉与逃亡",
+      "chinese": "逃犯模拟",
+      "status": "源码已核对；游戏内待验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-WANTED"
+      ]
+    },
+    "N0690": {
+      "english": "Wanted Fugitive Options",
+      "before": "通缉与逃亡设置",
+      "chinese": "逃犯模拟设置",
+      "status": "源码已核对；游戏内待验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-WANTED"
+      ]
+    },
+    "N0696": {
+      "english": "Player Skin Options",
+      "before": "玩家模型设置",
+      "chinese": "玩家外观设置",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0699": {
+      "english": "Saved Skins",
+      "before": "已保存模型",
+      "chinese": "已保存的外观",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0705": {
+      "english": "Chauffeur To Marker Options",
+      "before": "司机送往标记点设置",
+      "chinese": "专车接送设置",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0707": {
+      "english": "1 Day per Second",
+      "before": "每现实秒推进 1 个游戏天",
+      "chinese": "1 天/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0708": {
+      "english": "1 Hour per Second",
+      "before": "每现实秒推进 1 个游戏小时",
+      "chinese": "1 小时/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0709": {
+      "english": "1 Minute per Second",
+      "before": "每现实秒推进 1 个游戏分钟",
+      "chinese": "1 分钟/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0710": {
+      "english": "10 Minutes per Second",
+      "before": "每现实秒推进 10 个游戏分钟",
+      "chinese": "10 分钟/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0711": {
+      "english": "10 Seconds per Second",
+      "before": "每现实秒推进 10 个游戏秒",
+      "chinese": "10 秒/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0712": {
+      "english": "12 Hours per Second",
+      "before": "每现实秒推进 12 个游戏小时",
+      "chinese": "12 小时/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0713": {
+      "english": "12 Minutes per Second",
+      "before": "每现实秒推进 12 个游戏分钟",
+      "chinese": "12 分钟/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0714": {
+      "english": "12 Seconds per Second",
+      "before": "每现实秒推进 12 个游戏秒",
+      "chinese": "12 秒/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0715": {
+      "english": "15 Minutes per Second",
+      "before": "每现实秒推进 15 个游戏分钟",
+      "chinese": "15 分钟/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0716": {
+      "english": "15 Seconds per Second",
+      "before": "每现实秒推进 15 个游戏秒",
+      "chinese": "15 秒/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0717": {
+      "english": "2 Minutes per Second",
+      "before": "每现实秒推进 2 个游戏分钟",
+      "chinese": "2 分钟/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0718": {
+      "english": "2 Seconds per Second",
+      "before": "每现实秒推进 2 个游戏秒",
+      "chinese": "2 秒/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0719": {
+      "english": "3 Hours per Second",
+      "before": "每现实秒推进 3 个游戏小时",
+      "chinese": "3 小时/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0720": {
+      "english": "3 Minutes per Second",
+      "before": "每现实秒推进 3 个游戏分钟",
+      "chinese": "3 分钟/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0721": {
+      "english": "3 Seconds per Second",
+      "before": "每现实秒推进 3 个游戏秒",
+      "chinese": "3 秒/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0722": {
+      "english": "30 Minutes per Second",
+      "before": "每现实秒推进 30 个游戏分钟",
+      "chinese": "30 分钟/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0723": {
+      "english": "5 Minutes per Second",
+      "before": "每现实秒推进 5 个游戏分钟",
+      "chinese": "5 分钟/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0724": {
+      "english": "5 Seconds per Second",
+      "before": "每现实秒推进 5 个游戏秒",
+      "chinese": "5 秒/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0725": {
+      "english": "6 Hours per Second",
+      "before": "每现实秒推进 6 个游戏小时",
+      "chinese": "6 小时/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0726": {
+      "english": "6 Minutes per Second",
+      "before": "每现实秒推进 6 个游戏分钟",
+      "chinese": "6 分钟/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0727": {
+      "english": "6 Seconds per Second",
+      "before": "每现实秒推进 6 个游戏秒",
+      "chinese": "6 秒/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单，说明移至上级文档。",
+      "evidence": []
+    },
+    "N0736": {
+      "english": "Half a Second per Second",
+      "before": "每现实秒推进半个游戏秒",
+      "chinese": "0.5 秒/秒",
+      "status": "按首轮意见修订",
+      "reason": "缩短时间流速菜单。",
+      "evidence": []
+    },
+    "N0815": {
+      "english": "Front Passenger",
+      "before": "前排乘客座",
+      "chinese": "副驾驶座",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0822": {
+      "english": "Hold Exit To Kill Engine",
+      "before": "按住离开载具键关闭引擎",
+      "chinese": "按住下车键熄火",
+      "status": "源码已核对；游戏内待验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-ENGINE"
+      ]
+    },
+    "N0827": {
+      "english": "Mech. + Vis. + Cosmetic",
+      "before": "机械部件＋车身＋细节无损",
+      "chinese": "机械与外观无损＋自动修复",
+      "status": "源码已核对；游戏内待验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-INVINCIBILITY"
+      ]
+    },
+    "N0828": {
+      "english": "Mech. + Visual",
+      "before": "机械部件＋车身无损",
+      "chinese": "机械与外观无损",
+      "status": "源码已核对；游戏内待验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-INVINCIBILITY"
+      ]
+    },
+    "N0829": {
+      "english": "Mech. Only",
+      "before": "仅机械部件无损",
+      "chinese": "机械无损",
+      "status": "源码已核对；游戏内待验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-INVINCIBILITY"
+      ]
+    },
+    "N0841": {
+      "english": "Rear Passenger",
+      "before": "后排乘客座",
+      "chinese": "后排座位",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0858": {
+      "english": "Vehicle Options",
+      "before": "车辆设置",
+      "chinese": "载具设置",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0860": {
+      "english": "Waypoint",
+      "before": "导航标记",
+      "chinese": "导导航点",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "N0863": {
+      "english": "Choose Trim Color",
+      "before": "选择内饰饰条颜色",
+      "chinese": "选择内饰颜色",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0866": {
+      "english": "Benny's Bespoke",
+      "before": "班尼定制轮毂",
+      "chinese": "本尼定制轮毂",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0867": {
+      "english": "Benny's Originals",
+      "before": "班尼原创轮毂",
+      "chinese": "本尼原创轮毂",
+      "status": "官方中文资料已比对；具体菜单拟译",
+      "reason": "统一简体中文专名。",
+      "evidence": [
+        "W-NAMES"
+      ]
+    },
+    "N0868": {
+      "english": "Bike",
+      "before": "摩托车型",
+      "chinese": "摩托车轮毂",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0874": {
+      "english": "Engine Sound",
+      "before": "引擎音效",
+      "chinese": "引擎声浪",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0875": {
+      "english": "Engine Sounds List",
+      "before": "引擎音效列表",
+      "chinese": "引擎声浪列表",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0884": {
+      "english": "Lowrider",
+      "before": "低底盘型",
+      "chinese": "低底盘车",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0886": {
+      "english": "Muscle",
+      "before": "肌肉车型",
+      "chinese": "肌肉车轮毂",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0897": {
+      "english": "Wheel Category",
+      "before": "轮毂类别",
+      "chinese": "轮毂类型",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0900": {
+      "english": "Add To Inventory",
+      "before": "加入武器栏",
+      "chinese": "添加至武器库",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0914": {
+      "english": "Burst Auto",
+      "before": "三连发(全自动)",
+      "chinese": "自动连发",
+      "status": "源码已核对；不承诺三连发",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-BURST"
+      ]
+    },
+    "N0915": {
+      "english": "Burst Semi",
+      "before": "三连发(半自动)",
+      "chinese": "半自动连发",
+      "status": "源码已核对；不承诺三连发",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-BURST"
+      ]
+    },
+    "N0944": {
+      "english": "Peds Don't Like Weapons Options",
+      "before": "行人对持枪行为的反应设置",
+      "chinese": "NPC 持械反应设置",
+      "status": "源码已核对；包括可选近战武器",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-ARMED"
+      ]
+    },
+    "N0971": {
+      "english": "Clearing",
+      "before": "雨后放晴",
+      "chinese": "逐渐放晴",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0975": {
+      "english": "Contrails",
+      "before": "飞机凝结尾迹",
+      "chinese": "飞机尾迹",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N0983": {
+      "english": "Full",
+      "before": "满",
+      "chinese": "完整",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "N1011": {
+      "english": "Smog",
+      "before": "烟霾",
+      "chinese": "雾霾",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    }
+  },
+  "existing_revisions": {
+    "AimbotMenu.AimbotESPOptions": {
+      "english": "Aimbot ESP Options",
+      "before": "自瞄 ESP 选项",
+      "chinese": "自瞄与透视设置",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "AimbotMenu.PedESP": {
+      "english": "Ped ESP",
+      "before": "行人 ESP",
+      "chinese": "NPC 透视",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "AimbotMenu.TargetPedsInVehicles": {
+      "english": "Target Peds in Vehicles",
+      "before": "瞄准车内行人",
+      "chinese": "瞄准车内NPC",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "AnimsMenu.MovementClipsets": {
+      "english": "Movement Clipsets",
+      "before": "移动剪辑集",
+      "chinese": "移动姿势",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "AreaEffectMenu.ExplosiveAmmo": {
+      "english": "Explosive Ammo",
+      "before": "爆炸弹药",
+      "chinese": "爆炸子弹",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "AreaEffectMenu.ExplosiveMelee": {
+      "english": "Explosive Melee",
+      "before": "爆炸近战",
+      "chinese": "爆炸近战攻击",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "AreaEffectMenu.NPCNoGravityPeds": {
+      "english": "NPC No Gravity Peds",
+      "before": "NPC 行人无重力",
+      "chinese": "NPC NPC无重力",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "AreaEffectMenu.ShowVigilanteBlips": {
+      "english": "Show Vigilante Blips",
+      "before": "显示义警雷达点",
+      "chinese": "显示义警地图图标",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "BodyguardMenu.ArmedWith": {
+      "english": "Armed With...",
+      "before": "武装武器...",
+      "chinese": "装备武器…",
+      "status": "按首轮意见修订",
+      "reason": "纠正武装武器的生硬表达。",
+      "evidence": []
+    },
+    "BodyguardMenu.BlipColour": {
+      "english": "Blip Colour",
+      "before": "雷达点颜色",
+      "chinese": "地图图标颜色",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "BodyguardMenu.BlipFlashing": {
+      "english": "Blip Flashing",
+      "before": "雷达点闪烁",
+      "chinese": "地图图标闪烁",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "BodyguardMenu.BlipSize": {
+      "english": "Blip Size",
+      "before": "雷达点大小",
+      "chinese": "地图图标大小",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "BodyguardMenu.BlipSymbol": {
+      "english": "Blip Symbol",
+      "before": "雷达点图标",
+      "chinese": "地图图标",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "BodyguardMenu.ShowBlipNumber": {
+      "english": "Show Blip Number",
+      "before": "显示雷达点编号",
+      "chinese": "显示地图图标编号",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "BodyguardMenu.WeaponTints": {
+      "english": "Weapon Tints",
+      "before": "武器染色",
+      "chinese": "武器配色",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "HotkeysMenu.HotkeyPrefix": {
+      "english": "Hotkey ",
+      "before": "热键 ",
+      "chinese": "快捷键 ",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "MainMenu.FreezeWantedLevel": {
+      "english": "Freeze Wanted Level",
+      "before": "冻结通缉等级",
+      "chinese": "锁定通缉等级",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "MainMenu.NPCRagdollIfShot": {
+      "english": "NPC Ragdoll If Shot",
+      "before": "NPC 中弹时布娃娃化",
+      "chinese": "NPC 中弹时触发布娃娃效果",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "MainMenu.NoRagdoll": {
+      "english": "No Ragdoll",
+      "before": "无布娃娃效果",
+      "chinese": "禁用布娃娃效果",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "MainMenu.Objects": {
+      "english": "Objects",
+      "before": "对象",
+      "chinese": "物体",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "MainMenu.RagdollIfShot": {
+      "english": "Ragdoll If Shot",
+      "before": "中弹时布娃娃化",
+      "chinese": "中弹时触发布娃娃效果",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "MainMenu.WantedLevelFrozen": {
+      "english": "Wanted Level Frozen",
+      "before": "通缉等级已冻结",
+      "chinese": "通缉等级已锁定",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "MainMenu.WantedLevelUnfrozen": {
+      "english": "Wanted Level Unfrozen",
+      "before": "通缉等级已解冻",
+      "chinese": "通缉等级已解锁",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "MainMenu.WantedStarsIfSeen": {
+      "english": "Wanted Stars If Seen",
+      "before": "被发现时的通缉星数",
+      "chinese": "被认出后的通缉等级",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": [
+        "S-WANTED"
+      ]
+    },
+    "MainMenu.WantedStatusAt": {
+      "english": "Wanted Status At",
+      "before": "通缉状态于",
+      "chinese": "标记为逃犯的起始星级",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": [
+        "S-WANTED"
+      ]
+    },
+    "MiscMenu.DisableControllerInTrainer": {
+      "english": "Disable Controller Input In Trainer",
+      "before": "训练器中禁用手柄输入",
+      "chinese": "修改器中禁用手柄输入",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "MiscMenu.HotkeySetup": {
+      "english": "Hotkey Setup",
+      "before": "热键设置",
+      "chinese": "快捷键设置",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "MiscMenu.ToggleAirbrakeModeF6ToOpenClose": {
+      "english": "Toggle Airbrake Mode [F6 to open/close]",
+      "before": "切换空中刹车模式 [F6 开/关]",
+      "chinese": "切换自由移动模式 [F6 开/关]",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PaintMenu.DirtLevel": {
+      "english": "Dirt Level",
+      "before": "脏污程度",
+      "chinese": "污渍程度",
+      "status": "源码已核对：数值增大更脏",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-DIRT"
+      ]
+    },
+    "PaintMenu.PaintFade": {
+      "english": "Paint Fade",
+      "before": "漆面褪色",
+      "chinese": "车漆褪色程度",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "PropsMenu.AlphaOpacity": {
+      "english": "Alpha (Opacity)",
+      "before": "Alpha(不透明度)",
+      "chinese": "不透明度",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "PropsMenu.CheckObjectLimit": {
+      "english": "Check Object Limit",
+      "before": "检查对象数量上限",
+      "chinese": "检查物体数量上限",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.CreateNewSavedObjectSet": {
+      "english": "Create New Saved Object Set",
+      "before": "新建已保存对象集",
+      "chinese": "新建已保存物体组合",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.DeleteThisObject": {
+      "english": "Delete This Object",
+      "before": "删除此对象",
+      "chinese": "删除此物体",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.EditSpawnedObjects": {
+      "english": "Edit Spawned Objects",
+      "before": "编辑已生成的对象",
+      "chinese": "编辑已生成的物体",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ErrorSavingObjects": {
+      "english": "Error saving objects",
+      "before": "保存对象出错",
+      "chinese": "保存物体出错",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ExplodeThisObjectDefault": {
+      "english": "Explode This Object (Default)",
+      "before": "爆炸此对象(默认)",
+      "chinese": "爆炸此物体(默认)",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ImportObjectSetFromXML": {
+      "english": "Import Object Set From XML",
+      "before": "从 XML 导入对象集",
+      "chinese": "从 XML 导入物体组合",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.LoadObjectSetFromXML": {
+      "english": "Load Object Set From XML",
+      "before": "从 XML 加载对象集",
+      "chinese": "从 XML 加载物体组合",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.MoveThisObject": {
+      "english": "Move This Object",
+      "before": "移动此对象",
+      "chinese": "移动此物体",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.NoSpawnedObjectsCreateSomeFirst": {
+      "english": "No spawned objects - create some first",
+      "before": "没有已生成的对象 - 请先创建一些",
+      "chinese": "没有已生成的物体 - 请先创建一些",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectDeleted": {
+      "english": "Object deleted",
+      "before": "对象已删除",
+      "chinese": "物体已删除",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectFileFoundParsingContent": {
+      "english": "Object file found - parsing content...",
+      "before": "找到对象文件 - 正在解析内容...",
+      "chinese": "找到物体文件 - 正在解析内容...",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectImportIntoDatabaseFailed": {
+      "english": "Object import into database failed",
+      "before": "对象导入数据库失败",
+      "chinese": "物体导入数据库失败",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectLimitReachedPrefix": {
+      "english": "Object limit (",
+      "before": "对象数量上限 (",
+      "chinese": "物体数量上限 (",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectLoadCancelled": {
+      "english": "Object load cancelled",
+      "before": "对象加载已取消",
+      "chinese": "物体加载已取消",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectLoadCancelledFailed": {
+      "english": "Object load cancelled/failed",
+      "before": "对象加载已取消/失败",
+      "chinese": "物体加载已取消/失败",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectLoadFailed": {
+      "english": "Object load failed",
+      "before": "对象加载失败",
+      "chinese": "物体加载失败",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectSpawner": {
+      "english": "Object Spawner",
+      "before": "对象生成器",
+      "chinese": "生成物体",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectSuffix": {
+      "english": " object",
+      "before": " 个对象",
+      "chinese": " 个物体",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectsCreatedSuffix": {
+      "english": " objects created",
+      "before": " 个对象已生成",
+      "chinese": " 个物体已生成",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.ObjectsImportedSuccessfully": {
+      "english": "Objects imported successfully",
+      "before": "对象导入成功",
+      "chinese": "物体导入成功",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.RemoveAllSpawnedObjects": {
+      "english": "Remove All Spawned Objects",
+      "before": "移除所有已生成对象",
+      "chinese": "移除所有已生成物体",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.SaveObjectSetPrefix": {
+      "english": "Save Object Set \"",
+      "before": "保存对象集 \\\"",
+      "chinese": "保存物体组合 \\\"",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.SavedObjectSetPrefix": {
+      "english": "Saved Object Set ",
+      "before": "已保存对象集 ",
+      "chinese": "已保存物体组合 ",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.SavedObjectSets": {
+      "english": "Saved Object Sets",
+      "before": "已保存的对象集",
+      "chinese": "已保存的物体组合",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "PropsMenu.SavedObjectsSuccessfully": {
+      "english": "Saved objects successfully",
+      "before": "对象保存成功",
+      "chinese": "物体保存成功",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.SavingObjects": {
+      "english": "Saving objects...",
+      "before": "正在保存对象...",
+      "chinese": "正在保存物体...",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.SpawnObjects": {
+      "english": "Spawn Objects",
+      "before": "生成对象",
+      "chinese": "生成物体",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.SpawnOfObjectSetCompleted": {
+      "english": "Spawn of object set completed",
+      "before": "对象集生成完毕",
+      "chinese": "物体组合生成完毕",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.TeleportToObject": {
+      "english": "Teleport To Object",
+      "before": "传送到对象",
+      "chinese": "传送到物体",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "PropsMenu.TryingToSpawnAllObjectsInSet": {
+      "english": "Trying to spawn all objects in set...",
+      "before": "正在尝试生成集合内所有对象...",
+      "chinese": "正在尝试生成集合内所有物体...",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "SkinsMenu.EnterModelSkinNameEGCsbAgent": {
+      "english": "Enter model skin name (e.g. csb_agent):",
+      "before": "输入模型外观名称(如 csb_agent):",
+      "chinese": "输入角色模型名（如 csb_agent）：",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "SkinsMenu.PersistentProps": {
+      "english": "Persistent Props",
+      "before": "持久配饰",
+      "chinese": "保持帽子和眼镜",
+      "status": "源码已核对；游戏内待验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-PROPS"
+      ]
+    },
+    "VehModMenu.AddAllArmorUpgrades": {
+      "english": "Add All Armor Upgrades",
+      "before": "添加所有防弹改装",
+      "chinese": "装甲升级拉满",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehModMenu.AddAllPerformanceUpgrades": {
+      "english": "Add All Performance Upgrades",
+      "before": "添加所有性能升级",
+      "chinese": "性能改装拉满",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehModMenu.Front": {
+      "english": "Front",
+      "before": "前轮",
+      "chinese": "前轮",
+      "status": "上下文已核对：霓虹灯",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-FRONT"
+      ]
+    },
+    "VehicleMenu.BikeEngineHealthMin": {
+      "english": "Bike Engine Health (Min %)",
+      "before": "摩托车引擎血量下限(%)",
+      "chinese": "摩托车引擎耐久度下限(%)",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.BlipColour": {
+      "english": "Blip Colour",
+      "before": "雷达点颜色",
+      "chinese": "地图图标颜色",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.BlipFlashing": {
+      "english": "Blip Flashing",
+      "before": "雷达点闪烁",
+      "chinese": "地图图标闪烁",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.BlipSize": {
+      "english": "Blip Size",
+      "before": "雷达点大小",
+      "chinese": "地图图标大小",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.BlipSymbol": {
+      "english": "Blip Symbol",
+      "before": "雷达点图标",
+      "chinese": "地图图标",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.Blips": {
+      "english": "Blips",
+      "before": "雷达点",
+      "chinese": "地图图标",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.BoatEngineHealthMin": {
+      "english": "Boat Engine Health (Min %)",
+      "before": "船只引擎血量下限(%)",
+      "chinese": "船只引擎耐久度下限(%)",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.CarEngineHealthMin": {
+      "english": "Car Engine Health (Min %)",
+      "before": "汽车引擎血量下限(%)",
+      "chinese": "汽车引擎耐久度下限(%)",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.CopVehicleBlip": {
+      "english": "Cop Vehicle Blip",
+      "before": "警车雷达点",
+      "chinese": "警车地图图标",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.DeleteBlipByNumber": {
+      "english": "Delete Blip By Number",
+      "before": "按编号删除雷达点",
+      "chinese": "按编号删除地图图标",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.DisableDespawnOfDLCVehicles": {
+      "english": "Disable Despawn Of DLC Vehicles",
+      "before": "禁用 DLC 载具消失",
+      "chinese": "防止 DLC 载具消失",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehicleMenu.DoorsLocked": {
+      "english": "Doors Locked",
+      "before": "车门已上锁",
+      "chinese": "车门锁定",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehicleMenu.DropAnchor": {
+      "english": "Drop Anchor",
+      "before": "抛锚",
+      "chinese": "下锚",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehicleMenu.EnterTheNumberOfABlip": {
+      "english": "Enter the number of a blip:",
+      "before": "输入雷达点编号:",
+      "chinese": "输入地图图标编号:",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.HeliEngineHealthMin": {
+      "english": "Heli Engine Health (Min %)",
+      "before": "直升机引擎血量下限(%)",
+      "chinese": "直升机引擎耐久度下限(%)",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.KillTheEngine": {
+      "english": "Kill The Engine",
+      "before": "摧毁引擎",
+      "chinese": "摧毁引擎",
+      "status": "源码已核对；游戏内待验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-ENGINE"
+      ]
+    },
+    "VehicleMenu.LimpMode": {
+      "english": "Limp Mode",
+      "before": "跛行模式",
+      "chinese": "故障限速模式",
+      "status": "源码已核对；游戏内待验",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-LIMP"
+      ]
+    },
+    "VehicleMenu.Nitrous": {
+      "english": "Nitrous",
+      "before": "氮气",
+      "chinese": "氮气加速",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehicleMenu.NitrousPower": {
+      "english": "Nitrous Power",
+      "before": "氮气动力",
+      "chinese": "氮气加速强度",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehicleMenu.PlaneEngineHealthMin": {
+      "english": "Plane Engine Health (Min %)",
+      "before": "飞机引擎血量下限(%)",
+      "chinese": "飞机引擎耐久度下限(%)",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.ShowBlipNumber": {
+      "english": "Show Blip Number",
+      "before": "显示雷达点编号",
+      "chinese": "显示地图图标编号",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "VehicleMenu.SpawnVehiclesFullyPimped": {
+      "english": "Spawn Vehicles Fully Pimped",
+      "before": "生成载具时全部改装",
+      "chinese": "生成满改载具",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehicleMenu.SpawnVehiclesFullyTuned": {
+      "english": "Spawn Vehicles Fully Tuned",
+      "before": "生成载具时完全调校",
+      "chinese": "生成满性能改装载具",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehicleMenu.VehicleIndicators": {
+      "english": "Vehicle Indicators",
+      "before": "载具指示灯",
+      "chinese": "车辆转向灯",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehicleMenu.VehicleNeverGetsDirty": {
+      "english": "Vehicle Never Gets Dirty",
+      "before": "载具永不脏污",
+      "chinese": "载具永远保持清洁",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "VehicleMenu.VehicleSpawner": {
+      "english": "Vehicle Spawner",
+      "before": "载具生成器",
+      "chinese": "生成载具",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WeaponMenu.AimbotESP": {
+      "english": "Aimbot ESP",
+      "before": "自瞄 ESP",
+      "chinese": "自瞄与透视",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WeaponMenu.AllWeaponAttachmentsAndTintsRemovedFromE": {
+      "english": "All weapon attachments and tints removed from existing weapons",
+      "before": "已移除现有武器的所有配件和染色",
+      "chinese": "已移除现有武器的所有配件和配色",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "WeaponMenu.BurstAuto": {
+      "english": "Burst Auto",
+      "before": "三连发(全自动)",
+      "chinese": "自动连发",
+      "status": "源码已核对；不承诺三连发",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-BURST"
+      ]
+    },
+    "WeaponMenu.BurstSemi": {
+      "english": "Burst Semi",
+      "before": "三连发(半自动)",
+      "chinese": "半自动连发",
+      "status": "源码已核对；不承诺三连发",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-BURST"
+      ]
+    },
+    "WeaponMenu.ExplosiveAmmo": {
+      "english": "Explosive Ammo",
+      "before": "爆炸弹药",
+      "chinese": "爆炸子弹",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WeaponMenu.ExplosiveMelee": {
+      "english": "Explosive Melee",
+      "before": "爆炸近战",
+      "chinese": "爆炸近战攻击",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WeaponMenu.FireAmmo": {
+      "english": "Fire Ammo",
+      "before": "燃烧弹药",
+      "chinese": "燃烧子弹",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WeaponMenu.GiveAllWeapons": {
+      "english": "Give All Weapons",
+      "before": "给予所有武器",
+      "chinese": "获得所有武器",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WeaponMenu.GravityGun": {
+      "english": "Gravity Gun",
+      "before": "引力枪",
+      "chinese": "重力枪",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WeaponMenu.NoReload": {
+      "english": "No Reload",
+      "before": "无需装填",
+      "chinese": "无需换弹",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WeaponMenu.PedsDonTLikeWeapons": {
+      "english": "Peds Don't Like Weapons",
+      "before": "NPC 不喜欢武器",
+      "chinese": "NPC 对持械的反应",
+      "status": "源码已核对；包括可选近战武器",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": [
+        "S-ARMED"
+      ]
+    },
+    "WeaponMenu.RemoveAllWeaponAttachmentsAndTints": {
+      "english": "Remove All Weapon Attachments and Tints",
+      "before": "移除所有武器配件和染色",
+      "chinese": "移除所有武器配件和配色",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "WeaponMenu.SelectWeaponTint": {
+      "english": "Select Weapon Tint",
+      "before": "选择武器染色",
+      "chinese": "选择武器配色",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WeaponMenu.WeaponTints": {
+      "english": "Weapon Tints",
+      "before": "武器染色",
+      "chinese": "武器配色",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WorldMenu.CloudsUnfrozen": {
+      "english": "Clouds unfrozen",
+      "before": "云层已解冻",
+      "chinese": "云层已恢复变化",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WorldMenu.DeadlyRain": {
+      "english": "Deadly Rain",
+      "before": "致命雨",
+      "chinese": "致命降雨",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WorldMenu.FreezeWeather": {
+      "english": "Freeze Weather",
+      "before": "冻结天气",
+      "chinese": "锁定天气",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WorldMenu.NoFreeroamActivities": {
+      "english": "No Freeroam Activities",
+      "before": "无自由模式活动",
+      "chinese": "禁用自由模式活动",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WorldMenu.NoPoliceBlips": {
+      "english": "No Police Blips",
+      "before": "无警察雷达点",
+      "chinese": "隐藏警察地图图标",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "WorldMenu.NoWaypointGPSLine": {
+      "english": "No Waypoint GPS Line",
+      "before": "无航点 GPS 路线",
+      "chinese": "隐藏 GPS 导航路线",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WorldMenu.RadarMapSize": {
+      "english": "Radar Map Size",
+      "before": "雷达地图大小",
+      "chinese": "小地图大小",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "WorldMenu.ShowPoliceBlipsPermanently": {
+      "english": "Show Police Blips Permanently",
+      "before": "永久显示警察雷达点",
+      "chinese": "永久显示警察地图图标",
+      "status": "按首轮意见修订",
+      "reason": "按英文词义及所属菜单统一术语。",
+      "evidence": []
+    },
+    "WorldMenu.SlipperyWhenWet": {
+      "english": "Slippery When Wet",
+      "before": "湿滑路面",
+      "chinese": "雨天路面打滑",
+      "status": "按首轮意见修订",
+      "reason": "采用首轮建议并按菜单含义调整措辞。",
+      "evidence": []
+    },
+    "MainMenu.Miscellaneous": {
+      "english": "Miscellaneous",
+      "before": "杂项",
+      "chinese": "其他功能",
+      "status": "按首轮意见修订",
+      "reason": "主菜单采用其他功能，避免杂项。",
+      "evidence": []
+    }
+  },
+  "context_overrides": [
+    {
+      "english": "Front",
+      "file": "features/neonlightsmenu.cpp",
+      "line": 83,
+      "chinese": "前方",
+      "status": "上下文已核对",
+      "note": "车辆前方的霓虹底盘灯，不是前轮。",
+      "evidence": [
+        "S-FRONT"
+      ]
+    },
+    {
+      "english": "Normal",
+      "file": "features/propplacement.cpp",
+      "line": 312,
+      "chinese": "正常",
+      "status": "按上下文修订",
+      "note": "物体移动速度。",
+      "evidence": []
+    },
+    {
+      "english": "Normal",
+      "file": "features/script.cpp",
+      "line": 251,
+      "chinese": "正常",
+      "status": "按上下文修订",
+      "note": "玩家移动速度的正常档。",
+      "evidence": []
+    },
+    {
+      "english": "Normal",
+      "file": "features/world.cpp",
+      "line": 132,
+      "chinese": "标准",
+      "status": "按上下文修订",
+      "note": "小地图尺寸选项。",
+      "evidence": []
+    },
+    {
+      "english": "Full",
+      "file": "features/world.cpp",
+      "line": 132,
+      "chinese": "完整",
+      "status": "按上下文修订",
+      "note": "小地图完整显示，不能译为满。",
+      "evidence": []
+    }
+  ],
+  "unverified_scope": [
+    "1534 个资源浏览器候选未逐条拟译",
+    "未逐条匹配官方简体中文 GXT2 文本与车漆 ID",
+    "未进行游戏内显示、声音和功能测试"
+  ]
+}

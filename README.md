@@ -4,12 +4,14 @@
 
 **当前状态：文字审阅阶段。** 目前提供汉化对照稿和整理数据，尚未修改修改器源码、编译 ASI 或发布可安装补丁。项目面向线下／故事模式。
 
+已完成[首轮审阅修订](docs/首轮审阅处理.md)：修订 153 个新增索引的译文及 115 条现有译文建议，保留暂定项。功能含义的核对记录见[源码语义核对](docs/源码语义核对.md)。
+
 ## 先看对照稿
 
 **[打开汉化英中对照稿（待确认）](ENT_汉化英中对照_待确认.md)**
 
-- 1,028 个新增界面拟译词条，按菜单分组并编号。
-- 981 条现有译文，附对应英文和翻译键名。
+- 1,028 个英文审阅索引，保留初稿 N 编号，展开为 1,536 条源码显示上下文。
+- 981 条现有译文，附对应英文、翻译键名和本轮修订拟译；原始基线保持不变。
 - 术语约定、易误译项和待确认范围。
 - 另有 1,534 个角色、地点及动作资源候选尚未逐条拟译；当前不宣称已完成完整汉化。
 
@@ -21,11 +23,15 @@
 |---|---|
 | `ENT_汉化英中对照_待确认.md` | 供人工核对的完整审阅稿 |
 | `review-data/proposed-translations.tsv` | 手工拟译词条；部分数字、单位和颜色组合由脚本生成 |
+| `review-data/round1-revisions.json` | 首轮按编号、翻译键和源码位置记录的修订及核验状态 |
+| `review-data/review-id-map.json` | 初稿的固定 N 编号 |
+| `review-data/context-catalogue.json` | 逐处显示上下文与全部现有翻译键的审阅目录 |
 | `review-data/baseline-translation.ini` | 现有翻译表的审阅基线，不是已补全的安装文件 |
 | `review-data/english-candidates.json` | 源码英文候选及其上下文、文件位置 |
 | `review-data/baseline-provenance.json` | 固定源码提交、审阅日期及参考文件校验值 |
 | `review-data/review-manifest.json` | 对照稿生成统计与文件核验记录 |
 | `review-data/build_review.py` | 使用固定源码与基线文件生成对照稿的脚本 |
+| `review-data/check_review.py` | 编号、上下文语义、占位符及基线完整性核验 |
 
 ## 重新生成对照稿
 
@@ -37,11 +43,14 @@
 git clone https://github.com/FIying-Scotsman/GTAV-EnhancedNativeTrainer.git upstream-ent
 git -C upstream-ent checkout d1356bcbb96c61ea39e775bd286e51c8adb01ae2
 python review-data/build_review.py
+python review-data/check_review.py
 ```
 
 `upstream-ent/` 是本地参照源码目录，不纳入本仓库提交。源码按固定提交核对，防止后续版本变化使译文编号和位置失去对应关系。
 
-修改 `review-data/proposed-translations.tsv` 后可重新运行生成脚本。审稿时请保留格式占位符、颜色标记、资源 ID 和按键的实际含义。生成脚本尚未实现对所有格式占位符的自动校验。
+修订稿由初稿种子和 `review-data/round1-revisions.json` 的显式修订共同生成。后者按固定编号、现有翻译键和源码位置匹配，并验证修订前值；修改初稿种子时也须检查对应修订是否过时。
+
+同一英文可以有不同译文，例如霓虹灯 `Front → 前方`、轮毂 `VehModMenu.Front → 前轮`。**禁止将通用词条表用于运行时全局替换。** 后续接入应使用 `context-catalogue.json` 中的上下文或现有翻译键。核验脚本检查本轮修订的占位符和 GTA 文本控制标记，不代替对所有旧译文的完整安全校核。
 
 ## 下一步
 
