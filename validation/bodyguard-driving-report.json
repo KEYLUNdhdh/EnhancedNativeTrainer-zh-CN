@@ -5,15 +5,26 @@
     "vehicle-seat-exchange"
   ],
   "status": "offline_verified_in_game_pending",
-  "recorded_at": "2026-12-05T23:02:05.899286+08:00",
+  "recorded_at": "2026-12-05T23:08:12.928489+08:00",
   "branch": "codex/bodyguard-driving",
   "localization_base": "d590d305933c7d68698c5cdb6827193428780919",
   "upstream_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
   "build": {
-    "status": "not_run",
-    "reason": "user_requested_no_new_asi",
+    "status": "passed",
     "configuration": "Release",
-    "platform": "x64"
+    "platform": "x64",
+    "toolchain": {
+      "PlatformToolSet": "v143",
+      "VCToolArchitecture": "Native32Bit",
+      "VCToolsVersion": "14.44.35207",
+      "TargetPlatformVersion": "10.0.26100.0"
+    },
+    "errors": 0,
+    "warnings": 0,
+    "asi": "build/source/EnhancedNativeTrainer/bin/Release/EnhancedNativeTrainer.asi",
+    "bytes": 12589056,
+    "sha256": "c92c0995ee7416a4d4ea4997d5ba390f34ad52fb04af1387bf7ac48167d08902",
+    "log_sha256": "5685e4a0bfde21e029de9f0e2ce4e6df7f5da6ccf510648466f4bc4123459f4a"
   },
   "sdk_syntax_check": {
     "status": "passed",
@@ -59,42 +70,42 @@
   },
   "translation_test": {
     "files": {
-      "localization/translation.ini": "57ec592ad115efa3704a1f3aa5a2fc506fb820da71730885603333dce1c8259b",
-      "tests/translation_test.cpp": "f18b703a44211686970fa4f0282ae29a3376e9737c9ea88b295f2ef1579299eb",
       "build/source/EnhancedNativeTrainer/src/io/translation.cpp": "cebeef1cf73195f0be3f6cf52055e56bd0255f06232d816cd02512a056e4eb49",
-      "build/source/EnhancedNativeTrainer/src/io/translation.h": "778e557977d2b426b4ce147f76db6d73a1b0d549daa1133699fad2df21570e58"
+      "localization/translation.ini": "57ec592ad115efa3704a1f3aa5a2fc506fb820da71730885603333dce1c8259b",
+      "build/source/EnhancedNativeTrainer/src/io/translation.h": "778e557977d2b426b4ce147f76db6d73a1b0d549daa1133699fad2df21570e58",
+      "tests/translation_test.cpp": "f18b703a44211686970fa4f0282ae29a3376e9737c9ea88b295f2ef1579299eb"
     },
     "status": "passed"
   },
   "bodyguard_controller_test": {
     "result": "PASS: production bodyguard + seat controllers, 855 assertions (709 P11 regression + 146 seat); mocked natives, no in-game validation",
     "game_validation": "not_run",
-    "status": "passed",
     "files": {
-      "features/bodyguard_drive/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "beddba7789e14bb9f77a249d22f87547bf06dcef5616edfe2d1d7a4a322c9710",
-      "features/bodyguard_drive/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
+      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.h": "7e7b858d05feec2b82600a0143309d840765697cf9883baf9df6bf4310464e0e",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_points.h": "66010def1de8528ff527e7d983489571b603c5a8a15169e5c4192838516ed9cd",
+      "scripts/integrate_vehicle_seats.py": "f3b814009c308cde5f62efedb2e574c58039073fbe49492afcc5fdbccbed98d2",
+      "build/source/EnhancedNativeTrainer/src/features/vehicles.cpp": "faa971639d118143394089877325707c7f5fb9cf31976861630baee68953b383",
       "scripts/check_bodyguard_drive.py": "a78bebc217d15d1aa27892ae8880cc4af432d5e732ecd0f0baf5c17ceed00927",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "6f97eb7734544b6af7636ec5388fc7f22c4f3ecdd9c7b6b44a2ffaab146d8fe4",
-      "scripts/integrate.py": "046bf7a57a3d7cb1079a7b33756dc04323c3f5e3f22a9a2a803b8a409b1c4323",
       "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
+      "features/bodyguard_drive/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
+      "features/bodyguard_drive/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
+      "features/vehicle_seats/vehicle_seats.cpp": "beddba7789e14bb9f77a249d22f87547bf06dcef5616edfe2d1d7a4a322c9710",
       "features/vehicle_seats/vehicle_seats.h": "7e7b858d05feec2b82600a0143309d840765697cf9883baf9df6bf4310464e0e",
-      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "1b6e354078fc9f1777838f467099fa975f36048323657870afe2e85a1be99b9d",
-      "tests/bodyguard_drive_test.cpp": "9afccbb6035ac781dba6d166e2a00750bbae826ef4b551724e5901d2edba2766",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "6f97eb7734544b6af7636ec5388fc7f22c4f3ecdd9c7b6b44a2ffaab146d8fe4",
       "scripts/test_bodyguard_drive.ps1": "2592df705d25015581ad6ee699817e7f8b005b3a8baf56f5a02d04f3e4849957",
+      "scripts/integrate_bodyguard_drive.py": "6b87ec3c05c0e9c5ef5a113f78535c5356e2710228a0d0e80c12deee1a5b939f",
       "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
       "build/source/EnhancedNativeTrainer/src/features/teleportation.cpp": "31b508e81e8942ff97601e136b46e64ac9cb0c78a9b326b2dd8e6990561a0f25",
-      "scripts/integrate_vehicle_seats.py": "f3b814009c308cde5f62efedb2e574c58039073fbe49492afcc5fdbccbed98d2",
-      "scripts/integrate_bodyguard_drive.py": "6b87ec3c05c0e9c5ef5a113f78535c5356e2710228a0d0e80c12deee1a5b939f",
-      "features/bodyguard_drive/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_points.h": "66010def1de8528ff527e7d983489571b603c5a8a15169e5c4192838516ed9cd",
-      "features/vehicle_seats/vehicle_seats.cpp": "beddba7789e14bb9f77a249d22f87547bf06dcef5616edfe2d1d7a4a322c9710",
       "features/bodyguard_drive/tour_points.json": "a95329a0b3c5bbbcd45f72b020adfcbb5db64b64f0a0c094352a2e15d9140416",
-      "build/source/EnhancedNativeTrainer/src/features/vehicles.cpp": "faa971639d118143394089877325707c7f5fb9cf31976861630baee68953b383",
-      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.h": "7e7b858d05feec2b82600a0143309d840765697cf9883baf9df6bf4310464e0e"
-    }
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
+      "features/bodyguard_drive/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "beddba7789e14bb9f77a249d22f87547bf06dcef5616edfe2d1d7a4a322c9710",
+      "tests/bodyguard_drive_test.cpp": "9afccbb6035ac781dba6d166e2a00750bbae826ef4b551724e5901d2edba2766",
+      "scripts/integrate.py": "046bf7a57a3d7cb1079a7b33756dc04323c3f5e3f22a9a2a803b8a409b1c4323",
+      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "1b6e354078fc9f1777838f467099fa975f36048323657870afe2e85a1be99b9d"
+    },
+    "status": "passed"
   },
   "reproducibility": {
     "status": "passed",
