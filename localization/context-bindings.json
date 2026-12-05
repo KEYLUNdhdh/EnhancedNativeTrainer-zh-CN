@@ -2,7 +2,7 @@
   "source_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
   "existing_keys": 981,
   "revised_existing_keys": 125,
-  "total_keys": 2172,
+  "total_keys": 2175,
   "modes": {
     "caption_list_at_display": 342,
     "direct_tr": 363,
@@ -51,7 +51,9 @@
     "features/bodyguard_drive.cpp",
     "features/bodyguard_drive.h",
     "features/bodyguard_drive_policy.h",
-    "features/bodyguard_drive_points.h"
+    "features/bodyguard_drive_points.h",
+    "features/vehicle_seats.cpp",
+    "features/vehicle_seats.h"
   ],
   "caption_scopes": {
     "AIMBOT_TARGETS": "Options.AIMBOT_TARGETS",
@@ -19127,6 +19129,9 @@
     "BodyguardDrive.AmbiguousRoad": "Road elevation is ambiguous. Mark a clear ground-level road.",
     "BodyguardDrive.NoRoad": "No suitable paved road was found near the destination.",
     "BodyguardDrive.NoRoutes": "No usable tour routes remain. Check the driving log.",
-    "BodyguardDrive.Interrupted": "Driving could not be restored. Stopping."
+    "BodyguardDrive.Interrupted": "Driving could not be restored. Stopping.",
+    "VehicleSeats.Busy": "A seat change is already in progress.",
+    "VehicleSeats.Invalid": "That seat or occupant cannot be exchanged.",
+    "VehicleSeats.Failed": "Seat change failed; safe recovery was attempted."
   }
 }

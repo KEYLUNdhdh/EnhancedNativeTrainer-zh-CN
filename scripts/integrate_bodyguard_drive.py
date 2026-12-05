@@ -146,8 +146,8 @@ def write_project_files(upstream, output):
         rel = 'EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj' + suffix
         text = (upstream/rel).read_text(encoding='utf-8-sig')
         for tag, baseline, names in (
-            ('ClCompile', 'bodyguards.cpp', ('bodyguard_drive.cpp',)),
-            ('ClInclude', 'bodyguards.h', ('bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h'))):
+            ('ClCompile', 'bodyguards.cpp', ('bodyguard_drive.cpp','vehicle_seats.cpp')),
+            ('ClInclude', 'bodyguards.h', ('bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h','vehicle_seats.h'))):
             if suffix:
                 import re
                 pattern = r'    <' + tag + r' Include="src\\features\\' + re.escape(baseline) + r'">[\s\S]*?</' + tag + '>'

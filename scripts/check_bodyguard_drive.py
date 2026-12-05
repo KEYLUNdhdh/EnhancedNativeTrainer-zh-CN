@@ -45,13 +45,13 @@ def main():
                       'TASK_COMBAT_PED(', 'TASK_VEHICLE_CHASE(', 'SET_VEHICLE_MAX_SPEED('):
         assert forbidden not in code, forbidden
     assert '0x21D33957' in policy and '0xF09B15B3' in policy and '0x158BB33F920D360C' not in code
-    for name in ('bodyguard_drive.cpp','bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h'):
+    for name in ('bodyguard_drive.cpp','bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h','vehicle_seats.cpp','vehicle_seats.h'):
         for suffix in ('','.filters'):
             project = (SOURCE.parent/('EnhancedNativeTrainer.vcxproj'+suffix)).read_text(encoding='utf-8')
             assert project.count('Include="src\\features\\'+name+'"') == 1
     # Compile the actual controller, replacing only its game/ENT bindings with
     # a deterministic fake host. No separate implementation of its state machine.
-    for header in ('bodyguard_drive.h','bodyguards.h','drive_to_marker.h','../io/translation.h','../debug/debuglog.h'):
+    for header in ('bodyguard_drive.h','bodyguards.h','drive_to_marker.h','../io/translation.h','../debug/debuglog.h','vehicle_seats.h'):
         needle = '#include "'+header+'"'
         assert code.count(needle)==1
         code = code.replace(needle,'')
@@ -61,7 +61,26 @@ def main():
     for header in ('bodyguard_drive_policy.h','bodyguard_drive_points.h'):
         (out/header).write_bytes((SOURCE/'features'/header).read_bytes())
     (out/'bodyguard_drive_under_test.cpp').write_text(code,encoding='utf-8',newline='\n')
-    print(json.dumps({'static_integration':'passed','new_translation_keys':len(defaults),'game_validation':'not_run'}))
+    seat=(SOURCE/'features/vehicle_seats.cpp').read_text(encoding='utf-8')
+    assert seat==(ROOT/'features/vehicle_seats/vehicle_seats.cpp').read_text(encoding='utf-8')
+    for header in ('vehicle_seats.h','bodyguards.h','bodyguard_drive.h','drive_to_marker.h','../io/translation.h','../debug/debuglog.h'):
+        seat=seat.replace('#include "'+header+'"','')
+    (out/'vehicle_seats_under_test.cpp').write_text(seat,encoding='utf-8',newline='\n')
+    vehicle=(SOURCE/'features/vehicles.cpp').read_text(encoding='utf-8-sig')
+    assert 'request_vehicle_seat_change(choice.value);' in vehicle and 'cycle_vehicle_seat();' in vehicle
+    assert 'currseat' not in vehicle
+    script=(SOURCE/'features/script.cpp').read_text(encoding='utf-8-sig')
+    assert script.count('maintain_vehicle_seat_change();')==1
+    assert script.index('maintain_vehicle_seat_change();')<script.index('maintain_bodyguards();')
+    assert 'vehicle_seat_change_before_dismiss(spawnedENTBodyguards[b_curr_num]);' in guards
+    assert 'vehicle_seat_change_in_vehicle(requestedVehicle)' in legacy
+    for forbidden in ('WAIT(', 'CREATE_PED(', 'DELETE_PED(', 'SET_ENTITY_COORDS(', 'SET_VEHICLE_FORWARD_SPEED(', 'SET_VEHICLE_MAX_SPEED('):
+        assert forbidden not in seat, forbidden
+    from integrate_vehicle_seats import MESSAGES as SEAT_MESSAGES
+    for key,(english,chinese) in SEAT_MESSAGES.items():
+        assert ini['VehicleSeats.'+key]==chinese and bindings['defaults']['VehicleSeats.'+key]==english
+
+    print(json.dumps({'static_integration':'passed','bodyguard_translation_keys':len(defaults),'new_seat_translation_keys':len(SEAT_MESSAGES),'game_validation':'not_run'}))
 
 
 if __name__ == '__main__': main()

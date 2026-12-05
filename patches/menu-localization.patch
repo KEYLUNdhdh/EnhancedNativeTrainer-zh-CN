@@ -1,5 +1,5 @@
 diff --git a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
-index ea1887571f38dc6748054c1640621f73324e914f..f076679932911c4487014c7f6e182e6096f16312 100644
+index ea1887571f38dc6748054c1640621f73324e914f..dc56f0d15b3b44f81987bd67fcd8f8f9ba88c1db 100644
 --- a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
 +++ b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
 @@ -1,4 +1,4 @@
@@ -8,26 +8,28 @@ index ea1887571f38dc6748054c1640621f73324e914f..f076679932911c4487014c7f6e182e60
  <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
    <ItemGroup Label="ProjectConfigurations">
      <ProjectConfiguration Include="Debug|x64">
-@@ -16,6 +16,7 @@
+@@ -16,6 +16,8 @@
      <ClCompile Include="src\features\anims.cpp" />
      <ClCompile Include="src\features\area_effect.cpp" />
      <ClCompile Include="src\features\bodyguards.cpp" />
 +    <ClCompile Include="src\features\bodyguard_drive.cpp" />
++    <ClCompile Include="src\features\vehicle_seats.cpp" />
      <ClCompile Include="src\features\drive_to_marker.cpp" />
      <ClCompile Include="src\features\enginedegrade.cpp" />
      <ClCompile Include="src\features\fuel.cpp" />
-@@ -106,6 +107,9 @@
+@@ -106,6 +108,10 @@
      <ClInclude Include="src\features\anims.h" />
      <ClInclude Include="src\features\area_effect.h" />
      <ClInclude Include="src\features\bodyguards.h" />
 +    <ClInclude Include="src\features\bodyguard_drive.h" />
 +    <ClInclude Include="src\features\bodyguard_drive_policy.h" />
 +    <ClInclude Include="src\features\bodyguard_drive_points.h" />
++    <ClInclude Include="src\features\vehicle_seats.h" />
      <ClInclude Include="src\features\drive_to_marker.h" />
      <ClInclude Include="src\features\enginedegrade.h" />
      <ClInclude Include="src\features\fuel.h" />
 diff --git a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
-index e76cd8653e289c980140bc42e7d988eb1548fb7b..33ed2513be3933043947eda180220a9ff3dc3ac9 100644
+index e76cd8653e289c980140bc42e7d988eb1548fb7b..25b3714830991c2d940552e302d50751343f1f49 100644
 --- a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
 +++ b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
 @@ -1,4 +1,4 @@
@@ -36,17 +38,20 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..33ed2513be3933043947eda180220a9f
  <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
    <ItemGroup>
      <ClCompile Include="src\xml\filestream.hpp">
-@@ -43,6 +43,9 @@
+@@ -43,6 +43,12 @@
      <ClCompile Include="src\features\bodyguards.cpp">
        <Filter>src\features</Filter>
      </ClCompile>
 +    <ClCompile Include="src\features\bodyguard_drive.cpp">
 +      <Filter>src\features</Filter>
 +    </ClCompile>
++    <ClCompile Include="src\features\vehicle_seats.cpp">
++      <Filter>src\features</Filter>
++    </ClCompile>
      <ClCompile Include="src\features\misc.cpp">
        <Filter>src\features</Filter>
      </ClCompile>
-@@ -207,6 +210,15 @@
+@@ -207,6 +213,18 @@
      <ClInclude Include="src\features\bodyguards.h">
        <Filter>inc\features</Filter>
      </ClInclude>
@@ -57,6 +62,9 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..33ed2513be3933043947eda180220a9f
 +      <Filter>inc\features</Filter>
 +    </ClInclude>
 +    <ClInclude Include="src\features\bodyguard_drive_points.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
++    <ClInclude Include="src\features\vehicle_seats.h">
 +      <Filter>inc\features</Filter>
 +    </ClInclude>
      <ClInclude Include="src\datasets\data_props.h">
@@ -350,15 +358,16 @@ index 537d268a9b547e20652624c8af1d545544349116..d0d1f7d46fd82a1d025712e6050950cd
  bool onconfirm_areaeffect_ped_menu(MenuItem<int> choice){
 diff --git a/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp b/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..64071ecdb527231eb5f121ea888f8c869df89502
+index 0000000000000000000000000000000000000000..cbe0b88e9372105da61573116621f0d204d8d63d
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp
-@@ -0,0 +1,957 @@
+@@ -0,0 +1,969 @@
 +// ENT single-player bodyguard driving. Generated from features/bodyguard_drive/.
 +#include "bodyguard_drive.h"
 +#include "bodyguard_drive_policy.h"
 +#include "bodyguard_drive_points.h"
 +#include "bodyguards.h"
++#include "vehicle_seats.h"
 +#include "drive_to_marker.h"
 +#include "../io/translation.h"
 +#include "../debug/debuglog.h"
@@ -499,7 +508,8 @@ index 0000000000000000000000000000000000000000..64071ecdb527231eb5f121ea888f8c86
 +}
 +bool validSession() {
 +    return !stop_b && ownsDriver() && session.player == PLAYER::PLAYER_PED_ID() && live(session.player) &&
-+        PED::IS_PED_SITTING_IN_VEHICLE(session.player, session.vehicle);
++        (PED::IS_PED_SITTING_IN_VEHICLE(session.player, session.vehicle) ||
++         vehicle_seat_change_keeps_passenger(session.player, session.vehicle));
 +}
 +float horizontal(const Vector3& a, const Vector3& b) {
 +    const float x = a.x-b.x, y = a.y-b.y;
@@ -1069,12 +1079,13 @@ index 0000000000000000000000000000000000000000..64071ecdb527231eb5f121ea888f8c86
 +    }
 +    updateShot(session.driver,threat);
 +    for (auto it=session.passengers.begin(); it!=session.passengers.end();) {
-+        if (!inSeat(*it)) { clearShot(*it); restoreFlags(*it); it=session.passengers.erase(it); }
++        if (vehicle_seat_change_reserves(it->ped) || !inSeat(*it)) { clearShot(*it); restoreFlags(*it); it=session.passengers.erase(it); }
 +        else { updateShot(*it,threat); if (!threat) restoreFlags(*it); ++it; }
 +    }
 +    int seats = VEHICLE::GET_VEHICLE_MAX_NUMBER_OF_PASSENGERS(session.vehicle);
 +    for (int seat=0; seat<seats; ++seat) {
 +        Ped p=VEHICLE::GET_PED_IN_VEHICLE_SEAT(session.vehicle,seat,FALSE);
++        if (vehicle_seat_change_reserves(p)) continue;
 +        if (!registered(p) || !live(p) || !PED::IS_PED_HUMAN(p) || p == session.player) continue;
 +        if (std::any_of(session.passengers.begin(),session.passengers.end(),[p](const Guard& g){return g.ped==p;})) continue;
 +        Guard g;
@@ -1089,6 +1100,9 @@ index 0000000000000000000000000000000000000000..64071ecdb527231eb5f121ea888f8c86
 +        set_status_text(tr("BodyguardDrive.NotSeated", "Sit in a passenger seat first.")); return;
 +    }
 +    Vehicle vehicle=PED::GET_VEHICLE_PED_IS_IN(player,FALSE);
++    if (vehicle_seat_change_in_vehicle(vehicle)) {
++        set_status_text(tr("VehicleSeats.Busy", "A seat change is already in progress."));return;
++    }
 +    Ped driver=VEHICLE::GET_PED_IN_VEHICLE_SEAT(vehicle,-1,FALSE);
 +    if (driver == player) { set_status_text(tr("BodyguardDrive.PlayerDriving", "You are in the driver seat.")); return; }
 +    if (!registered(driver)) { set_status_text(tr("BodyguardDrive.NotGuard", "The driver must be an ENT bodyguard.")); return; }
@@ -1166,6 +1180,7 @@ index 0000000000000000000000000000000000000000..64071ecdb527231eb5f121ea888f8c86
 +    return session.phase != Phase::Idle && ((p && p == session.driver.ped) || bodyguard_drive_owns_vehicle(v));
 +}
 +bool bodyguard_drive_controls(Ped p) {
++    if (vehicle_seat_change_reserves(p)) return true;
 +    if (session.phase == Phase::Idle) return false;
 +    if (p == session.driver.ped) return session.driver.flagsOwned && inSeat(session.driver);
 +    for (const auto& g : session.passengers) if (g.ped==p && g.flagsOwned && inSeat(g)) return true;
@@ -1187,6 +1202,11 @@ index 0000000000000000000000000000000000000000..64071ecdb527231eb5f121ea888f8c86
 +    for (auto it=session.passengers.begin(); it!=session.passengers.end(); ++it) if (it->ped==ped) {
 +        clearShot(*it); restoreFlags(*it); session.passengers.erase(it); break;
 +    }
++}
++void bodyguard_drive_release_seat_passenger(Ped ped) {
++    // The transaction calls this before vacating. Never cancel the driver
++    // through the passenger-only interface.
++    if (ped!=session.driver.ped) bodyguard_drive_before_dismiss(ped);
 +}
 +void maintain_bodyguard_drive() {
 +    pollProbe();
@@ -1313,10 +1333,10 @@ index 0000000000000000000000000000000000000000..64071ecdb527231eb5f121ea888f8c86
 +}
 diff --git a/EnhancedNativeTrainer/src/features/bodyguard_drive.h b/EnhancedNativeTrainer/src/features/bodyguard_drive.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..be36a9b999e5011cdcb5f68e0077b724c4e763a3
+index 0000000000000000000000000000000000000000..06bc561944c0c11c84e933c2f6a9681c78efa360
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/bodyguard_drive.h
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,13 @@
 +#pragma once
 +#include "../../inc/types.h"
 +#include "../ui_support/menu_functions.h"
@@ -1326,6 +1346,7 @@ index 0000000000000000000000000000000000000000..be36a9b999e5011cdcb5f68e0077b724
 +void maintain_bodyguard_drive();
 +void cancel_bodyguard_drive(const char* reason);
 +void bodyguard_drive_before_dismiss(Ped ped);
++void bodyguard_drive_release_seat_passenger(Ped ped);
 +bool bodyguard_drive_owns_vehicle(Vehicle vehicle);
 +bool bodyguard_drive_controls(Ped ped);
 +bool bodyguard_drive_conflicts(Ped driver, Vehicle vehicle);
@@ -1449,16 +1470,17 @@ index 0000000000000000000000000000000000000000..43640bd5439fb8c3ffe0d84bc93a1f90
 +};
 +}
 diff --git a/EnhancedNativeTrainer/src/features/bodyguards.cpp b/EnhancedNativeTrainer/src/features/bodyguards.cpp
-index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479349ca267 100644
+index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..341c03d2b387aa1c8720fd7e34e1118b77913f55 100644
 --- a/EnhancedNativeTrainer/src/features/bodyguards.cpp
 +++ b/EnhancedNativeTrainer/src/features/bodyguards.cpp
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,6 @@
 +#include "../io/translation.h"
++#include "vehicle_seats.h"
 +#include "bodyguard_drive.h"
  /*
  Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
  http://dev-c.com
-@@ -174,9 +176,9 @@ std::string getBodSkinDetailAttribDescription(int i)
+@@ -174,9 +177,9 @@ std::string getBodSkinDetailAttribDescription(int i)
  	case 2:
  		return "Hair/Hat";
  	case 3:
@@ -1470,7 +1492,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  	case 5:
  		return "Accessory/Gloves";
  	case 6:
-@@ -184,9 +186,9 @@ std::string getBodSkinDetailAttribDescription(int i)
+@@ -184,9 +187,9 @@ std::string getBodSkinDetailAttribDescription(int i)
  	case 7:
  	case 8:
  	case 9:
@@ -1482,7 +1504,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  	case 11:
  		return "Shirt/Jacket";
  	default:
-@@ -201,9 +203,9 @@ std::string getBodPropDetailAttribDescription(int i)
+@@ -201,9 +204,9 @@ std::string getBodPropDetailAttribDescription(int i)
  	case 0:
  		return "Hats/Masks/Helmets";
  	case 1:
@@ -1494,7 +1516,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  	case 3:
  		return "??? 3";
  	case 4:
-@@ -271,7 +273,7 @@ bool process_bod_skinchanger_texture_menu(std::string caption)
+@@ -271,7 +274,7 @@ bool process_bod_skinchanger_texture_menu(std::string caption)
  		for (int i = 0; i < textures; i++)
  		{
  			MenuItem<int> *item = new MenuItem<int>();
@@ -1503,7 +1525,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  			item->value = i;
  			menuItems.push_back(item);
  		}
-@@ -280,7 +282,7 @@ bool process_bod_skinchanger_texture_menu(std::string caption)
+@@ -280,7 +283,7 @@ bool process_bod_skinchanger_texture_menu(std::string caption)
  	}
  
  	int currentTexture = PED::GET_PED_TEXTURE_VARIATION(spawnedENTBodyguards[b_curr_num], skinBodDetailMenuValue);
@@ -1512,7 +1534,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  	return false;
  }
  
-@@ -330,7 +332,7 @@ bool process_bod_skinchanger_drawable_menu(std::string caption, int component)
+@@ -330,7 +333,7 @@ bool process_bod_skinchanger_drawable_menu(std::string caption, int component)
  			int textures = PED::GET_NUMBER_OF_PED_TEXTURE_VARIATIONS(spawnedENTBodyguards[b_curr_num], component, i);
  
  			MenuItem<int> *item = new MenuItem<int>();
@@ -1521,7 +1543,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  			item->value = i;
  			item->isLeaf = (textures <= 1);
  			menuItems.push_back(item);
-@@ -340,7 +342,7 @@ bool process_bod_skinchanger_drawable_menu(std::string caption, int component)
+@@ -340,7 +343,7 @@ bool process_bod_skinchanger_drawable_menu(std::string caption, int component)
  	}
  
  	int currentDrawable = PED::GET_PED_DRAWABLE_VARIATION(spawnedENTBodyguards[b_curr_num], component);
@@ -1530,7 +1552,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  	return false;
  }
  
-@@ -403,7 +405,7 @@ bool process_bod_skinchanger_detail_menu()
+@@ -403,7 +406,7 @@ bool process_bod_skinchanger_detail_menu()
  				std::string itemText = getBodSkinDetailAttribDescription(compIndex);
  
  				MenuItem<int> *item = new MenuItem<int>();
@@ -1539,7 +1561,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  				item->value = compIndex;
  				item->isLeaf = false;
  				menuItems.push_back(item);
-@@ -411,7 +413,7 @@ bool process_bod_skinchanger_detail_menu()
+@@ -411,7 +414,7 @@ bool process_bod_skinchanger_detail_menu()
  		}
  		STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED(model);
  	}
@@ -1548,7 +1570,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  // end of 'modify skin'
  
-@@ -441,14 +443,14 @@ bool process_bod_prop_texture_menu()
+@@ -441,14 +444,14 @@ bool process_bod_prop_texture_menu()
  		int compIndex = i;
  
  		MenuItem<int>* item = new MenuItem<int>();
@@ -1565,7 +1587,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  
  bool onconfirm_bod_props_drawable_menu(MenuItem<int> choice)
-@@ -511,7 +513,7 @@ bool process_bod_prop_drawable_menu()
+@@ -511,7 +514,7 @@ bool process_bod_prop_drawable_menu()
  			}
  			else
  			{
@@ -1574,7 +1596,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  				int textures = PED::GET_NUMBER_OF_PED_PROP_TEXTURE_VARIATIONS(spawnedENTBodyguards[b_curr_num], skinBodPropsCategoryValue, i);
  				item->isLeaf = (textures <= 1);
  			}
-@@ -521,7 +523,7 @@ bool process_bod_prop_drawable_menu()
+@@ -521,7 +524,7 @@ bool process_bod_prop_drawable_menu()
  		}
  	}
  
@@ -1583,7 +1605,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  
  bool onconfirm_bod_props_menu(MenuItem<int> choice)
-@@ -554,7 +556,7 @@ bool process_bod_prop_menu()
+@@ -554,7 +557,7 @@ bool process_bod_prop_menu()
  			MenuItem<int>* item = new MenuItem<int>();
  
  			std::string itemText = getBodPropDetailAttribDescription(compIndex);
@@ -1592,7 +1614,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  
  			item->value = compIndex;
  			item->isLeaf = false;
-@@ -569,7 +571,7 @@ bool process_bod_prop_menu()
+@@ -569,7 +572,7 @@ bool process_bod_prop_menu()
  		return false;
  	}
  
@@ -1601,7 +1623,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  // end of 'props'
  
-@@ -590,7 +592,7 @@ bool process_bod_individual_weapon_menu() {
+@@ -590,7 +593,7 @@ bool process_bod_individual_weapon_menu() {
  	std::string label_caption = HUD::GET_FILENAME_FOR_AUDIO_CONVERSATION(&label[0]);
  
  	if (label_caption.compare("Pistol .50") == 0) {
@@ -1610,7 +1632,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  	}
  
  	std::vector<MenuItem<int>*> menuItems;
-@@ -765,7 +767,7 @@ void save_current_bod_skin(int slot)
+@@ -765,7 +768,7 @@ void save_current_bod_skin(int slot)
  		}
  		if (!spawnedENTBodyguards.empty() && b_curr_num > -1 && b_curr_num < spawnedENTBodyguards.size()) {
  			
@@ -1619,7 +1641,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  
  			keyboard_on_screen_already = true;
  			set_curr_message(tr("BodyguardMenu.EnterASaveName", "Enter a save name:")); // enter a savename for the selected bodyguard
-@@ -937,7 +939,7 @@ bool process_bod_savedskin_menu()
+@@ -937,7 +940,7 @@ bool process_bod_savedskin_menu()
  
  		sort_menu_items_pinned(menuItems);
  
@@ -1628,7 +1650,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  
  		for (std::vector<SavedBodSkinDBRow*>::iterator it = savedBodSkins.begin(); it != savedBodSkins.end(); ++it)
  		{
-@@ -1040,7 +1042,7 @@ bool process_bodyguard_skins_menu(){
+@@ -1040,7 +1043,7 @@ bool process_bodyguard_skins_menu(){
  	item->isLeaf = false;
  	menuItems.push_back(item);
  
@@ -1637,7 +1659,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  
  bool onconfirm_bodyguard_skins_menu(MenuItem<int> choice){
-@@ -1300,7 +1302,7 @@ bool process_player_skins_menu(){
+@@ -1300,7 +1303,7 @@ bool process_player_skins_menu(){
  		menuItems.push_back(item);
  	}
  
@@ -1646,7 +1668,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  
  bool process_npc_skins_menu(){
-@@ -1314,7 +1316,7 @@ bool process_npc_skins_menu(){
+@@ -1314,7 +1317,7 @@ bool process_npc_skins_menu(){
  		menuItems.push_back(item);
  	}
  
@@ -1655,7 +1677,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  
  bool process_online_skins_menu() {
-@@ -1328,7 +1330,7 @@ bool process_online_skins_menu() {
+@@ -1328,7 +1331,7 @@ bool process_online_skins_menu() {
  		menuItems.push_back(item);
  	}
  
@@ -1664,7 +1686,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  
  bool process_animal_skins_menu(){
-@@ -1336,13 +1338,13 @@ bool process_animal_skins_menu(){
+@@ -1336,13 +1339,13 @@ bool process_animal_skins_menu(){
  	lastCustomBodyguardSpawn = "";
  	for (int i = 0; i < SKINS_ANIMALS_CAPTIONS.size(); i++){
  		MenuItem<std::string> *item = new MenuItem<std::string>();
@@ -1680,7 +1702,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  
  bool onconfirm_bodyguard_weapons_category_menu(MenuItem<int> choice){
-@@ -1353,7 +1355,7 @@ bool onconfirm_bodyguard_weapons_category_menu(MenuItem<int> choice){
+@@ -1353,7 +1356,7 @@ bool onconfirm_bodyguard_weapons_category_menu(MenuItem<int> choice){
  			for(int a = 0; a < bodyguardWeaponsToggle[category].size(); a++){
  				*bodyguardWeaponsToggle[category].at(a) = !*bodyguardWeaponsToggle[category].at(a);
  			}
@@ -1689,7 +1711,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  			break;
  		default:
  			break;
-@@ -1386,7 +1388,7 @@ bool process_bodyguard_weapons_category_menu(int category){
+@@ -1386,7 +1389,7 @@ bool process_bodyguard_weapons_category_menu(int category){
  		menuItems.push_back(toggleItem);
  	}
  
@@ -1698,7 +1720,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  
  bool onconfirm_bodyguard_weapons_menu(MenuItem<int> choice){
-@@ -1420,7 +1422,7 @@ bool process_bodyguard_weapons_menu(){
+@@ -1420,7 +1423,7 @@ bool process_bodyguard_weapons_menu(){
  	int index = 0;
  	under_weapon_menu = true;
  
@@ -1707,7 +1729,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  		item = new MenuItem<int>();
  		item->caption = a;
  		item->value = index++;
-@@ -1440,7 +1442,7 @@ bool process_bodyguard_weapons_menu(){
+@@ -1440,7 +1443,7 @@ bool process_bodyguard_weapons_menu(){
  	item->isLeaf = true;
  	menuItems.insert(menuItems.begin(), item);
  
@@ -1716,7 +1738,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  }
  
  bool onconfirm_bodyguard_blips_menu(MenuItem<int> choice)
-@@ -1449,7 +1451,7 @@ bool onconfirm_bodyguard_blips_menu(MenuItem<int> choice)
+@@ -1449,7 +1452,7 @@ bool onconfirm_bodyguard_blips_menu(MenuItem<int> choice)
  }
  
  void process_bodyguard_blips_menu(){
@@ -1725,7 +1747,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1469,19 +1471,19 @@ void process_bodyguard_blips_menu(){
+@@ -1469,19 +1472,19 @@ void process_bodyguard_blips_menu(){
  	listItem->value = BodyBlipSizeIndex;
  	menuItems.push_back(listItem);
  
@@ -1748,15 +1770,16 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  	listItem->wrap = false;
  	listItem->caption = tr("BodyguardMenu.BlipFlashing", "Blip Flashing");
  	listItem->value = BodyBlipFlashIndex;
-@@ -1497,6 +1499,7 @@ void process_bodyguard_blips_menu(){
+@@ -1497,6 +1500,8 @@ void process_bodyguard_blips_menu(){
  }
  
  void dismiss_bodyguards(){
++	cancel_vehicle_seat_change("dismiss-all");
 +	cancel_bodyguard_drive("dismiss-all");
  
  	if (!BLIPTABLE_BODYGUARD.empty()) {
  		for (int i = 0; i < BLIPTABLE_BODYGUARD.size(); i++) {
-@@ -1852,7 +1855,7 @@ void do_spawn_bodyguard(){
+@@ -1852,7 +1857,7 @@ void do_spawn_bodyguard(){
  			if (PED::IS_PED_IN_ANY_VEHICLE(PLAYER::PLAYER_PED_ID(), 0)) {
  				Vehicle veh = PED::GET_VEHICLE_PED_IS_USING(PLAYER::PLAYER_PED_ID());
  
@@ -1765,7 +1788,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  					if (VEHICLE::IS_VEHICLE_SEAT_FREE(veh, i, FALSE)) {
  						TASK::TASK_WARP_PED_INTO_VEHICLE(bodyGuard, veh, i);
  						break;
-@@ -1905,6 +1908,7 @@ bool not_bodyguards_in_vehicle()
+@@ -1905,6 +1910,7 @@ bool not_bodyguards_in_vehicle()
  }
  
  void maintain_bodyguards(){
@@ -1773,7 +1796,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  	if (spawnedENTBodyguards.size() == 0)
  	{
  		if (!BLIPTABLE_BODYGUARD.empty()) {
-@@ -2031,7 +2035,7 @@ void maintain_bodyguards(){
+@@ -2031,7 +2037,7 @@ void maintain_bodyguards(){
  				}
  			}
  			// bodyguards swimming ability
@@ -1782,7 +1805,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  				float height = -1.0;
  				Vector3 bod_coords = ENTITY::GET_ENTITY_COORDS(spawnedENTBodyguards[i], true);
  				WATER::GET_WATER_HEIGHT(my_coords.x, my_coords.y, my_coords.z, &height);
-@@ -2050,7 +2054,7 @@ void maintain_bodyguards(){
+@@ -2050,7 +2056,7 @@ void maintain_bodyguards(){
  					ENTITY::APPLY_FORCE_TO_ENTITY(spawnedENTBodyguards[i], 1, 0, 0, 2.6, 0, 0, 0, true, false, true, true, true, true);
  			} //
  			// animals
@@ -1791,7 +1814,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  				Vector3 cop_coords;
  				const int arrSize_animals = 1024;
  				Ped surr_animals[arrSize_animals];
-@@ -2102,7 +2106,7 @@ void maintain_bodyguards(){
+@@ -2102,7 +2108,7 @@ void maintain_bodyguards(){
  				GRAPHICS::CLEAR_DRAW_ORIGIN();
  			}
  			//
@@ -1800,7 +1823,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  				PED::SET_PED_AS_GROUP_MEMBER(spawnedENTBodyguards[i], PLAYER::GET_PLAYER_GROUP(PLAYER::PLAYER_PED_ID()));
  				PED::SET_PED_NEVER_LEAVES_GROUP(spawnedENTBodyguards[i], true);
  			}
-@@ -2149,6 +2153,7 @@ void maintain_bodyguards(){
+@@ -2149,6 +2155,7 @@ void maintain_bodyguards(){
  						if (!B_VEHICLE.empty()) {
  							bool added_already = false;
  							for (int g = 0; g < B_VEHICLE.size(); g++) {
@@ -1808,7 +1831,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  								if (temp_vehicle == B_VEHICLE[g]) added_already = true;
  							}
  							if (added_already == false) B_VEHICLE.push_back(temp_vehicle);
-@@ -2165,8 +2170,10 @@ void maintain_bodyguards(){
+@@ -2165,8 +2172,10 @@ void maintain_bodyguards(){
  				if (!B_VEHICLE.empty()) {
  					if (bod_pass == true && someone_shooting > 200) {
  						for (int n = 0; n < spawnedENTBodyguards.size(); n++) {
@@ -1819,7 +1842,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  									bool added_already = false;
  									for (int tmp = 0; tmp < spawnedENTBodyguards.size(); tmp++) {
  										if (spawnedENTBodyguards[tmp] == VEHICLE::GET_PED_IN_VEHICLE_SEAT(B_VEHICLE[m], 2, FALSE)) added_already = true;
-@@ -2217,6 +2224,7 @@ void maintain_bodyguards(){
+@@ -2217,6 +2226,7 @@ void maintain_bodyguards(){
  					}
  					if (not_bodyguards_in_vehicle() && someone_shooting > 200) {
  						for (int m = 0; m < B_VEHICLE.size(); m++) {
@@ -1827,7 +1850,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  							if (ENTITY::DOES_ENTITY_EXIST(B_VEHICLE[m]) && !VEHICLE::ARE_ANY_VEHICLE_SEATS_FREE(B_VEHICLE[m]) && bod_pass == true) {
  								bod_pass = false;
  								me_to_follow = false;
-@@ -2225,6 +2233,7 @@ void maintain_bodyguards(){
+@@ -2225,6 +2235,7 @@ void maintain_bodyguards(){
  					}
  					if (me_to_follow == false) {
  						for (int m = 0; m < B_VEHICLE.size(); m++) {
@@ -1835,7 +1858,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  							VEHICLE::SET_VEHICLE_ENGINE_ON(B_VEHICLE[m], true, true, false);
  							TASK::SET_DRIVE_TASK_CRUISE_SPEED(VEHICLE::GET_PED_IN_VEHICLE_SEAT(B_VEHICLE[m], -1, FALSE), 300.0);
  							if (NPC_RAGDOLL_VALUES[FollowInVehicleIndex] == 1) TASK::TASK_VEHICLE_CHASE(VEHICLE::GET_PED_IN_VEHICLE_SEAT(B_VEHICLE[m], -1, FALSE), PLAYER::PLAYER_PED_ID());
-@@ -2243,6 +2252,7 @@ void maintain_bodyguards(){
+@@ -2243,6 +2254,7 @@ void maintain_bodyguards(){
  				me_to_follow = false;
  				if (!B_VEHICLE.empty()) {
  					for (int g = 0; g < B_VEHICLE.size(); g++) {
@@ -1843,7 +1866,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  						if (ENTITY::DOES_ENTITY_EXIST(B_VEHICLE[g]) && VEHICLE::GET_PED_IN_VEHICLE_SEAT(B_VEHICLE[g], -1, FALSE) != 0) {
  							if (!VEHICLE::IS_THIS_MODEL_A_PLANE(ENTITY::GET_ENTITY_MODEL(PED::GET_VEHICLE_PED_IS_IN(B_VEHICLE[g], false)))) TASK::TASK_LEAVE_VEHICLE(VEHICLE::GET_PED_IN_VEHICLE_SEAT(B_VEHICLE[g], -1, FALSE), B_VEHICLE[g], 1);
  							else TASK::TASK_LEAVE_VEHICLE(VEHICLE::GET_PED_IN_VEHICLE_SEAT(B_VEHICLE[g], -1, FALSE), B_VEHICLE[g], 16);
-@@ -2258,6 +2268,7 @@ void maintain_bodyguards(){
+@@ -2258,6 +2270,7 @@ void maintain_bodyguards(){
  				if (PED::IS_ANY_PED_SHOOTING_IN_AREA(coordsme.x - 200, coordsme.y - 200, coordsme.z - 200, coordsme.x + 200, coordsme.y + 200, coordsme.z + 200, true, true)) someone_shooting = 0;
  			}
  			for (int n = 0; n < spawnedENTBodyguards.size(); n++) {
@@ -1851,7 +1874,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  				Vector3 coordsped = ENTITY::GET_ENTITY_COORDS(spawnedENTBodyguards[n], true);
  				float height_b_g = -1;
  				MISC::GET_GROUND_Z_FOR_3D_COORD(coordsped.x, coordsped.y, coordsped.z, &height_b_g, FALSE, FALSE);
-@@ -2318,6 +2329,7 @@ void maintain_bodyguards(){
+@@ -2318,6 +2331,7 @@ void maintain_bodyguards(){
  			}
  			if (!B_VEHICLE.empty() && someone_shooting > 200) {
  				for (int m = 0; m < B_VEHICLE.size(); m++) {
@@ -1859,7 +1882,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  					if (VEHICLE::GET_PED_IN_VEHICLE_SEAT(B_VEHICLE[m], -1, FALSE) == 0) {
  						TASK::TASK_LEAVE_VEHICLE(VEHICLE::GET_PED_IN_VEHICLE_SEAT(B_VEHICLE[m], 0, FALSE), B_VEHICLE[m], 16);
  						TASK::TASK_LEAVE_VEHICLE(VEHICLE::GET_PED_IN_VEHICLE_SEAT(B_VEHICLE[m], 1, FALSE), B_VEHICLE[m], 16);
-@@ -2339,7 +2351,7 @@ bool process_bodyguard_menu(){
+@@ -2339,7 +2353,7 @@ bool process_bodyguard_menu(){
  	do{
  		requireRefreshOfBodyguardMainMenu = false;
  		
@@ -1868,7 +1891,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  
  		std::vector<MenuItem<int>*> menuItems;
  		MenuItem<int> *item;
-@@ -2409,7 +2421,7 @@ bool process_bodyguard_menu(){
+@@ -2409,7 +2423,7 @@ bool process_bodyguard_menu(){
  		toggleItem->toggleValueUpdated = NULL;
  		menuItems.push_back(toggleItem);
  
@@ -1877,7 +1900,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  		listItem->wrap = false;
  		listItem->caption = tr("BodyguardMenu.ArmedWith", "Armed With...");
  		listItem->value = BodyWeaponSetIndex;
-@@ -2454,7 +2466,7 @@ bool process_bodyguard_menu(){
+@@ -2454,7 +2468,7 @@ bool process_bodyguard_menu(){
  		listItem->value = BodyDistanceIndex;
  		menuItems.push_back(listItem);
  
@@ -1886,7 +1909,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  		listItem->wrap = false;
  		listItem->caption = tr("BodyguardMenu.GroupFormation", "Group Formation");
  		listItem->value = BodyGroupFormationIndex;
-@@ -2467,13 +2479,13 @@ bool process_bodyguard_menu(){
+@@ -2467,13 +2481,13 @@ bool process_bodyguard_menu(){
  		toggleItem->toggleValueUpdated = NULL;
  		menuItems.push_back(toggleItem);
  
@@ -1902,7 +1925,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  		listItem->wrap = false;
  		listItem->caption = tr("BodyguardMenu.BodyguardHealth", "Bodyguard Health");
  		listItem->value = BodyHealthIndex;
-@@ -2521,7 +2533,7 @@ bool process_bodyguard_menu(){
+@@ -2521,7 +2535,7 @@ bool process_bodyguard_menu(){
  		toggleItem->toggleValue = &featureBCannotBeHeadshot;
  		menuItems.push_back(toggleItem);
  
@@ -1911,7 +1934,7 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  		listItem->wrap = false;
  		listItem->caption = tr("BodyguardMenu.ShowBodyguardNumber", "Show Bodyguard Number");
  		listItem->value = BodyShowNumbersIndex;
-@@ -2573,6 +2585,7 @@ bool process_bodyguard_menu(){
+@@ -2573,6 +2587,7 @@ bool process_bodyguard_menu(){
  			bodyguardWeaponsToggleInitialized = true;
  		}
  
@@ -1919,41 +1942,44 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..2971abf0f84196fa45c12e5d347ae479
  		draw_generic_menu<int>(menuItems, &activeLineIndexBodyguards, caption, onconfirm_bodyguard_menu, NULL, NULL, bodyguards_main_menu_interrupt);
  	}
  	while(requireRefreshOfBodyguardMainMenu);
-@@ -2651,6 +2664,7 @@ bool onconfirm_bodyguard_menu(MenuItem<int> choice){
+@@ -2651,6 +2666,8 @@ bool onconfirm_bodyguard_menu(MenuItem<int> choice){
  					is_it_n = false;
  				}
  				if (!spawnedENTBodyguards.empty() && b_curr_num > -1 && b_curr_num < spawnedENTBodyguards.size()) {
++					vehicle_seat_change_before_dismiss(spawnedENTBodyguards[b_curr_num]);
 +					bodyguard_drive_before_dismiss(spawnedENTBodyguards[b_curr_num]);
  					if (PED::IS_PED_IN_ANY_VEHICLE(spawnedENTBodyguards[b_curr_num], 0)) TASK::TASK_SMART_FLEE_PED(spawnedENTBodyguards[b_curr_num], PLAYER::PLAYER_PED_ID(), 1000, -1, true, true);
  					ENTITY::SET_ENTITY_INVINCIBLE(spawnedENTBodyguards[b_curr_num], false, FALSE);
  					PED::SET_PED_NEVER_LEAVES_GROUP(spawnedENTBodyguards[b_curr_num], false);
-@@ -2682,6 +2696,7 @@ bool onconfirm_bodyguard_menu(MenuItem<int> choice){
+@@ -2682,6 +2699,7 @@ bool onconfirm_bodyguard_menu(MenuItem<int> choice){
  		}
  		case 4:
  			stop_b = !stop_b;
-+			if (stop_b) cancel_bodyguard_drive("stop-following");
++			if (stop_b) { cancel_vehicle_seat_change("stop-following"); cancel_bodyguard_drive("stop-following"); }
  			if (stop_b) set_status_text(tr("BodyguardMenu.StayPut", "Stay Put"));
  			else set_status_text(tr("BodyguardMenu.Follow", "Follow"));
  			break;
-@@ -2823,6 +2838,7 @@ bool bodyguards_main_menu_interrupt(){
+@@ -2823,6 +2841,8 @@ bool bodyguards_main_menu_interrupt(){
  }
  
  void reset_bodyguards_globals(){
++	cancel_vehicle_seat_change("bodyguard-reset");
 +	cancel_bodyguard_drive("script-reset");
  	activeLineIndexBodyguardBlips = 0;
  	featureBodyBlipNumber = false;
  	featureBodyguardOnMap = false;
 diff --git a/EnhancedNativeTrainer/src/features/drive_to_marker.cpp b/EnhancedNativeTrainer/src/features/drive_to_marker.cpp
-index 4f1050e5885fcd318498b0481ac7f0fe60c8cc3c..7966993a55afa419cd7adf941482ce9896baf270 100644
+index 4f1050e5885fcd318498b0481ac7f0fe60c8cc3c..c205f679f2f2ebe580bd45916f16c71be3845d12 100644
 --- a/EnhancedNativeTrainer/src/features/drive_to_marker.cpp
 +++ b/EnhancedNativeTrainer/src/features/drive_to_marker.cpp
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,6 @@
 +#include "../io/translation.h"
++#include "vehicle_seats.h"
 +#include "bodyguard_drive.h"
  /*
  Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
  http://dev-c.com
-@@ -52,6 +54,24 @@ int TelChauffeur_speed_IndexN = 1;
+@@ -52,6 +55,24 @@ int TelChauffeur_speed_IndexN = 1;
  int TelChauffeur_altitude_Index = 5;
  int TelChauffeur_drivingstyles_Index = 0;
  
@@ -1978,7 +2004,7 @@ index 4f1050e5885fcd318498b0481ac7f0fe60c8cc3c..7966993a55afa419cd7adf941482ce98
  ////////////////////////////////// DRIVE TO MARKER ////////////////////////////////////
  Vector3 get_blip_marker() {
  	static Vector3 zero;
-@@ -77,7 +97,15 @@ Vector3 get_blip_marker() {
+@@ -77,7 +98,18 @@ Vector3 get_blip_marker() {
  
  void drive_to_marker()
  {
@@ -1986,6 +2012,9 @@ index 4f1050e5885fcd318498b0481ac7f0fe60c8cc3c..7966993a55afa419cd7adf941482ce98
 +    Player playerPed = PLAYER::PLAYER_PED_ID();
 +    Vehicle requestedVehicle = PED::GET_VEHICLE_PED_IS_IN(playerPed, false);
 +    Ped requestedDriver = requestedVehicle ? VEHICLE::GET_PED_IN_VEHICLE_SEAT(requestedVehicle, -1, FALSE) : 0;
++    if (vehicle_seat_change_in_vehicle(requestedVehicle)) {
++        set_status_text(tr("VehicleSeats.Busy", "A seat change is already in progress."));return;
++    }
 +    if (bodyguard_drive_conflicts(requestedDriver, requestedVehicle)) {
 +        set_status_text(tr("BodyguardDrive.BodyguardBusy", "Stop bodyguard driving first."));
 +        return;
@@ -2763,15 +2792,24 @@ index 721e5ccf3361277a1b50eb320003fe2540871a0b..0e34a1f6353831b9f9d4c19104684c33
  		for (std::vector<SavedPropSet*>::iterator it = savedSets.begin(); it != savedSets.end(); ++it)
  		{
 diff --git a/EnhancedNativeTrainer/src/features/script.cpp b/EnhancedNativeTrainer/src/features/script.cpp
-index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3eca132b74 100644
+index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692de8ef871a 100644
 --- a/EnhancedNativeTrainer/src/features/script.cpp
 +++ b/EnhancedNativeTrainer/src/features/script.cpp
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +#include "../io/translation.h"
++#include "vehicle_seats.h"
  /*
  Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
  http://dev-c.com
-@@ -1847,7 +1848,7 @@ bool onconfirm_powerpunch_menu(MenuItem<int> choice)
+@@ -896,6 +898,7 @@ void update_features(){
+ 
+ 	update_skin_features();
+ 
++	maintain_vehicle_seat_change();
+ 	update_teleport_features();
+ 
+ 	update_weapon_interior_feature();
+@@ -1847,7 +1850,7 @@ bool onconfirm_powerpunch_menu(MenuItem<int> choice)
  }
  
  void process_powerpunch_menu() {
@@ -2780,7 +2818,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1880,7 +1881,7 @@ void process_powerpunch_menu() {
+@@ -1880,7 +1883,7 @@ void process_powerpunch_menu() {
  	toggleItem->toggleValue = &featurePunchFireWeapons;
  	menuItems.push_back(toggleItem);
  
@@ -2789,7 +2827,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.PowerPunchStrength", "Power Punch Strength");
  	listItem->value = PowerPunchIndex;
-@@ -1896,7 +1897,7 @@ void process_powerpunch_menu() {
+@@ -1896,7 +1899,7 @@ void process_powerpunch_menu() {
  }
  
  bool process_player_life_menu(){
@@ -2798,7 +2836,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  
  	std::vector<MenuItem<int> *> menuItems;
  	MenuItem<int> *item;
-@@ -1918,25 +1919,25 @@ bool process_player_life_menu(){
+@@ -1918,25 +1921,25 @@ bool process_player_life_menu(){
  	item->isLeaf = true;
  	menuItems.push_back(item);
  
@@ -2828,7 +2866,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.CharacterAbilityStats", "Character Ability Stats");
  	listItem->value = current_player_stats.value;
-@@ -1946,7 +1947,7 @@ bool process_player_life_menu(){
+@@ -1946,7 +1949,7 @@ bool process_player_life_menu(){
  }
  
  bool maxwantedlevel_menu() {
@@ -2837,7 +2875,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1960,7 +1961,7 @@ bool maxwantedlevel_menu() {
+@@ -1960,7 +1963,7 @@ bool maxwantedlevel_menu() {
  	toggleItem->toggleValue = &featureWantedLevelFrozen;
  	menuItems.push_back(toggleItem);
  
@@ -2846,7 +2884,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.MaxWantedLevel", "Max Wanted Level");
  	listItem->value = wanted_maxpossible_level.value;
-@@ -2006,7 +2007,7 @@ bool maxwantedlevel_menu() {
+@@ -2006,7 +2009,7 @@ bool maxwantedlevel_menu() {
  }
  
  bool mostwanted_menu() {
@@ -2855,7 +2893,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2020,13 +2021,13 @@ bool mostwanted_menu() {
+@@ -2020,13 +2023,13 @@ bool mostwanted_menu() {
  	toggleItem->toggleValue = &featurePlayerMostWanted;
  	menuItems.push_back(toggleItem);
  
@@ -2871,7 +2909,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.WantedStarsIfSeen", "Wanted Stars If Seen");
  	listItem->value = current_player_mostwanted;
-@@ -2042,7 +2043,7 @@ bool mostwanted_menu() {
+@@ -2042,7 +2045,7 @@ bool mostwanted_menu() {
  }
  
  bool player_movement_speed() {
@@ -2880,7 +2918,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2062,19 +2063,19 @@ bool player_movement_speed() {
+@@ -2062,19 +2065,19 @@ bool player_movement_speed() {
  	toggleItem->toggleValue = &featurePlayerFastRun;
  	menuItems.push_back(toggleItem);
  	
@@ -2903,7 +2941,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.RunningSpeed", "Running Speed:");
  	listItem->value = current_player_movement.value; 
-@@ -2091,7 +2092,7 @@ bool player_movement_speed() {
+@@ -2091,7 +2094,7 @@ bool player_movement_speed() {
  }
  
  bool process_ragdoll_menu() {
@@ -2912,7 +2950,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2099,7 +2100,7 @@ bool process_ragdoll_menu() {
+@@ -2099,7 +2102,7 @@ bool process_ragdoll_menu() {
  
  	int i = 0;
  
@@ -2921,7 +2959,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.NoRagdoll", "No Ragdoll");
  	listItem->value = current_no_ragdoll.value;
-@@ -2111,25 +2112,25 @@ bool process_ragdoll_menu() {
+@@ -2111,25 +2114,25 @@ bool process_ragdoll_menu() {
  	toggleItem->toggleValue = &featureRagdollIfInjured;
  	menuItems.push_back(toggleItem);
  
@@ -2951,7 +2989,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.ShakeCameraIfInjured", "Shake Camera If Injured");
  	listItem->value = feature_shake_injured.value;
-@@ -2139,7 +2140,7 @@ bool process_ragdoll_menu() {
+@@ -2139,7 +2142,7 @@ bool process_ragdoll_menu() {
  }
  
  bool process_player_prison_menu(){
@@ -2960,7 +2998,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2147,7 +2148,7 @@ bool process_player_prison_menu(){
+@@ -2147,7 +2150,7 @@ bool process_player_prison_menu(){
  
  	int i = 0;
  
@@ -2969,7 +3007,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.PlayerImprisonedIf", "Player Imprisoned If");
  	listItem->value = current_player_prison;
-@@ -2159,13 +2160,13 @@ bool process_player_prison_menu(){
+@@ -2159,13 +2162,13 @@ bool process_player_prison_menu(){
  	listItem->value = current_player_escapemoney;
  	menuItems.push_back(listItem);
  
@@ -2985,7 +3023,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.TimeToDischarge", "Time To Discharge");
  	listItem->value = current_player_discharge;
-@@ -2199,7 +2200,7 @@ bool process_player_prison_menu(){
+@@ -2199,7 +2202,7 @@ bool process_player_prison_menu(){
  }
  
  bool process_player_forceshield_menu() {
@@ -2994,7 +3032,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2213,7 +2214,7 @@ bool process_player_forceshield_menu() {
+@@ -2213,7 +2216,7 @@ bool process_player_forceshield_menu() {
  	item->isLeaf = false;
  	menuItems.push_back(item);
  
@@ -3003,7 +3041,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..48d543ee24ce36c3cdff9281bd105a3e
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.PlayerForceShield", "Player Force Shield");
  	listItem->value = current_player_forceshieldN;
-@@ -2288,53 +2289,53 @@ bool onconfirm_player_menu(MenuItem<int> choice){
+@@ -2288,53 +2291,53 @@ bool onconfirm_player_menu(MenuItem<int> choice){
  void process_player_menu(){
  	const int lineCount = 29;
  
@@ -3614,6 +3652,235 @@ index acd65fb69ccdb9899982e2c00e52cf58493e7763..db90ff66cf030dd7195f17ab0b8326b0
 +	return draw_generic_menu<int>(menuItems, &colIndex, tr("MenuText.N0761.C01", "Choose Tire Smoke Color"), onconfirm_smoke_selection, onhighlight_smoke_selection, NULL, vehicle_menu_interrupt);
  }
 \ No newline at end of file
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_seats.cpp b/EnhancedNativeTrainer/src/features/vehicle_seats.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..f23dc8c96205ddf8fad0649e4f8eaead17f92467
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/vehicle_seats.cpp
+@@ -0,0 +1,207 @@
++#include "vehicle_seats.h"
++#include <vector>
++#include "bodyguards.h"
++#include "bodyguard_drive.h"
++#include "drive_to_marker.h"
++#include "../io/translation.h"
++#include "../debug/debuglog.h"
++#include <algorithm>
++#include <cstdint>
++#include <sstream>
++
++extern std::vector<Ped> spawnedENTBodyguards;
++namespace vehicle_seats_local {
++using Tick=std::uint32_t;
++constexpr Tick Limit=1000;
++constexpr Hash LeaveTask=0x1AE73569;
++enum class Stage { Idle, Vacating, MovingPlayer, MovingNPC, Rollback };
++struct Transaction {
++    Stage stage=Stage::Idle;
++    Ped player=0,npc=0;
++    Vehicle vehicle=0;
++    Hash playerModel=0,npcModel=0,vehicleModel=0;
++    int original=-2,target=-2;
++    Tick started=0,rollbackAt=0;
++    bool sent=false,leaveOwned=false,wasGuard=false,rollbackPlayerSent=false,rollbackNpcSent=false;
++};
++Transaction tx;
++bool advancing=false;
++Tick clockNow(){return static_cast<Tick>(MISC::GET_GAME_TIMER());}
++bool identity(Ped p,Hash model){
++    return p && ENTITY::DOES_ENTITY_EXIST(p) && ENTITY::IS_ENTITY_A_PED(p) &&
++        ENTITY::GET_ENTITY_MODEL(p)==model && !PED::IS_PED_DEAD_OR_DYING(p,TRUE);
++}
++bool carValid(){return tx.vehicle && ENTITY::DOES_ENTITY_EXIST(tx.vehicle) && !ENTITY::IS_ENTITY_DEAD(tx.vehicle,FALSE) && ENTITY::GET_ENTITY_MODEL(tx.vehicle)==tx.vehicleModel;}
++bool playerValid(){return PLAYER::PLAYER_PED_ID()==tx.player && identity(tx.player,tx.playerModel) &&
++    PED::GET_VEHICLE_PED_IS_IN(tx.player,FALSE)==tx.vehicle &&
++    (VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.vehicle,tx.original,FALSE)==tx.player ||
++     VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.vehicle,tx.target,FALSE)==tx.player);}
++bool npcValid(){
++    if(!identity(tx.npc,tx.npcModel) || PED::IS_PED_A_PLAYER(tx.npc)) return false;
++    if(tx.wasGuard && std::find(spawnedENTBodyguards.begin(),spawnedENTBodyguards.end(),tx.npc)==spawnedENTBodyguards.end()) return false;
++    Vehicle car=PED::GET_VEHICLE_PED_IS_IN(tx.npc,FALSE);
++    return !car || car==tx.vehicle;
++}
++Ped occupant(int seat){return VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.vehicle,seat,FALSE);}
++bool freeSeat(int seat){return !occupant(seat) && VEHICLE::IS_VEHICLE_SEAT_FREE(tx.vehicle,seat,FALSE);}
++int actualSeat(Ped p,Vehicle car){
++    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(car));
++    for(int seat=-1;seat<count-1;++seat) if(VEHICLE::GET_PED_IN_VEHICLE_SEAT(car,seat,FALSE)==p) return seat;
++    return -2;
++}
++void event(const char* reason){
++    std::ostringstream out;
++    out<<"[vehicle-seats] t="<<clockNow()<<" stage="<<static_cast<int>(tx.stage)<<" event="<<reason
++       <<" player="<<tx.player<<" npc="<<tx.npc<<" vehicle="<<tx.vehicle<<" from="<<tx.original<<" to="<<tx.target;
++    write_text_to_log_file(out.str());
++}
++void cancelOwnedLeave(){
++    if(tx.leaveOwned && carValid() && npcValid()) {
++        int status=TASK::GET_SCRIPT_TASK_STATUS(tx.npc,LeaveTask);
++        if(status==0 || status==1 || status==2) {
++            // No targeted native cancellation exists. Only clear when our
++            // still-associated NPC has the leave task this transaction issued.
++            TASK::CLEAR_PED_TASKS(tx.npc);
++            event("cancel-owned-leave-task");
++        }
++    }
++    tx.leaveOwned=false;
++}
++bool completed(){return carValid() && playerValid() && PED::IS_PED_SITTING_IN_VEHICLE(tx.player,tx.vehicle) && occupant(tx.target)==tx.player &&
++    (!tx.npc || (npcValid() && PED::IS_PED_SITTING_IN_VEHICLE(tx.npc,tx.vehicle) && occupant(tx.original)==tx.npc));}
++void finish(bool success){
++    cancelOwnedLeave();event(success ? "completed" : "failed-or-rolled-back");
++    tx=Transaction{};
++    if(!success) set_status_text(tr("VehicleSeats.Failed","Seat change failed; safe recovery was attempted."));
++}
++void rollback(const char* reason){
++    if(tx.stage==Stage::Idle || tx.stage==Stage::Rollback) return;
++    event(reason);cancelOwnedLeave();tx.stage=Stage::Rollback;tx.rollbackAt=clockNow();
++}
++void rollbackTick(){
++    if(completed()){finish(true);return;}
++    if(!carValid() || !playerValid()){finish(false);return;}
++    int seat=actualSeat(tx.player,tx.vehicle);
++    if(seat!=tx.original && seat!=tx.target){finish(false);return;}
++    if(seat==tx.target) {
++        if(!freeSeat(tx.original)){finish(false);return;}
++        if(!tx.rollbackPlayerSent){tx.rollbackPlayerSent=true;PED::SET_PED_INTO_VEHICLE(tx.player,tx.vehicle,tx.original);}
++        if(occupant(tx.original)!=tx.player) return;
++    }
++    if(!tx.npc){finish(false);return;}
++    if(!npcValid()){finish(false);return;}
++    int npcSeat=actualSeat(tx.npc,tx.vehicle);
++    if(npcSeat==tx.target){finish(false);return;}
++    if(npcSeat!=-2 || !freeSeat(tx.target)){finish(false);return;}
++    if(!tx.rollbackNpcSent){tx.rollbackNpcSent=true;PED::SET_PED_INTO_VEHICLE(tx.npc,tx.vehicle,tx.target);}
++    if(occupant(tx.target)==tx.npc) finish(false);
++}
++void advance(){
++    if(advancing || tx.stage==Stage::Idle)return;
++    advancing=true;
++    // At most the three normal stages and a rollback step in this game frame.
++    for(int step=0;step<4 && tx.stage!=Stage::Idle;++step) {
++        if(completed()){finish(true);break;}
++        if(tx.stage!=Stage::Rollback && (!carValid() || !playerValid() || (tx.npc && !npcValid()))) rollback("identity-or-vehicle-changed");
++        if(tx.stage!=Stage::Rollback && clockNow()-tx.started>=Limit) rollback("operation-timeout");
++        if(tx.stage==Stage::Rollback) {
++            if(clockNow()-tx.rollbackAt>=Limit){finish(false);break;}
++            rollbackTick();break;
++        }
++        if(tx.stage==Stage::Vacating) {
++            if(occupant(tx.original)!=tx.player || (occupant(tx.target) && occupant(tx.target)!=tx.npc)) {rollback("seat-changed");continue;}
++            if(!tx.sent){
++                if(occupant(tx.target)!=tx.npc){rollback("npc-moved-before-vacate");continue;}
++                tx.sent=true;tx.leaveOwned=true;TASK::TASK_LEAVE_VEHICLE(tx.npc,tx.vehicle,16);
++            }
++            if(!freeSeat(tx.target)) break;
++            cancelOwnedLeave();tx.stage=Stage::MovingPlayer;tx.sent=false;event("moving-player");
++        }
++        if(tx.stage==Stage::MovingPlayer) {
++            if(!carValid() || !playerValid() || (tx.npc && !npcValid())) {rollback("identity-before-player-move");continue;}
++            if(occupant(tx.target)!=tx.player){
++                if(occupant(tx.original)!=tx.player || !freeSeat(tx.target)){rollback("player-seat-not-free");continue;}
++                if(!tx.sent){tx.sent=true;PED::SET_PED_INTO_VEHICLE(tx.player,tx.vehicle,tx.target);}
++                if(occupant(tx.target)!=tx.player) break;
++            }
++            if(!tx.npc){if(completed())finish(true);break;}
++            if(!freeSeat(tx.original)){rollback("original-seat-taken");continue;}
++            tx.stage=Stage::MovingNPC;tx.sent=false;event("moving-npc");
++        }
++        if(tx.stage==Stage::MovingNPC) {
++            if(!carValid() || !playerValid() || !npcValid()) {rollback("identity-before-npc-move");continue;}
++            if(occupant(tx.original)==tx.npc && occupant(tx.target)==tx.player) break; // awaiting sitting-state confirmation
++            if(occupant(tx.target)!=tx.player || !freeSeat(tx.original)){rollback("npc-seat-not-free");continue;}
++            if(actualSeat(tx.npc,tx.vehicle)!=-2){rollback("npc-moved-externally");continue;}
++            if(!tx.sent){tx.sent=true;PED::SET_PED_INTO_VEHICLE(tx.npc,tx.vehicle,tx.original);}
++            if(completed())finish(true);
++            break;
++        }
++    }
++    advancing=false;
++}
++}
++
++bool vehicle_seat_change_reserves(Ped p){
++    using namespace vehicle_seats_local;
++    return tx.stage!=Stage::Idle && p==tx.npc && identity(p,tx.npcModel) && !PED::IS_PED_A_PLAYER(p);
++}
++bool vehicle_seat_change_in_vehicle(Vehicle v){
++    return vehicle_seats_local::tx.stage!=vehicle_seats_local::Stage::Idle && v && v==vehicle_seats_local::tx.vehicle;
++}
++bool vehicle_seat_change_keeps_passenger(Ped player,Vehicle vehicle){
++    using namespace vehicle_seats_local;
++    return tx.stage!=Stage::Idle && tx.original>=0 && tx.target>=0 && tx.player==player &&
++        tx.vehicle==vehicle && carValid() && playerValid();
++}
++void maintain_vehicle_seat_change(){vehicle_seats_local::advance();}
++void cancel_vehicle_seat_change(const char* reason){
++    vehicle_seats_local::rollback(reason);vehicle_seats_local::advance();
++}
++void vehicle_seat_change_before_dismiss(Ped p){
++    if(vehicle_seat_change_reserves(p)) cancel_vehicle_seat_change("participant-dismissed");
++}
++void request_vehicle_seat_change(int targetSeat){
++    using namespace vehicle_seats_local;
++    if(tx.stage!=Stage::Idle){set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));return;}
++    Ped player=PLAYER::PLAYER_PED_ID();
++    if(!ENTITY::DOES_ENTITY_EXIST(player) || PED::IS_PED_DEAD_OR_DYING(player,TRUE) || !PED::IS_PED_SITTING_IN_ANY_VEHICLE(player)) {
++        set_status_text(tr("VehicleMenu.PlayerNotInVehicle","Player not in vehicle"));return;
++    }
++    Vehicle car=PED::GET_VEHICLE_PED_IS_IN(player,FALSE);
++    if(!car || !ENTITY::DOES_ENTITY_EXIST(car) || ENTITY::IS_ENTITY_DEAD(car,FALSE)) {
++        set_status_text(tr("VehicleSeats.Invalid","That seat or occupant cannot be exchanged."));return;
++    }
++    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(car));
++    int original=actualSeat(player,car);
++    if(original==targetSeat)return;
++    Ped npc=targetSeat>=-1 && targetSeat<count-1 ? VEHICLE::GET_PED_IN_VEHICLE_SEAT(car,targetSeat,FALSE) : 0;
++    if(original<-1 || targetSeat<-1 || targetSeat>=count-1 ||
++        (npc && (!ENTITY::DOES_ENTITY_EXIST(npc) || !ENTITY::IS_ENTITY_A_PED(npc) || PED::IS_PED_A_PLAYER(npc) ||
++         PED::IS_PED_DEAD_OR_DYING(npc,TRUE) || !PED::IS_PED_SITTING_IN_VEHICLE(npc,car))) ||
++        (!npc && !VEHICLE::IS_VEHICLE_SEAT_FREE(car,targetSeat,FALSE))) {
++        set_status_text(tr("VehicleSeats.Invalid","That seat or occupant cannot be exchanged."));return;
++    }
++    if(chauffeur_conflicts_with_bodyguard_drive(npc,car)) {
++        set_status_text(tr("BodyguardDrive.ChauffeurBusy","End the current chauffeur service first."));return;
++    }
++    tx=Transaction{};tx.player=player;tx.npc=npc;tx.vehicle=car;
++    tx.playerModel=ENTITY::GET_ENTITY_MODEL(player);tx.vehicleModel=ENTITY::GET_ENTITY_MODEL(car);
++    if(npc){tx.npcModel=ENTITY::GET_ENTITY_MODEL(npc);tx.wasGuard=std::find(spawnedENTBodyguards.begin(),spawnedENTBodyguards.end(),npc)!=spawnedENTBodyguards.end();}
++    tx.original=original;tx.target=targetSeat;tx.started=clockNow();tx.stage=npc ? Stage::Vacating : Stage::MovingPlayer;
++    if((targetSeat==-1 || original==-1) && bodyguard_drive_owns_vehicle(car)) cancel_bodyguard_drive("seat-driver-handoff");
++    else if(npc) bodyguard_drive_release_seat_passenger(npc);
++    event("requested");advance();
++}
++void cycle_vehicle_seat(){
++    using namespace vehicle_seats_local;
++    if(tx.stage!=Stage::Idle){request_vehicle_seat_change(-2);return;}
++    Ped player=PLAYER::PLAYER_PED_ID();
++    if(!ENTITY::DOES_ENTITY_EXIST(player) || !PED::IS_PED_SITTING_IN_ANY_VEHICLE(player)) {request_vehicle_seat_change(-2);return;}
++    Vehicle car=PED::GET_VEHICLE_PED_IS_IN(player,FALSE);
++    if(!car || !ENTITY::DOES_ENTITY_EXIST(car))return;
++    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(car));
++    int seat=actualSeat(player,car);
++    if(count<=1 || seat<-1)return;
++    request_vehicle_seat_change(seat==count-2 ? -1 : seat+1);
++}
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_seats.h b/EnhancedNativeTrainer/src/features/vehicle_seats.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c61f7aa70f2d4df7e11e42d6c8d9ad8753dd982
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/vehicle_seats.h
+@@ -0,0 +1,10 @@
++#pragma once
++#include "../../inc/types.h"
++void request_vehicle_seat_change(int targetSeat);
++void cycle_vehicle_seat();
++void maintain_vehicle_seat_change();
++void cancel_vehicle_seat_change(const char* reason);
++void vehicle_seat_change_before_dismiss(Ped ped);
++bool vehicle_seat_change_reserves(Ped ped);
++bool vehicle_seat_change_in_vehicle(Vehicle vehicle);
++bool vehicle_seat_change_keeps_passenger(Ped player, Vehicle vehicle);
 diff --git a/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp b/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp
 index 478e491a83cc617f474c5c70d6a1c6851ca10c8a..c2b83fc56e7ff83739390c5116ac3b057a3cc664 100644
 --- a/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp
@@ -3633,15 +3900,25 @@ index 478e491a83cc617f474c5c70d6a1c6851ca10c8a..c2b83fc56e7ff83739390c5116ac3b05
  
  void reset_veh_weapons_globals()
 diff --git a/EnhancedNativeTrainer/src/features/vehicles.cpp b/EnhancedNativeTrainer/src/features/vehicles.cpp
-index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7d29a9e0d 100644
+index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..77046d2e7b91bd2da36a9a22169c03220b184586 100644
 --- a/EnhancedNativeTrainer/src/features/vehicles.cpp
 +++ b/EnhancedNativeTrainer/src/features/vehicles.cpp
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +#include "../io/translation.h"
++#include "vehicle_seats.h"
  /*
  Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
  http://dev-c.com
-@@ -1222,20 +1223,20 @@ bool onconfirm_vehdoor_menu(MenuItem<int> choice){
+@@ -168,7 +170,7 @@ int lights = -1;
+ Vehicle vehicle_been_used = -1;
+ Vehicle veh_l = -1;
+ 
+-int currseat = -1;
++// Seat hotkey derives its index from the actual occupied seat.
+ 
+ int engine_tick = 0;
+ int engine_secs_passed = 0;
+@@ -1222,20 +1224,20 @@ bool onconfirm_vehdoor_menu(MenuItem<int> choice){
  }
  
  bool process_veh_door_menu(){
@@ -3670,7 +3947,48 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	};
  
  	ToggleMenuItem<int>* toggleItem = new ToggleMenuItem<int>();
-@@ -1421,13 +1422,13 @@ bool process_veh_seat_menu()
+@@ -1376,37 +1378,11 @@ bool process_veh_door_menu(){
+ 	return draw_generic_menu<int>(menuItems, &doorOptionsMenuIndex, caption, onconfirm_vehdoor_menu, NULL, NULL);
+ }
+ 
+-void seat_change_hotkey()
+-{
+-	BOOL bPlayerExists = ENTITY::DOES_ENTITY_EXIST(PLAYER::PLAYER_PED_ID());
+-	Ped playerPed = PLAYER::PLAYER_PED_ID();
+-
+-	if (bPlayerExists && PED::IS_PED_IN_ANY_VEHICLE(playerPed, 0)) {
+-		Vehicle veh = PED::GET_VEHICLE_PED_IS_USING(playerPed);
+-		Hash currHotkeyVehModel = ENTITY::GET_ENTITY_MODEL(veh);
+-		int seats = VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(currHotkeyVehModel);
+-
+-		if (currseat == (seats - 2)) currseat = -2;
+-		currseat = currseat + 1;
+-
+-		PED::SET_PED_INTO_VEHICLE(playerPed, veh, currseat);
+-	}
+-	else {
+-		set_status_text(tr("VehicleMenu.PlayerIsnTInAVehicle", "Player isn't in a vehicle"));
+-	}
+-}
++void seat_change_hotkey() { cycle_vehicle_seat(); }
+ 
+ bool onconfirm_seat_menu(MenuItem<int> choice) {
+-	BOOL bPlayerExists = ENTITY::DOES_ENTITY_EXIST(PLAYER::PLAYER_PED_ID());
+-	Ped playerPed = PLAYER::PLAYER_PED_ID();
+-		
+-	if (bPlayerExists && PED::IS_PED_IN_ANY_VEHICLE(playerPed, 0)) {
+-		Vehicle veh = PED::GET_VEHICLE_PED_IS_USING(playerPed);
+-		int value = choice.value;
+-
+-		PED::SET_PED_INTO_VEHICLE(playerPed, veh, value);
+-	}
+-	return false;
++    request_vehicle_seat_change(choice.value);
++    return false;
+ }
+ 
+ bool process_veh_seat_menu() 
+@@ -1421,13 +1397,13 @@ bool process_veh_seat_menu()
  		int maxSeats = VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(currVehModel);
  
  		std::vector<std::string> SEAT_NAMES = {
@@ -3687,7 +4005,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  
  			MenuItem<int> *item = new MenuItem<int>();
  			item->value = i - 1;
-@@ -1440,7 +1441,7 @@ bool process_veh_seat_menu()
+@@ -1440,7 +1416,7 @@ bool process_veh_seat_menu()
  		set_status_text(tr("VehicleMenu.PlayerNotInVehicle", "Player not in vehicle"));
  	}
  
@@ -3696,7 +4014,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  }
  
  bool onconfirm_colours_menu(MenuItem<int> choice)
-@@ -1459,7 +1460,7 @@ bool onconfirm_speed_menu(MenuItem<int> choice)
+@@ -1459,7 +1435,7 @@ bool onconfirm_speed_menu(MenuItem<int> choice)
  }
  
  void process_speed_menu(){
@@ -3705,7 +4023,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  
  	std::vector<MenuItem<int>*> menuItems;
  
-@@ -1504,7 +1505,7 @@ void process_speed_menu(){
+@@ -1504,7 +1480,7 @@ void process_speed_menu(){
  	listItem->value = SpeedSizeIndex;
  	menuItems.push_back(listItem);
  
@@ -3714,7 +4032,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.Position", "Position:");
  	listItem->value = SpeedPositionIndexN;
-@@ -1519,7 +1520,7 @@ bool onconfirm_visualize_menu(MenuItem<int> choice)
+@@ -1519,7 +1495,7 @@ bool onconfirm_visualize_menu(MenuItem<int> choice)
  }
  
  void process_visualize_menu() {
@@ -3723,7 +4041,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1527,7 +1528,7 @@ void process_visualize_menu() {
+@@ -1527,7 +1503,7 @@ void process_visualize_menu() {
  
  	int i = 0;
  
@@ -3732,7 +4050,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.EnableIndicators", "Enable Indicators");
  	listItem->value = turnSignalsIndex;
-@@ -1539,7 +1540,7 @@ void process_visualize_menu() {
+@@ -1539,7 +1515,7 @@ void process_visualize_menu() {
  	listItem->value = turnSignalsAngleIndex;
  	menuItems.push_back(listItem);
  
@@ -3741,7 +4059,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.TurnIndicatorsOffIfAcceleratedForSec", "Turn Indicators Off If Accelerated For (sec)");
  	listItem->value = turnSignalsAccelerationIndex;
-@@ -1551,13 +1552,13 @@ void process_visualize_menu() {
+@@ -1551,13 +1527,13 @@ void process_visualize_menu() {
  	toggleItem->toggleValue = &featureHazards;
  	menuItems.push_back(toggleItem);
  
@@ -3757,7 +4075,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.N3DVector", "3D Vector");
  	listItem->value = VisLight3dIndex;
-@@ -1584,25 +1585,25 @@ bool onconfirm_speedlimit_menu(MenuItem<int> choice)
+@@ -1584,25 +1560,25 @@ bool onconfirm_speedlimit_menu(MenuItem<int> choice)
  }
  
  void process_speedlimit_menu() {
@@ -3787,7 +4105,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.CountryAutoSpeedLimit", "Country Auto Speed Limit");
  	listItem->value = speedCountryLimiterIndex;
-@@ -1617,32 +1618,32 @@ bool onconfirm_fuel_colour_menu(MenuItem<int> choice)
+@@ -1617,32 +1593,32 @@ bool onconfirm_fuel_colour_menu(MenuItem<int> choice)
  }
  
  bool process_fuel_colour_menu(){
@@ -3825,7 +4143,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  }
  
  bool onconfirm_enginedegrade_menu(MenuItem<int> choice)
-@@ -1651,7 +1652,7 @@ bool onconfirm_enginedegrade_menu(MenuItem<int> choice)
+@@ -1651,7 +1627,7 @@ bool onconfirm_enginedegrade_menu(MenuItem<int> choice)
  }
  
  void process_engine_degrade_menu() {
@@ -3834,7 +4152,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1677,31 +1678,31 @@ void process_engine_degrade_menu() {
+@@ -1677,31 +1653,31 @@ void process_engine_degrade_menu() {
  	toggleItem->toggleValue = &featureLimpMode;
  	menuItems.push_back(toggleItem);
  
@@ -3871,7 +4189,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.HeliEngineHealthMin", "Heli Engine Health (Min %)");
  	listItem->value = HeliEngineHealthIndexN;
-@@ -1737,7 +1738,7 @@ void process_engine_degrade_menu() {
+@@ -1737,7 +1713,7 @@ void process_engine_degrade_menu() {
  	listItem->value = HeliEngineDegradeIndex;
  	menuItems.push_back(listItem);
  
@@ -3880,7 +4198,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.EngineRecoverySpeedPerMinute", "Engine Recovery Speed (% Per Minute)");
  	listItem->value = RestorationSpeedIndexN;
-@@ -1752,7 +1753,7 @@ bool onconfirm_routineofringer_menu(MenuItem<int> choice)
+@@ -1752,7 +1728,7 @@ bool onconfirm_routineofringer_menu(MenuItem<int> choice)
  }
  
  void process_routine_of_ringer_menu() {
@@ -3889,7 +4207,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem* listItem;
-@@ -1766,7 +1767,7 @@ void process_routine_of_ringer_menu() {
+@@ -1766,7 +1742,7 @@ void process_routine_of_ringer_menu() {
  	toggleItem->toggleValue = &featureRoutineOfRinger;
  	menuItems.push_back(toggleItem);
  	
@@ -3898,7 +4216,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.ThiefSkills", "Thief Skills");
  	listItem->value = RingerSkillIndex;
-@@ -1814,13 +1815,13 @@ void process_routine_of_ringer_menu() {
+@@ -1814,13 +1790,13 @@ void process_routine_of_ringer_menu() {
  	listItem->value = RingerCallCopSecIndex;
  	menuItems.push_back(listItem);
  
@@ -3914,7 +4232,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.PoliceResponseForGTA", "Police Response For GTA");
  	listItem->value = RingerDragOutIndex;
-@@ -1871,7 +1872,7 @@ void DrawSprite(char * Streamedtexture, char * textureName, float x, float y, fl
+@@ -1871,7 +1847,7 @@ void DrawSprite(char * Streamedtexture, char * textureName, float x, float y, fl
  }
  
  void process_fuel_menu(){
@@ -3923,7 +4241,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  
  	std::vector<MenuItem<int>*> menuItems;
  	MenuItem<int> *item;
-@@ -1886,43 +1887,43 @@ void process_fuel_menu(){
+@@ -1886,43 +1862,43 @@ void process_fuel_menu(){
  	toggleItem->toggleValue = &featureFuel;
  	menuItems.push_back(toggleItem);
  
@@ -3974,7 +4292,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.HeliFuelConsumption", "Heli Fuel Consumption");
  	listItem->value = HeliConsumptionIndex;
-@@ -1934,13 +1935,13 @@ void process_fuel_menu(){
+@@ -1934,13 +1910,13 @@ void process_fuel_menu(){
  	listItem->value = RefuelingSpeedIndex;
  	menuItems.push_back(listItem);
  
@@ -3990,7 +4308,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.JerryCanFuelPrice", "Jerry Can Fuel Price");
  	listItem->value = JerrycanPriceIndex;
-@@ -1958,13 +1959,13 @@ void process_fuel_menu(){
+@@ -1958,13 +1934,13 @@ void process_fuel_menu(){
  	listItem->value = Random2Index;
  	menuItems.push_back(listItem);
  
@@ -4006,7 +4324,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.FuelBarBackgroundOpacity", "Fuel Bar Background Opacity");
  	listItem->value = FuelBackground_Opacity_IndexN;
-@@ -2055,7 +2056,7 @@ bool onconfirm_vehicle_remember_menu(MenuItem<int> choice)
+@@ -2055,7 +2031,7 @@ bool onconfirm_vehicle_remember_menu(MenuItem<int> choice)
  }
  
  void process_remember_vehicles_menu() {
@@ -4015,7 +4333,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  
  	std::vector<MenuItem<int>*> menuItems;
  	MenuItem<int> *item;
-@@ -2070,7 +2071,7 @@ void process_remember_vehicles_menu() {
+@@ -2070,7 +2046,7 @@ void process_remember_vehicles_menu() {
  	toggleItem->toggleValue = &featureRememberVehicles;
  	menuItems.push_back(toggleItem);
  
@@ -4024,7 +4342,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.NumberOfVehiclesToTrack", "Number Of Vehicles To Track");
  	listItem->value = VehRememberIndex;
-@@ -2088,19 +2089,19 @@ void process_remember_vehicles_menu() {
+@@ -2088,19 +2064,19 @@ void process_remember_vehicles_menu() {
  	listItem->value = VehBlipSizeIndex;
  	menuItems.push_back(listItem);
  
@@ -4047,7 +4365,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.BlipFlashing", "Blip Flashing");
  	listItem->value = VehBlipFlashIndex;
-@@ -2151,7 +2152,7 @@ bool onconfirm_road_laws_menu(MenuItem<int> choice)
+@@ -2151,7 +2127,7 @@ bool onconfirm_road_laws_menu(MenuItem<int> choice)
  }
  
  void process_road_laws_menu(){
@@ -4056,7 +4374,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2177,7 +2178,7 @@ void process_road_laws_menu(){
+@@ -2177,7 +2153,7 @@ void process_road_laws_menu(){
  	listItem->value = PirsuitRangeIndexN;
  	menuItems.push_back(listItem);
  
@@ -4065,7 +4383,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.WantedLevelForEvadingArrest", "Wanted Level For Evading Arrest");
  	listItem->value = StarsPunishIndex;
-@@ -2213,13 +2214,13 @@ void process_road_laws_menu(){
+@@ -2213,13 +2189,13 @@ void process_road_laws_menu(){
  	toggleItem->toggleValue = &featureCopsUseRadio;
  	menuItems.push_back(toggleItem);
  
@@ -4081,7 +4399,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.SpeedingOnFreeway", "Speeding On Freeway");
  	listItem->value = SpeedingSpeedwayIndex;
-@@ -2368,7 +2369,7 @@ void onconfirm_veh_carthief(MenuItem<int> choice){
+@@ -2368,7 +2344,7 @@ void onconfirm_veh_carthief(MenuItem<int> choice){
  }
  
  void process_veh_menu(){
@@ -4090,7 +4408,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  
  	std::vector<MenuItem<int>*> menuItems;
  	MenuItem<int> *item;
-@@ -2427,26 +2428,26 @@ void process_veh_menu(){
+@@ -2427,26 +2403,26 @@ void process_veh_menu(){
  	item->onConfirmFunction = onconfirm_veh_mods;
  	menuItems.push_back(item);
  
@@ -4121,7 +4439,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.Nitrous", "Nitrous");
  	listItem->value = NitrousIndex;
-@@ -2458,13 +2459,13 @@ void process_veh_menu(){
+@@ -2458,13 +2434,13 @@ void process_veh_menu(){
  	listItem->value = NitrousPowerIndex;
  	menuItems.push_back(listItem);
  
@@ -4137,7 +4455,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.VehicleForceShield", "Vehicle Force Shield");
  	listItem->value = VehMassMultIndex;
-@@ -2490,26 +2491,26 @@ void process_veh_menu(){
+@@ -2490,26 +2466,26 @@ void process_veh_menu(){
  	item->onConfirmFunction = onconfirm_veh_speedlimiter;
  	menuItems.push_back(item);
  
@@ -4168,7 +4486,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.VehicleInvincibility", "Vehicle Invincibility");
  	listItem->value = VehInvincibilityIndex;
-@@ -2559,13 +2560,13 @@ void process_veh_menu(){
+@@ -2559,13 +2535,13 @@ void process_veh_menu(){
  	menuItems.push_back(toggleItem);
  
  	// --- Engine & fuel ---
@@ -4184,7 +4502,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.ShutEngineAfterS", "Shut Engine After (s)");
  	listItem->value = AutoShutEngineIndex;
-@@ -2606,7 +2607,7 @@ void process_veh_menu(){
+@@ -2606,7 +2582,7 @@ void process_veh_menu(){
  	item->onConfirmFunction = onconfirm_veh_seats;
  	menuItems.push_back(item);
  
@@ -4193,7 +4511,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.AutolockDriverDoorAt", "Autolock Driver Door At");
  	listItem->value = DoorAutolockIndex;
-@@ -2625,7 +2626,7 @@ void process_veh_menu(){
+@@ -2625,7 +2601,7 @@ void process_veh_menu(){
  	menuItems.push_back(toggleItem);
  
  	// --- Lights & visuals ---
@@ -4202,7 +4520,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.VehicleLightsOffByDefault", "Vehicle Lights Off By Default");
  	listItem->value = lightsOffIndex;
-@@ -2697,7 +2698,7 @@ void process_veh_menu(){
+@@ -2697,7 +2673,7 @@ void process_veh_menu(){
  	toggleItem->toggleValue = &featureMileage;
  	menuItems.push_back(toggleItem);
  
@@ -4211,7 +4529,24 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	listItem->wrap = false;
  	listItem->caption = tr("VehicleMenu.VehicleNeverGetsDirty", "Vehicle Never Gets Dirty");
  	listItem->value = featureNeverDirty;
-@@ -5045,7 +5046,7 @@ bool process_carspawn_menu() {
+@@ -3026,7 +3002,7 @@ void update_vehicle_features(BOOL bPlayerExists, Ped playerPed){
+ 	}
+ 
+ 	// Hotkey for Seats
+-	if (!PED::IS_PED_IN_ANY_VEHICLE(playerPed, 0)) currseat = -1;
++	// Seat transaction advances from the central per-frame maintenance entry.
+ 
+ 	// No Helmet 
+ 	if (bPlayerExists){
+@@ -4835,6 +4811,7 @@ void vehicle_flip()
+ }
+ 
+ void reset_vehicle_globals() {
++	cancel_vehicle_seat_change("vehicle-reset");
+ 	activeLineIndexSpeed = 0;
+ 	activeLineIndexVisualize = 0;
+ 	activeLineIndexSpeedlimit = 0;
+@@ -5045,7 +5022,7 @@ bool process_carspawn_menu() {
  	item->value = -3;
  	menuItems.push_back(item);
  
@@ -4220,7 +4555,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  }
  
  //Gets the user's selection and requests it to be spawned
-@@ -5105,7 +5106,7 @@ static std::string disambiguate_variant_caption(const char* rawModelName, const
+@@ -5105,7 +5082,7 @@ static std::string disambiguate_variant_caption(const char* rawModelName, const
  	for (const auto& [prefix, label] : VARIANT_NAME_PREFIXES)
  	{
  		if (_strnicmp(rawModelName, prefix.c_str(), prefix.size()) == 0 && caption.find(label) == std::string::npos)
@@ -4229,7 +4564,7 @@ index 2fc4f296c831ee55ebd5e4da8929bfc572b37934..4b15f3228b8074a591fd44d95539c0a7
  	}
  	return caption;
  }
-@@ -5800,7 +5801,7 @@ bool process_savedveh_menu(){
+@@ -5800,7 +5777,7 @@ bool process_savedveh_menu(){
  
  		sort_menu_items_pinned(menuItems);
  

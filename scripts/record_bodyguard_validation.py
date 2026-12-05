@@ -29,6 +29,7 @@ def main():
     assert sha(ROOT/'patches/menu-localization.patch')==repro['patch_sha256']
     sdk=read('build/bodyguard-sdk.json')
     assert sdk['status']=='passed' and sdk['source_sha256']==sha(ROOT/'build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp')
+    for name,expected in sdk['files'].items(): assert sha(ROOT/name)==expected, 'Stale SDK receipt: '+name
     build=dict(status='not_run',reason='user_requested_no_new_asi',configuration='Release',platform='x64')
     if not args.source_only:
         asi = ROOT/'build/source/EnhancedNativeTrainer/bin/Release/EnhancedNativeTrainer.asi'
@@ -49,16 +50,16 @@ def main():
                    asi=str(asi.relative_to(ROOT)).replace('\\','/'),bytes=len(payload),sha256=sha(asi),
                    log_sha256=sha(ROOT/'build/localized-build.log'))
     report = dict(
-        feature='ENT bodyguard driving', revision_base='daf93896113be809506b9216201cfd0fb7b6995c', fixed_issues=['P11-B','P11-C','P11-E'], status='offline_verified_in_game_pending',
+        feature='ENT vehicle seat exchange with frozen P11 integration', revision_base='dd14989f5da4960240fb57da709e2d619b06ee75', fixed_issues=['vehicle-seat-exchange'], status='offline_verified_in_game_pending',
         recorded_at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),
         branch=subprocess.check_output(['git','-C',str(ROOT),'branch','--show-current'],text=True).strip(),
         localization_base='d590d305933c7d68698c5cdb6827193428780919',upstream_commit=repro['upstream_commit'],
         build=build,sdk_syntax_check=sdk,
         static_validation=static,translation_test=loader,bodyguard_controller_test=driving,reproducibility=repro,
-        translation_keys=static['ini_keys'],bodyguard_translation_keys=24,
+        translation_keys=static['ini_keys'],bodyguard_translation_keys=24,seat_translation_keys=3,
         game_validation='not_run',tour_points_in_game_verified=0,tour_points_total=12,
         game_installation_modified=False,release_package_created=False,remote_pushed=False,
-        pending=['P11 masks, obstacle geometry, physical escape, local road candidates and driver property fallback in game', 'P09 attachment versus execution versus visible fire; deferred to game testing', 'P02 native combat perception, including a lone driver and unreturned attacks', 'P05 complex loop detection deferred', 'in-game road reachability for all 12 points','two complete observed tour rounds',
+        pending=['seat swaps on Enhanced, animations, delayed native effects and best-effort rollback S01-S11', 'P11 masks, obstacle geometry, physical escape, local road candidates and driver property fallback in game', 'P09 attachment versus execution versus visible fire; deferred to game testing', 'P02 native combat perception, including a lone driver and unreturned attacks', 'P05 complex loop detection deferred', 'in-game road reachability for all 12 points','two complete observed tour rounds',
                  'driver and passenger firing compatibility','smooth stopping and continuous leg transitions',
                  'real keyboard/controller/menu behavior','in-game invalidation and both chauffeur conflict orders'])
     path = ROOT/'validation/bodyguard-driving-report.json'

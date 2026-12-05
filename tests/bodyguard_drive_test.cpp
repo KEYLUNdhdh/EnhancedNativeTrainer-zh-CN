@@ -31,7 +31,7 @@ template<class T> struct MenuItem {
 using namespace bodyguard_drive;
 namespace fake {
 struct Actor {
-    bool exists=true, dead=false, human=true, armed=true;
+    bool exists=true, dead=false, human=true, armed=true, otherPlayer=false, sitting=true;
     float ability=0.25f, aggression=0.3f;
     Hash model=123;
     Vehicle car=10;
@@ -62,6 +62,13 @@ int player=1, navCalls=0, wanderCalls=0, stops=0, shots=0, clears=0, styleChange
 unsigned random=0;
 int abilityWrites=0, aggressionWrites=0, probeStarts=0, probePolls=0;
 std::map<int,bool> pendingProbes;
+struct SeatOp { Ped ped; Vehicle car; int seat; int remaining; bool leave; };
+std::vector<SeatOp> seatQueue, seatCalls;
+int leaveDelay=0, enterDelay=0, seats=4, leaveCalls=0;
+bool leaveFails=false, playerEnterFails=false, invalidateNpcOnPlayerMove=false;
+int npcFailureSeat=-99;
+
+
 std::vector<Vector3> targets;
 std::vector<std::string> logs, messages;
 Actor& a(int p){return actors[p];}
@@ -83,6 +90,7 @@ Hash GET_HASH_KEY(const char*){return 999;}
 bool GET_GROUND_Z_FOR_3D_COORD(float,float,float,float*,bool,bool){return false;}
 }
 namespace ENTITY {
+bool IS_ENTITY_DEAD(Entity p,bool){return fake::a(p).dead;}
 Vector3 GET_ENTITY_FORWARD_VECTOR(Entity){return {0,1,0};}
 bool DOES_ENTITY_EXIST(Entity p){return fake::exists(p);}
 Hash GET_ENTITY_MODEL(Entity p){return fake::a(p).model;}
@@ -91,11 +99,22 @@ bool IS_ENTITY_A_PED(Entity p){return p!=10 && fake::exists(p);}
 float GET_ENTITY_SPEED(Entity){return fake::speed;}
 }
 namespace PED {
+bool IS_PED_A_PLAYER(Ped p){return p==fake::player || fake::a(p).otherPlayer;}
+void SET_PED_INTO_VEHICLE(Ped p,Vehicle car,int seat){
+    for(const auto& entry:fake::actors) if(entry.first!=p && entry.first!=10 && entry.second.exists && entry.second.car==car && entry.second.seat==seat)
+        throw std::runtime_error("Native insertion into occupied seat");
+    fake::seatCalls.push_back({p,car,seat,fake::enterDelay,false});
+    if((p==fake::player && fake::playerEnterFails) || (p!=fake::player && seat==fake::npcFailureSeat))return;
+    if(fake::enterDelay){fake::seatQueue.push_back({p,car,seat,fake::enterDelay,false});return;}
+    fake::a(p).car=car;fake::a(p).seat=seat;
+    if(p==fake::player && fake::invalidateNpcOnPlayerMove)fake::a(3).dead=true;
+}
+
 void SET_DRIVER_ABILITY(Ped p,float v){++fake::abilityWrites;fake::a(p).ability=v;}
 void SET_DRIVER_AGGRESSIVENESS(Ped p,float v){++fake::aggressionWrites;fake::a(p).aggression=v;}
 bool IS_PED_DEAD_OR_DYING(Ped p,bool){return fake::a(p).dead;}
 bool IS_PED_HUMAN(Ped p){return fake::a(p).human;}
-bool IS_PED_SITTING_IN_VEHICLE(Ped p,Vehicle v){return fake::a(p).car==v;}
+bool IS_PED_SITTING_IN_VEHICLE(Ped p,Vehicle v){return fake::a(p).car==v && fake::a(p).sitting;}
 bool IS_PED_SITTING_IN_ANY_VEHICLE(Ped p){return fake::a(p).car!=0;}
 Vehicle GET_VEHICLE_PED_IS_IN(Ped p,bool){return fake::a(p).car;}
 bool GET_PED_CONFIG_FLAG(Ped p,int f,bool){return fake::a(p).flags[f];}
@@ -110,10 +129,13 @@ bool IS_PED_SHOOTING(Ped){return false;}
 int GET_PED_ACCURACY(Ped){return 60;}
 }
 namespace VEHICLE {
+int GET_VEHICLE_MODEL_NUMBER_OF_SEATS(Hash){return fake::seats;}
+
 Ped GET_PED_IN_VEHICLE_SEAT(Vehicle v,int seat,bool){
     for(const auto& p:fake::actors) if(p.first!=10 && p.second.exists && p.second.car==v && p.second.seat==seat) return p.first;
     return 0;
 }
+bool IS_VEHICLE_SEAT_FREE(Vehicle v,int seat,bool){return GET_PED_IN_VEHICLE_SEAT(v,seat,FALSE)==0;}
 bool IS_VEHICLE_DRIVEABLE(Vehicle,bool){return fake::driveable;}
 bool IS_THIS_MODEL_A_CAR(Hash){return fake::carModel;}
 int GET_VEHICLE_MAX_NUMBER_OF_PASSENGERS(Vehicle){return 3;}
@@ -164,12 +186,25 @@ namespace STREAMING { void REQUEST_COLLISION_AT_COORD(float,float,float){} }
 namespace WEAPON { bool IS_PED_ARMED(Ped p,int){return fake::a(p).armed;} }
 namespace PAD { bool IS_DISABLED_CONTROL_PRESSED(int,int){return fake::held;} }
 namespace TASK {
+void TASK_LEAVE_VEHICLE(Ped p,Vehicle car,int flags){
+    if(flags!=16 || p==fake::player)throw std::runtime_error("Unexpected exit operation");
+    ++fake::leaveCalls;fake::seatCalls.push_back({p,car,-2,fake::leaveDelay,true});
+    fake::a(p).taskHash=0x1AE73569;fake::a(p).task=1;
+    if(fake::leaveFails)return;
+    if(fake::leaveDelay){fake::seatQueue.push_back({p,car,-2,fake::leaveDelay,true});return;}
+    fake::a(p).car=0;fake::a(p).seat=-2;
+}
+
 int GET_SCRIPT_TASK_STATUS(Ped p,Hash hash){
     const auto& a=fake::a(p);
     if(hash==AnyTask) return a.task;
     return hash==a.taskHash?a.task:7;
 }
-void CLEAR_PED_TASKS(Ped p){++fake::clears;fake::a(p).task=3;fake::a(p).taskHash=0;}
+void CLEAR_PED_TASKS(Ped p){
+    for(auto it=fake::seatQueue.begin();it!=fake::seatQueue.end();) {
+        if(it->ped==p && it->leave)it=fake::seatQueue.erase(it);else ++it;
+    }
+    ++fake::clears;fake::a(p).task=3;fake::a(p).taskHash=0;}
 bool IS_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(Ped p){return fake::a(p).attached;}
 void CLEAR_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(Ped p){fake::a(p).attached=false;}
 void TASK_VEHICLE_MISSION(Ped p,Vehicle,Vehicle,int mission,float,int,float,float,bool){
@@ -191,11 +226,23 @@ void TASK_DRIVE_BY(Ped p,Ped,Vehicle,float,float,float,float,int,bool underneath
     else {fake::a(p).taskHash=DriveByTask;fake::a(p).task=1;}
 }
 }
+void request_vehicle_seat_change(int);
+void cycle_vehicle_seat();
+void maintain_vehicle_seat_change();
+void cancel_vehicle_seat_change(const char*);
+void vehicle_seat_change_before_dismiss(Ped);
+bool vehicle_seat_change_reserves(Ped);
+bool vehicle_seat_change_in_vehicle(Vehicle);
+bool vehicle_seat_change_keeps_passenger(Ped,Vehicle);
 #include "bodyguard_drive_under_test.cpp"
+#include "vehicle_seats_under_test.cpp"
 
 int checks=0;
 #define CHECK(x) do { ++checks; if(!(x)) throw std::runtime_error(std::string(__func__)+":"+std::to_string(__LINE__)+": " #x); } while(false)
 void setup(Mode mode=Mode::Destination) {
+    vehicle_seats_local::tx=vehicle_seats_local::Transaction{};vehicle_seats_local::advancing=false;
+    fake::seatQueue.clear();fake::seatCalls.clear();fake::leaveDelay=fake::enterDelay=fake::leaveCalls=0;
+    fake::seats=4;fake::leaveFails=fake::playerEnterFails=fake::invalidateNpcOnPlayerMove=false;fake::npcFailureSeat=-99;
     probe=ProbeManager{};sessionSerial=0;probeEpoch=0;
     fake::pendingProbes.clear();fake::probeStarts=fake::probePolls=fake::abilityWrites=fake::aggressionWrites=0;
     session=Session{}; selected=mode; selectionInitialized=false; confirmLatched=false;
@@ -591,6 +638,112 @@ void cacheProbeAndRiskTests(){
     CHECK(session.verifiedThreat==0);CHECK(!session.risk.aggressive);CHECK(fake::shots==0);
     fake::wanted=1;tick();CHECK(session.risk.aggressive);CHECK(fake::shots==0);
 }
+void seatEngineFrame(){
+    for(auto it=fake::seatQueue.begin();it!=fake::seatQueue.end();) {
+        if(--it->remaining>0){++it;continue;}
+        auto op=*it;it=fake::seatQueue.erase(it);
+        if(!fake::exists(op.ped) || !fake::exists(op.car))continue;
+        if(op.leave){fake::a(op.ped).car=0;fake::a(op.ped).seat=-2;}
+        else if(VEHICLE::IS_VEHICLE_SEAT_FREE(op.car,op.seat,FALSE)){
+            fake::a(op.ped).car=op.car;fake::a(op.ped).seat=op.seat;
+        }
+    }
+}
+void seatFrame(Tick delta=100){fake::time+=delta;seatEngineFrame();maintain_vehicle_seat_change();maintain_bodyguard_drive();}
+void seatsAt(int playerSeat,int npcSeat){CHECK(fake::a(1).seat==playerSeat);CHECK(fake::a(3).seat==npcSeat);}
+void seatTests(){
+    using vehicle_seats_local::Stage;
+    // S01, S02, S03: no-op / empty / full / ordinary NPC / registered guard.
+    setup();request_vehicle_seat_change(0);request_vehicle_seat_change(-2);request_vehicle_seat_change(3);
+    CHECK(fake::seatCalls.empty());request_vehicle_seat_change(2);CHECK(fake::a(1).seat==2);CHECK(fake::seatCalls.size()==1);
+    setup();fake::seats=1;fake::a(1).seat=-1;fake::a(2).car=0;fake::a(3).car=0;cycle_vehicle_seat();CHECK(fake::seatCalls.empty());
+    setup();fake::a(4).seat=2;spawnedENTBodyguards={2};request_vehicle_seat_change(1);seatsAt(1,0);
+    CHECK(fake::a(2).seat==-1);CHECK(fake::a(4).seat==2);CHECK(fake::leaveCalls==1);
+    CHECK(fake::seatCalls.size()==3);CHECK(vehicle_seats_local::tx.stage==Stage::Idle);
+    for(const auto& op:fake::seatCalls)CHECK(op.leave || op.seat==0 || op.seat==1);
+    setup();request_vehicle_seat_change(1);seatsAt(1,0);CHECK(registered(3));
+    setup();fake::a(3).otherPlayer=true;request_vehicle_seat_change(1);CHECK(fake::seatCalls.empty());
+    setup();fake::a(3).dead=true;request_vehicle_seat_change(1);CHECK(fake::seatCalls.empty());
+    setup();fake::legacyBusy=true;request_vehicle_seat_change(-1);CHECK(fake::seatCalls.empty());
+    // S04: all three native effects may be delayed, no repeated phase dispatch.
+    setup();fake::leaveDelay=3;fake::enterDelay=2;request_vehicle_seat_change(1);
+    CHECK(vehicle_seat_change_reserves(3));CHECK(bodyguard_drive_controls(3));
+    request_vehicle_seat_change(2);CHECK(fake::leaveCalls==1);
+    for(int i=0;i<7;++i)seatFrame();seatsAt(1,0);CHECK(fake::seatCalls.size()==3);
+    CHECK(!vehicle_seat_change_reserves(3));CHECK(vehicle_seats_local::tx.stage==Stage::Idle);
+    setup();fake::enterDelay=1;request_vehicle_seat_change(1);fake::a(3).sitting=false;
+    seatFrame();seatFrame();CHECK(vehicle_seats_local::tx.stage==Stage::MovingNPC);
+    fake::a(3).sitting=true;seatFrame();CHECK(vehicle_seats_local::tx.stage==Stage::Idle);seatsAt(1,0);
+    // S05: independent failures and bounded rollback.
+    setup();fake::leaveFails=true;request_vehicle_seat_change(1);seatFrame(1000);seatsAt(0,1);
+    CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(fake::leaveCalls==1);CHECK(fake::clears==1);
+    setup();fake::playerEnterFails=true;request_vehicle_seat_change(1);seatFrame(1000);seatsAt(0,1);CHECK(fake::seatCalls.size()==3);
+    setup();fake::npcFailureSeat=0;request_vehicle_seat_change(1);seatFrame(1000);seatsAt(0,1);CHECK(fake::seatCalls.size()==5);
+    setup();fake::npcFailureSeat=0;request_vehicle_seat_change(1);fake::npcFailureSeat=1;seatFrame(1000);
+    CHECK(vehicle_seats_local::tx.stage==Stage::Rollback);seatFrame(1000);CHECK(vehicle_seats_local::tx.stage==Stage::Idle);
+    CHECK(fake::a(1).seat==0);CHECK(fake::a(3).car==0);
+    // S06: never insert into a third party's seat; identity changes cannot redirect recovery.
+    setup();fake::leaveDelay=1;request_vehicle_seat_change(1);seatEngineFrame();fake::a(4).seat=1;maintain_vehicle_seat_change();
+    CHECK(fake::a(4).seat==1);CHECK(fake::a(1).seat==0);CHECK(fake::seatCalls.size()==1);
+    setup();fake::enterDelay=1;request_vehicle_seat_change(1);seatEngineFrame();fake::a(4).seat=0;maintain_vehicle_seat_change();
+    CHECK(fake::a(4).seat==0);CHECK(fake::seatCalls.size()==2);CHECK(vehicle_seats_local::tx.stage==Stage::Idle);
+    for(int fault=0;fault<8;++fault){
+        setup();fake::leaveDelay=20;request_vehicle_seat_change(1);
+        if(fault==0)fake::a(3).model=456;
+        if(fault==1)fake::a(3).car=11;
+        if(fault==2)fake::a(10).exists=false;
+        if(fault==3)fake::player=5;
+        if(fault==4)fake::a(1).car=0;
+        if(fault==5)fake::a(3).dead=true;
+        if(fault==6)spawnedENTBodyguards={2};
+        if(fault==7)fake::a(10).dead=true;
+        seatFrame();CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(fake::seatCalls.size()==1);
+    }
+    setup();fake::invalidateNpcOnPlayerMove=true;request_vehicle_seat_change(1);
+    CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(fake::a(1).seat==0);
+    for(const auto& op:fake::seatCalls)CHECK(op.leave || op.ped==1);
+    // S07: menu-equivalent request then hotkey cycles actual seat, including occupied driver seat.
+    setup();request_vehicle_seat_change(1);cycle_vehicle_seat();CHECK(fake::a(1).seat==2);
+    cycle_vehicle_seat();CHECK(fake::a(1).seat==-1);CHECK(fake::a(2).seat==2);
+    CHECK(fake::navCalls==0);cycle_vehicle_seat();CHECK(fake::a(1).seat==0);CHECK(fake::a(3).seat==-1);
+    // S08: P11 driver handoff cancels officially, even if swap later fails.
+    begin();request_vehicle_seat_change(-1);CHECK(session.phase==Phase::Idle);CHECK(fake::stops==1);
+    CHECK(fake::a(1).seat==-1);CHECK(fake::a(2).seat==0);int nav=fake::navCalls;tick(10000);CHECK(fake::navCalls==nav);
+    begin();fake::leaveFails=true;request_vehicle_seat_change(-1);seatFrame(1000);
+    CHECK(session.phase==Phase::Idle);CHECK(fake::a(1).seat==0);CHECK(fake::a(2).seat==-1);CHECK(fake::navCalls==1);
+    // S09: passenger swap during detour leaves navigation and unrelated shooting unchanged.
+    beginRisk();threeBreakthroughs();tick();fake::a(4).seat=2;spawnedENTBodyguards.push_back(4);threat();frames(8);
+    Vector3 target=session.target;Hash native=session.actualTask;unsigned generation=session.taskGeneration;
+    int budget=session.escape.breakthroughs,retries=session.watch.retries;nav=fake::navCalls;
+    fake::leaveDelay=2;request_vehicle_seat_change(1);CHECK(!fake::a(3).flags[17]);CHECK(fake::a(2).attached);
+    CHECK(vehicle_seat_change_reserves(3));CHECK(bodyguard_drive_controls(3));
+    seatFrame();seatFrame();seatsAt(1,0);CHECK(fake::navCalls==nav);CHECK(session.taskGeneration==generation);
+    CHECK(session.actualTask==native);CHECK(same(session.target,target));CHECK(session.escape.breakthroughs==budget);CHECK(session.watch.retries==retries);
+    CHECK(fake::a(4).taskHash==DriveByTask);CHECK(fake::a(2).attached);
+    begin();fake::a(4).seat=2;nav=fake::navCalls;request_vehicle_seat_change(2);CHECK(fake::navCalls==nav);CHECK(session.phase==Phase::Driving);
+    // A transient sitting flag is tolerated only with authoritative passenger-seat ownership.
+    begin();fake::leaveDelay=2;request_vehicle_seat_change(1);fake::a(1).sitting=false;
+    seatFrame();CHECK(session.phase==Phase::Driving);CHECK(vehicle_seat_change_keeps_passenger(1,10));
+    seatFrame();CHECK(session.phase==Phase::Driving);CHECK(vehicle_seats_local::tx.stage!=Stage::Idle);
+    fake::a(1).sitting=true;seatFrame();CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(fake::navCalls==1);
+    begin();threat();tick(3000);request_vehicle_seat_change(0);CHECK(fake::a(2).attached);CHECK(fake::stops==0);CHECK(fake::seatCalls.empty());
+    // S10, S11: cancellation, dismissal, wraparound and late leave cancellation.
+    setup();fake::time=0xffffff00u;fake::leaveDelay=20;request_vehicle_seat_change(1);seatFrame(1000);
+    CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(fake::seatQueue.empty());
+    for(int i=0;i<25;++i)seatFrame();seatsAt(0,1);CHECK(fake::leaveCalls==1);
+    setup();fake::leaveDelay=20;request_vehicle_seat_change(1);vehicle_seat_change_before_dismiss(3);
+    CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(!vehicle_seat_change_reserves(3));CHECK(fake::seatQueue.empty());
+    setup();fake::leaveDelay=20;request_vehicle_seat_change(1);cancel_vehicle_seat_change("reset");cancel_vehicle_seat_change("reset");
+    CHECK(fake::clears==1);CHECK(fake::leaveCalls==1);seatsAt(0,1);
+    // Direct insertion has no cancellable engine handle. A late result cannot revive our transaction.
+    setup();fake::enterDelay=25;request_vehicle_seat_change(1);seatFrame(1000);seatFrame(1000);
+    CHECK(vehicle_seats_local::tx.stage==Stage::Idle);int calls=static_cast<int>(fake::seatCalls.size());
+    for(int i=0;i<30;++i)seatFrame();CHECK(vehicle_seats_local::tx.stage==Stage::Idle);
+    CHECK(static_cast<int>(fake::seatCalls.size())==calls);CHECK(fake::navCalls==0);
+    // An external NPC task superseding leave must not be cleared by our rollback.
+    setup();fake::leaveFails=true;request_vehicle_seat_change(1);fake::a(3).taskHash=55;cancel_vehicle_seat_change("reset");
+    CHECK(fake::a(3).taskHash==55);CHECK(fake::clears==0);
+}
 void menuTests(){
     setup();fake::waypointActive=false;auto* item=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);
     fake::waypointActive=true;auto* again=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);delete again;
@@ -611,7 +764,7 @@ void rolloverTests(){
 }
 int main(){
     try {
-        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();menuTests();rolloverTests();
-        std::cout<<"PASS: production bodyguard controller, "<<checks<<" assertions; mocked natives, no in-game validation\n";
+        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();int seatStart=checks;seatTests();int seatChecks=checks-seatStart;menuTests();rolloverTests();
+        std::cout<<"PASS: production bodyguard + seat controllers, "<<checks<<" assertions ("<<(checks-seatChecks)<<" P11 regression + "<<seatChecks<<" seat); mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }

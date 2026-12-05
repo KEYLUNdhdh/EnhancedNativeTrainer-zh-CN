@@ -3,6 +3,7 @@
 #include "bodyguard_drive_policy.h"
 #include "bodyguard_drive_points.h"
 #include "bodyguards.h"
+#include "vehicle_seats.h"
 #include "drive_to_marker.h"
 #include "../io/translation.h"
 #include "../debug/debuglog.h"
@@ -143,7 +144,8 @@ bool ownsDriver() {
 }
 bool validSession() {
     return !stop_b && ownsDriver() && session.player == PLAYER::PLAYER_PED_ID() && live(session.player) &&
-        PED::IS_PED_SITTING_IN_VEHICLE(session.player, session.vehicle);
+        (PED::IS_PED_SITTING_IN_VEHICLE(session.player, session.vehicle) ||
+         vehicle_seat_change_keeps_passenger(session.player, session.vehicle));
 }
 float horizontal(const Vector3& a, const Vector3& b) {
     const float x = a.x-b.x, y = a.y-b.y;
@@ -713,12 +715,13 @@ void combatTick() {
     }
     updateShot(session.driver,threat);
     for (auto it=session.passengers.begin(); it!=session.passengers.end();) {
-        if (!inSeat(*it)) { clearShot(*it); restoreFlags(*it); it=session.passengers.erase(it); }
+        if (vehicle_seat_change_reserves(it->ped) || !inSeat(*it)) { clearShot(*it); restoreFlags(*it); it=session.passengers.erase(it); }
         else { updateShot(*it,threat); if (!threat) restoreFlags(*it); ++it; }
     }
     int seats = VEHICLE::GET_VEHICLE_MAX_NUMBER_OF_PASSENGERS(session.vehicle);
     for (int seat=0; seat<seats; ++seat) {
         Ped p=VEHICLE::GET_PED_IN_VEHICLE_SEAT(session.vehicle,seat,FALSE);
+        if (vehicle_seat_change_reserves(p)) continue;
         if (!registered(p) || !live(p) || !PED::IS_PED_HUMAN(p) || p == session.player) continue;
         if (std::any_of(session.passengers.begin(),session.passengers.end(),[p](const Guard& g){return g.ped==p;})) continue;
         Guard g;
@@ -733,6 +736,9 @@ void start() {
         set_status_text(tr("BodyguardDrive.NotSeated", "Sit in a passenger seat first.")); return;
     }
     Vehicle vehicle=PED::GET_VEHICLE_PED_IS_IN(player,FALSE);
+    if (vehicle_seat_change_in_vehicle(vehicle)) {
+        set_status_text(tr("VehicleSeats.Busy", "A seat change is already in progress."));return;
+    }
     Ped driver=VEHICLE::GET_PED_IN_VEHICLE_SEAT(vehicle,-1,FALSE);
     if (driver == player) { set_status_text(tr("BodyguardDrive.PlayerDriving", "You are in the driver seat.")); return; }
     if (!registered(driver)) { set_status_text(tr("BodyguardDrive.NotGuard", "The driver must be an ENT bodyguard.")); return; }
@@ -810,6 +816,7 @@ bool bodyguard_drive_conflicts(Ped p, Vehicle v) {
     return session.phase != Phase::Idle && ((p && p == session.driver.ped) || bodyguard_drive_owns_vehicle(v));
 }
 bool bodyguard_drive_controls(Ped p) {
+    if (vehicle_seat_change_reserves(p)) return true;
     if (session.phase == Phase::Idle) return false;
     if (p == session.driver.ped) return session.driver.flagsOwned && inSeat(session.driver);
     for (const auto& g : session.passengers) if (g.ped==p && g.flagsOwned && inSeat(g)) return true;
@@ -831,6 +838,11 @@ void bodyguard_drive_before_dismiss(Ped ped) {
     for (auto it=session.passengers.begin(); it!=session.passengers.end(); ++it) if (it->ped==ped) {
         clearShot(*it); restoreFlags(*it); session.passengers.erase(it); break;
     }
+}
+void bodyguard_drive_release_seat_passenger(Ped ped) {
+    // The transaction calls this before vacating. Never cancel the driver
+    // through the passenger-only interface.
+    if (ped!=session.driver.ped) bodyguard_drive_before_dismiss(ped);
 }
 void maintain_bodyguard_drive() {
     pollProbe();

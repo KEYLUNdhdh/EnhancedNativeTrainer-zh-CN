@@ -1,5 +1,7 @@
 # Enhanced Native Trainer 简体中文菜单补丁
 
+**当前新增座位交换源码：** [实现与验收](docs/vehicle-seat-exchange.md)。菜单与快捷键共用有界互换事务，配套 INI 为 2175 键。本轮不生成 ASI；当前联合验证记录区分原 P11 回归和新增座位测试。
+
 **当前开发分支为 P11 源码修订：** [战斗驾驶与局部脱困记录](docs/bodyguard-driving-p11.md)。本轮按用户要求只进行离线测试、SDK 语法检查和补丁复现，未生成新 ASI；已有 ASI 和旧版 Release 构建记录不包含 P11。
 
 面向 GTA V Enhanced 故事模式、基于 ENT 58.0 固定源码的菜单汉化。
@@ -16,7 +18,7 @@
 
 | 内容 | 位置与状态 |
 |---|---|
-| 安装用翻译表 | [`localization/translation.ini`](localization/translation.ini)，2172个键，须与本次 ASI 配套 |
+| 安装用翻译表 | [`localization/translation.ini`](localization/translation.ini)，2175个键，须与本次 ASI 配套 |
 | 源码接入补丁 | [`patches/menu-localization.patch`](patches/menu-localization.patch)，应用于固定上游提交 |
 | 每处上下文的处理记录 | [`localization/context-bindings.json`](localization/context-bindings.json) |
 | 构建和验证记录 | [`docs/实现与验证.md`](docs/实现与验证.md) |
@@ -24,7 +26,7 @@
 | 安装及回退说明 | [`docs/安装与实机验收.md`](docs/安装与实机验收.md) |
 | 本地安装包与对应源码包 | 执行打包后位于 `dist/`；二进制不混入 Git 源码历史 |
 
-981个旧键全部保留，应用其中125条修订。汉化接入新增1167个有效键，本次保镖驾驶另新增24个 `BodyguardDrive.*` 键，共新增1191个；同一英文在不同功能里可以有不同译文。
+981个旧键全部保留，应用其中125条修订。汉化接入新增1167个有效键，本次保镖驾驶另新增24个 `BodyguardDrive.*` 键，座位交换再新增3个，共新增1194个；同一英文在不同功能里可以有不同译文。
 
 1536条审阅上下文中，1410条连接到显示时的翻译读取，87条属于程序标识，39条属于已无显示调用的旧武器色调表。后一类的现行菜单使用游戏 GXT 译名。这些是**固定审阅目录的处理统计**，不是对全部菜单的游戏内覆盖率测量。
 
@@ -49,7 +51,7 @@ python scripts/record_bodyguard_validation.py
 - 原有审阅完整性检查通过；125条修订逐键核对。
 - 新键的格式占位符和 GTA 控制标记校核通过。
 - 275个静态数据表保持原值；显示与游戏资源标识分开处理。
-- 实际生产 C++ 读取器对全部2172个键逐一核验，并测试 UTF-8、BOM、CRLF、空值回退、缺文件回退、空格保存及列表存储期。
+- 实际生产 C++ 读取器对全部2175个键逐一核验，并测试 UTF-8、BOM、CRLF、空值回退、缺文件回退、空格保存及列表存储期。
 - Release/x64 编译通过；本次独立验证记录包含 ASI、翻译表及源码 SHA-256，未新建安装包。
 - 保镖驾驶使用真实控制器源码进行模拟 native 测试，并校验重复生成、干净上游补丁回放和新源文件收录。
 - **游戏内测试未完成**，实机检查表见安装说明。

@@ -25,8 +25,8 @@ $testOutput = & (Join-Path $testDir 'bodyguard_drive_test.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Production bodyguard controller test failed' }
 $testOutput
 $testedHashes = @{}
-$testedPaths = @('features\bodyguard_drive\bodyguard_drive.cpp','features\bodyguard_drive\bodyguard_drive.h','features\bodyguard_drive\bodyguard_drive_policy.h','features\bodyguard_drive\tour_points.json','tests\bodyguard_drive_test.cpp','scripts\integrate_bodyguard_drive.py','scripts\integrate.py','scripts\check_bodyguard_drive.py','scripts\test_bodyguard_drive.ps1')
-foreach ($name in @('bodyguard_drive.cpp','bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h','bodyguards.cpp','drive_to_marker.cpp','teleportation.cpp')) {
+$testedPaths = @('features\bodyguard_drive\bodyguard_drive.cpp','features\bodyguard_drive\bodyguard_drive.h','features\bodyguard_drive\bodyguard_drive_policy.h','features\bodyguard_drive\tour_points.json','tests\bodyguard_drive_test.cpp','scripts\integrate_bodyguard_drive.py','scripts\integrate.py','scripts\check_bodyguard_drive.py','scripts\test_bodyguard_drive.ps1','features\vehicle_seats\vehicle_seats.cpp','features\vehicle_seats\vehicle_seats.h','scripts\integrate_vehicle_seats.py')
+foreach ($name in @('bodyguard_drive.cpp','bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h','bodyguards.cpp','drive_to_marker.cpp','teleportation.cpp','vehicles.cpp','vehicle_seats.cpp','vehicle_seats.h','script.cpp')) {
     $testedPaths += 'build\source\EnhancedNativeTrainer\src\features\' + $name
 }
 foreach ($path in $testedPaths) {
