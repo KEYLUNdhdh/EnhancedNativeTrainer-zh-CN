@@ -34,6 +34,8 @@ def main():
     flags = struct.unpack_from('<H',data,pe+22)[0]
     assert machine == 0x8664 and flags & 0x2000, 'Expected an x64 DLL/ASI'
     assert b'MenuText.N0007' in data, 'Binary does not contain the new menu keys'
+    for marker in (b'BodyguardDrive.Label', b'VehicleSeats.Failed', b'[vehicle-seats]', b'[bodyguard-drive]'):
+        assert marker in data, 'Binary is missing a current feature: '+repr(marker)
     for path in (SOURCE/'EnhancedNativeTrainer').rglob('*'):
         if path.suffix in ('.cpp','.h','.c','.hpp') and 'tmp' not in path.parts:
             assert path.stat().st_mtime <= asi.stat().st_mtime, 'Source newer than ASI: '+str(path)
@@ -63,6 +65,7 @@ def main():
     dist = ROOT/'dist'
     dist.mkdir(exist_ok=True)
     source_zip = dist/(NAME+'-source.zip')
+    assert not source_zip.exists(), 'Choose a new version; existing source packages are preserved'
     paths = subprocess.check_output(['git','-C',str(SOURCE),'ls-files','--cached','--others','--exclude-standard','-z']).decode().split('\0')
     # Include all code, project files and import libraries needed for this build.
     # Preview PNGs and authoring spreadsheets are not compiler inputs.
@@ -78,8 +81,10 @@ def main():
 This source includes the menu localization changes. Upstream commit:
 d1356bcbb96c61ea39e775bd286e51c8adb01ae2 (GPL v2; see source/LICENSE.md).
 
-Includes the driver-seat spawn fix and bodyguard driving. Install BOTH the ASI
-and its matching translation.ini. Read docs/bodyguard-driving.md for limitations.
+Includes the driver-seat spawn fix, P11 bodyguard driving and vehicle seat swaps.
+Install BOTH the ASI and its matching translation.ini. The runtime archive's
+INSTALL-zh-CN.md and manifest.json describe this compiled candidate. Some source
+documents retain the earlier source-only delivery status as historical context.
 Tour seed coordinates and actual in-car shooting still need in-game validation.
 
 On Windows, install Visual Studio 2022 C++ x64 Build Tools and Windows SDK.
@@ -112,15 +117,30 @@ Status: compiled and offline-tested; game validation is still pending.
             z.write(p,'localization-project/'+p.relative_to(ROOT).as_posix())
         z.writestr('BUILD.md',build_note)
         z.writestr('source-sha256.json',json.dumps(source_hashes,indent=2)+'\n')
+    install_note = f'''# {NAME}
+
+这是包含 P11 保镖战斗驾驶和座位交换的候选构建，已通过 Release/x64 编译及离线测试，尚未游戏实测。
+
+1. 退出 GTA V，备份原来的 ASI 和翻译表。
+2. 将 EnhancedNativeTrainer.asi 复制到游戏根目录。
+3. 将 Enhanced Native Trainer/translation.ini 复制到游戏目录下同名子目录并覆盖。
+4. 保留原有 ScriptHookV、ASI Loader、配置和资源文件；在故事模式中测试。
+
+两份文件必须配套。本包 INI 含 {key_count} 个键。旧 ASI 无法仅通过更换 INI 获得新功能。
+保镖菜单末尾的一行用于驾驶模式选择与启停；载具座位菜单和换座快捷键支持有界 NPC 座位交换。
+出现异常时退出游戏并恢复两份备份。本包未执行自动安装。
+
+验证状态、文件 SHA-256 和对应源码包信息见 manifest.json。游戏内驾驶、反击、脱困和特殊车型换座均待实测。
+'''
     payloads = {
         'EnhancedNativeTrainer.asi':data,
         'Enhanced Native Trainer/translation.ini':(ROOT/'localization/translation.ini').read_bytes(),
-        'INSTALL-zh-CN.md':(ROOT/'docs/安装与实机验收.md').read_bytes(),
-        'BODYGUARD-DRIVING-zh-CN.md':(ROOT/'docs/bodyguard-driving.md').read_bytes(),
+        'INSTALL-zh-CN.md':install_note.encode('utf-8'),
         'LICENSE.md':(ROOT/'LICENSE.md').read_bytes(),
         'NOTICE.md':(ROOT/'NOTICE.md').read_bytes(),
     }
     manifest = dict(version=NAME,status='candidate_pending_in_game_validation',
+                    source_commit=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip(),
                     created_at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),
                     upstream_commit='d1356bcbb96c61ea39e775bd286e51c8adb01ae2',
                     review_commit='e0ac25bac85c20451617d94f52815477b52091df',
