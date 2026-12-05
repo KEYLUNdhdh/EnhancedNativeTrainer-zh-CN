@@ -482,7 +482,8 @@ void returnToMain(bool suppress) {
 }
 void beginDetour() {
     auto& e=session.escape;
-    if (!session.risk.aggressive || e.detours>=3) { returnToMain(true); return; }
+    if (!session.risk.aggressive) { returnToMain(false); return; }
+    if (e.detours>=3) { returnToMain(true); return; }
     ++e.detours;e.state=Escape::Detour;e.resolving=true;
     e.startedAt=now();e.progressAt=now();e.nodeId=0;
     e.progressPosition=ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE);

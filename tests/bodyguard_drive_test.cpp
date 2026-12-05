@@ -489,6 +489,38 @@ void escapeTests(){
     fake::a(10).position=session.escape.temporaryTarget;tick();CHECK(!session.driver.shotIncompatible);
     CHECK(session.actualTask==WanderTask);
 }
+void escapeIntegrationTests(){
+    beginRisk(Mode::Destination);Vector3 original=session.target;threeBreakthroughs();tick();
+    CHECK(session.actualTask==LongRangeTask);CHECK(same(original,session.target));
+    fake::a(10).position=session.escape.temporaryTarget;tick();
+    CHECK(session.phase==Phase::Driving);CHECK(same(fake::targets.back(),original));CHECK(fake::stops==0);
+    // Do not retry the same node on a second detour attempt.
+    beginRisk();threeBreakthroughs();tick();CHECK(session.escape.triedNodes.size()==1);
+    frames(25);CHECK(session.escape.detours==2);frames(30);CHECK(session.escape.detours==3);
+    frames(30);CHECK(session.escape.state==Escape::Suppressed);CHECK(session.escape.triedNodes.size()==1);
+    // Genuine shot interference still has priority over retaliation on a detour.
+    beginRisk();threeBreakthroughs();tick();fake::shotKnocksOut=true;threat();frames(12);
+    CHECK(session.driver.shotIncompatible);CHECK(session.actualTask==LongRangeTask);
+    CHECK(session.passengers[0].shotOwned);CHECK(session.watch.retries==0);
+    // Ending risk is not exhaustion of the area's remaining recovery budget.
+    beginRisk();threeBreakthroughs();tick();fake::wanted=0;
+    for(int i=0;i<26;++i){fake::a(10).position.y+=3;tick();}
+    frames(25);CHECK(session.escape.state==Escape::None);CHECK(session.escape.detours==1);
+    setup(Mode::Wander);fake::time=0xffffd000u;start();fake::wanted=1;fake::obstacle=true;
+    threeBreakthroughs();CHECK(session.escape.detours==1); // escape clocks cross UINT32 wrap
+    // Wanted cleared does not imply safe while native combat is still present.
+    beginRisk();threat();tick();fake::wanted=0;frames(30);CHECK(session.risk.aggressive);
+    // Leaving the original car cancels temporary work but restores only the old guard's attributes.
+    beginRisk();threeBreakthroughs();tick();fake::a(2).car=11;fake::a(4).seat=-1;
+    tick();CHECK(session.phase==Phase::Idle);CHECK(fake::stops==0);
+    CHECK(fake::a(2).ability==0.9f);CHECK(fake::a(4).ability==0.25f);CHECK(fake::a(4).aggression==0.3f);
+    // If that guard becomes the player, do not write NPC settings onto the player.
+    beginRisk();tick();fake::player=2;tick();CHECK(session.phase==Phase::Idle);CHECK(fake::a(2).ability==1.0f);
+    // Risk exit during breakthrough removes only the style overlay.
+    beginRisk();reachBreakthrough();fake::wanted=0;frames(26);
+    CHECK(!session.risk.aggressive);CHECK(session.escape.state!=Escape::Breakthrough);
+    CHECK(session.appliedStyle==DailyStyle);
+}
 void menuTests(){
     setup();fake::waypointActive=false;auto* item=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);
     fake::waypointActive=true;auto* again=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);delete again;
@@ -509,7 +541,7 @@ void rolloverTests(){
 }
 int main(){
     try {
-        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();menuTests();rolloverTests();
+        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();menuTests();rolloverTests();
         std::cout<<"PASS: production bodyguard controller, "<<checks<<" assertions; mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }
