@@ -7,7 +7,7 @@ $testDir = Join-Path $taskRoot 'build\tests'
 New-Item -ItemType Directory -Force -Path $testDir | Out-Null
 $vcvars = Join-Path $vsPath 'VC\Auxiliary\Build\vcvars64.bat'
 $source = Join-Path $taskRoot 'build\source\EnhancedNativeTrainer\src\features\bodyguard_drive.cpp'
-$units = @('bodyguard_drive.cpp','vehicle_seats.cpp','vehicles.cpp','bodyguards.cpp','drive_to_marker.cpp','script.cpp')
+$units = @('bodyguard_drive.cpp','vehicle_seats.cpp','vehicle_teleport_gun.cpp','weapons.cpp','vehicles.cpp','bodyguards.cpp','drive_to_marker.cpp','script.cpp')
 $commands = foreach ($unit in $units) {
     $unitPath = Join-Path $taskRoot ('build\source\EnhancedNativeTrainer\src\features\' + $unit)
     'cl /nologo /Zs /std:c++17 /EHsc /W3 /wd4996 /wd4267 /DWIN32 /DNDEBUG /D_WINDOWS /D_USRDLL /DNativeTrainer_EXPORTS "' + $unitPath + '"'
@@ -25,7 +25,7 @@ $output = & $env:ComSpec /d /c $commandFile 2>&1
 $output
 if ($LASTEXITCODE -ne 0) { throw 'Production SDK syntax check failed' }
 $hashes=@{}
-foreach ($unit in ($units + @('bodyguard_drive.h','vehicle_seats.h'))) {
+foreach ($unit in ($units + @('bodyguard_drive.h','vehicle_seats.h','vehicle_teleport_gun.h'))) {
     $relative='build/source/EnhancedNativeTrainer/src/features/'+$unit
     $hashes[$relative]=(Get-FileHash -LiteralPath (Join-Path $taskRoot $relative) -Algorithm SHA256).Hash.ToLowerInvariant()
 }

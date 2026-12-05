@@ -45,7 +45,7 @@ def main():
                       'TASK_COMBAT_PED(', 'TASK_VEHICLE_CHASE(', 'SET_VEHICLE_MAX_SPEED('):
         assert forbidden not in code, forbidden
     assert '0x21D33957' in policy and '0xF09B15B3' in policy and '0x158BB33F920D360C' not in code
-    for name in ('bodyguard_drive.cpp','bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h','vehicle_seats.cpp','vehicle_seats.h'):
+    for name in ('bodyguard_drive.cpp','bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h','vehicle_seats.cpp','vehicle_seats.h','vehicle_teleport_gun.cpp','vehicle_teleport_gun.h'):
         for suffix in ('','.filters'):
             project = (SOURCE.parent/('EnhancedNativeTrainer.vcxproj'+suffix)).read_text(encoding='utf-8')
             assert project.count('Include="src\\features\\'+name+'"') == 1
@@ -63,9 +63,11 @@ def main():
     (out/'bodyguard_drive_under_test.cpp').write_text(code,encoding='utf-8',newline='\n')
     seat=(SOURCE/'features/vehicle_seats.cpp').read_text(encoding='utf-8')
     assert seat==(ROOT/'features/vehicle_seats/vehicle_seats.cpp').read_text(encoding='utf-8')
-    for header in ('vehicle_seats.h','bodyguards.h','bodyguard_drive.h','drive_to_marker.h','../io/translation.h','../debug/debuglog.h'):
+    for header in ('vehicle_seats.h','vehicle_teleport_gun.h','bodyguards.h','bodyguard_drive.h','drive_to_marker.h','../io/translation.h','../debug/debuglog.h'):
         seat=seat.replace('#include "'+header+'"','')
     (out/'vehicle_seats_under_test.cpp').write_text(seat,encoding='utf-8',newline='\n')
+    from check_vehicle_teleport_gun import check_and_prepare
+    check_and_prepare(SOURCE, out, bindings, ini)
     vehicle=(SOURCE/'features/vehicles.cpp').read_text(encoding='utf-8-sig')
     assert 'request_vehicle_seat_change(choice.value);' in vehicle and 'cycle_vehicle_seat();' in vehicle
     assert 'currseat' not in vehicle

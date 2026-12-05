@@ -2,7 +2,7 @@
   "source_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
   "existing_keys": 981,
   "revised_existing_keys": 125,
-  "total_keys": 2175,
+  "total_keys": 2179,
   "modes": {
     "caption_list_at_display": 342,
     "direct_tr": 363,
@@ -53,7 +53,9 @@
     "features/bodyguard_drive_policy.h",
     "features/bodyguard_drive_points.h",
     "features/vehicle_seats.cpp",
-    "features/vehicle_seats.h"
+    "features/vehicle_seats.h",
+    "features/vehicle_teleport_gun.cpp",
+    "features/vehicle_teleport_gun.h"
   ],
   "caption_scopes": {
     "AIMBOT_TARGETS": "Options.AIMBOT_TARGETS",
@@ -19132,6 +19134,10 @@
     "BodyguardDrive.Interrupted": "Driving could not be restored. Stopping.",
     "VehicleSeats.Busy": "A seat change is already in progress.",
     "VehicleSeats.Invalid": "That seat or occupant cannot be exchanged.",
-    "VehicleSeats.Failed": "Seat change failed; safe recovery was attempted."
+    "VehicleSeats.Failed": "Seat change failed; safe recovery was attempted.",
+    "VehicleTeleportGun.Label": "Vehicle Teleport Gun",
+    "VehicleTeleportGun.NoTarget": "Aim at a vehicle or its seated occupant.",
+    "VehicleTeleportGun.NoSeat": "No safe seat is available.",
+    "VehicleTeleportGun.Failed": "Teleport failed; safe recovery was attempted."
   }
 }

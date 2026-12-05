@@ -1,4 +1,5 @@
 #include "vehicle_seats.h"
+#include "vehicle_teleport_gun.h"
 #include <vector>
 #include "bodyguards.h"
 #include "bodyguard_drive.h"
@@ -143,19 +144,23 @@ void advance(){
 }
 
 bool vehicle_seat_change_reserves(Ped p){
+    if(vehicle_teleport_gun_reserves(p))return true;
     using namespace vehicle_seats_local;
     return tx.stage!=Stage::Idle && p==tx.npc && identity(p,tx.npcModel) && !PED::IS_PED_A_PLAYER(p);
 }
 bool vehicle_seat_change_in_vehicle(Vehicle v){
+    if(vehicle_teleport_gun_in_vehicle(v))return true;
     return vehicle_seats_local::tx.stage!=vehicle_seats_local::Stage::Idle && v && v==vehicle_seats_local::tx.vehicle;
 }
 bool vehicle_seat_change_keeps_passenger(Ped player,Vehicle vehicle){
+    if(vehicle_teleport_gun_keeps_passenger(player,vehicle))return true;
     using namespace vehicle_seats_local;
     return tx.stage!=Stage::Idle && tx.original>=0 && tx.target>=0 && tx.player==player &&
         tx.vehicle==vehicle && carValid() && playerValid();
 }
 void maintain_vehicle_seat_change(){vehicle_seats_local::advance();}
 void cancel_vehicle_seat_change(const char* reason){
+    cancel_vehicle_teleport_gun(reason);
     vehicle_seats_local::rollback(reason);vehicle_seats_local::advance();
 }
 void vehicle_seat_change_before_dismiss(Ped p){
@@ -163,7 +168,7 @@ void vehicle_seat_change_before_dismiss(Ped p){
 }
 void request_vehicle_seat_change(int targetSeat){
     using namespace vehicle_seats_local;
-    if(tx.stage!=Stage::Idle){set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));return;}
+    if(vehicle_seat_change_busy()){set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));return;}
     Ped player=PLAYER::PLAYER_PED_ID();
     if(!ENTITY::DOES_ENTITY_EXIST(player) || PED::IS_PED_DEAD_OR_DYING(player,TRUE) || !PED::IS_PED_SITTING_IN_ANY_VEHICLE(player)) {
         set_status_text(tr("VehicleMenu.PlayerNotInVehicle","Player not in vehicle"));return;
@@ -195,7 +200,7 @@ void request_vehicle_seat_change(int targetSeat){
 }
 void cycle_vehicle_seat(){
     using namespace vehicle_seats_local;
-    if(tx.stage!=Stage::Idle){request_vehicle_seat_change(-2);return;}
+    if(vehicle_seat_change_busy()){request_vehicle_seat_change(-2);return;}
     Ped player=PLAYER::PLAYER_PED_ID();
     if(!ENTITY::DOES_ENTITY_EXIST(player) || !PED::IS_PED_SITTING_IN_ANY_VEHICLE(player)) {request_vehicle_seat_change(-2);return;}
     Vehicle car=PED::GET_VEHICLE_PED_IS_IN(player,FALSE);
@@ -205,3 +210,6 @@ void cycle_vehicle_seat(){
     if(count<=1 || seat<-1)return;
     request_vehicle_seat_change(seat==count-2 ? -1 : seat+1);
 }
+bool vehicle_seat_change_busy(){return vehicle_seats_local::tx.stage!=vehicle_seats_local::Stage::Idle || vehicle_teleport_gun_busy();}
+bool vehicle_seat_identity(Ped p,Hash model){return vehicle_seats_local::identity(p,model);}
+int vehicle_seat_occupant_index(Ped p,Vehicle v){return vehicle_seats_local::actualSeat(p,v);}

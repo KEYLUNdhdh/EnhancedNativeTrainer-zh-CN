@@ -17,6 +17,8 @@ using Blip=int;
 using Hash=std::uint32_t;
 constexpr bool TRUE=true, FALSE=false;
 constexpr int INPUT_FRONTEND_ACCEPT=201;
+constexpr int INPUT_ATTACK=24,INPUT_ATTACK2=257,INPUT_VEH_ATTACK=69,INPUT_VEH_ATTACK2=70,
+    INPUT_VEH_PASSENGER_ATTACK=92,INPUT_VEH_FLY_ATTACK=114,INPUT_VEH_FLY_ATTACK2=331,INPUT_VEH_FLY_ATTACK_CAMERA=121;
 struct Vector3 { float x=0,y=0,z=0; };
 template<class T> struct MenuItem {
     T value{};
@@ -27,10 +29,12 @@ template<class T> struct MenuItem {
     virtual void handleLeftPress(){}
     virtual void handleRightPress(){}
 };
+template<class T> struct ToggleMenuItem : MenuItem<T> { bool* toggleValue=nullptr; };
 #include "bodyguard_drive_policy.h"
 using namespace bodyguard_drive;
 namespace fake {
 struct Actor {
+    bool vehicle=false;
     bool exists=true, dead=false, human=true, armed=true, otherPlayer=false, sitting=true;
     float ability=0.25f, aggression=0.3f;
     Hash model=123;
@@ -67,6 +71,13 @@ std::vector<SeatOp> seatQueue, seatCalls;
 int leaveDelay=0, enterDelay=0, seats=4, leaveCalls=0;
 bool leaveFails=false, playerEnterFails=false, invalidateNpcOnPlayerMove=false;
 int npcFailureSeat=-99;
+Hash weapon=999;
+bool weaponAvailable=true,menu=false,aimSuccess=true,mission=false;
+Entity aim=20;
+int suppressed=0,aimReads=0;
+std::map<int,bool> attack,justPressed;
+std::map<std::pair<int,int>,bool> disabled;
+std::map<std::pair<int,int>,bool> entering;
 
 
 std::vector<Vector3> targets;
@@ -76,6 +87,9 @@ bool exists(int p){return p && actors.count(p) && actors.at(p).exists;}
 }
 std::vector<Ped> spawnedENTBodyguards;
 bool stop_b=false, c_armed=true, featureAddRemoveWeapon=false, requireRefreshOfBodyguardMainMenu=false;
+bool featureGravityGun=false,grav_target_locked=false,shown_gravitygun_message=false;
+Entity grav_entity=0;
+bool is_menu_showing(){return fake::menu;}
 int TelChauffeur_speed_IndexN=1;
 const std::vector<int> TEL_CHAUFFEUR_SPEED_VALUES{20,40,70,100,120,150,200};
 std::string tr(const char*,const char* fallback){return fallback;}
@@ -95,13 +109,14 @@ Vector3 GET_ENTITY_FORWARD_VECTOR(Entity){return {0,1,0};}
 bool DOES_ENTITY_EXIST(Entity p){return fake::exists(p);}
 Hash GET_ENTITY_MODEL(Entity p){return fake::a(p).model;}
 Vector3 GET_ENTITY_COORDS(Entity p,bool){return fake::a(p).position;}
-bool IS_ENTITY_A_PED(Entity p){return p!=10 && fake::exists(p);}
+bool IS_ENTITY_A_PED(Entity p){return fake::exists(p) && !fake::a(p).vehicle;}
+bool IS_ENTITY_A_VEHICLE(Entity p){return fake::exists(p) && fake::a(p).vehicle;}
 float GET_ENTITY_SPEED(Entity){return fake::speed;}
 }
 namespace PED {
 bool IS_PED_A_PLAYER(Ped p){return p==fake::player || fake::a(p).otherPlayer;}
 void SET_PED_INTO_VEHICLE(Ped p,Vehicle car,int seat){
-    for(const auto& entry:fake::actors) if(entry.first!=p && entry.first!=10 && entry.second.exists && entry.second.car==car && entry.second.seat==seat)
+    for(const auto& entry:fake::actors) if(entry.first!=p && !entry.second.vehicle && entry.second.exists && entry.second.car==car && entry.second.seat==seat)
         throw std::runtime_error("Native insertion into occupied seat");
     fake::seatCalls.push_back({p,car,seat,fake::enterDelay,false});
     if((p==fake::player && fake::playerEnterFails) || (p!=fake::player && seat==fake::npcFailureSeat))return;
@@ -132,10 +147,10 @@ namespace VEHICLE {
 int GET_VEHICLE_MODEL_NUMBER_OF_SEATS(Hash){return fake::seats;}
 
 Ped GET_PED_IN_VEHICLE_SEAT(Vehicle v,int seat,bool){
-    for(const auto& p:fake::actors) if(p.first!=10 && p.second.exists && p.second.car==v && p.second.seat==seat) return p.first;
+    for(const auto& p:fake::actors) if(!p.second.vehicle && p.second.exists && p.second.car==v && p.second.seat==seat) return p.first;
     return 0;
 }
-bool IS_VEHICLE_SEAT_FREE(Vehicle v,int seat,bool){return GET_PED_IN_VEHICLE_SEAT(v,seat,FALSE)==0;}
+bool IS_VEHICLE_SEAT_FREE(Vehicle v,int seat,bool tasks){return GET_PED_IN_VEHICLE_SEAT(v,seat,FALSE)==0 && (!tasks || !fake::entering[{v,seat}]);}
 bool IS_VEHICLE_DRIVEABLE(Vehicle,bool){return fake::driveable;}
 bool IS_THIS_MODEL_A_CAR(Hash){return fake::carModel;}
 int GET_VEHICLE_MAX_NUMBER_OF_PASSENGERS(Vehicle){return 3;}
@@ -145,6 +160,8 @@ int GET_PLAYER_WANTED_LEVEL(Player){return fake::wanted;}
 Ped PLAYER_PED_ID(){return fake::player;}
 Player PLAYER_ID(){return 0;}
 int GET_PLAYER_GROUP(Player){return 1;}
+void DISABLE_PLAYER_FIRING(Player,bool value){if(!value)throw std::runtime_error("Unexpected fire enable");++fake::suppressed;}
+bool GET_ENTITY_PLAYER_IS_FREE_AIMING_AT(Player,Entity* p){++fake::aimReads;*p=fake::aim;return fake::aimSuccess;}
 }
 namespace HUD {
 bool IS_WAYPOINT_ACTIVE(){return fake::waypointActive;}
@@ -183,8 +200,15 @@ int GET_SHAPE_TEST_RESULT(int id,BOOL* hit,Vector3* end,Vector3* normal,Entity* 
 }
 }
 namespace STREAMING { void REQUEST_COLLISION_AT_COORD(float,float,float){} }
-namespace WEAPON { bool IS_PED_ARMED(Ped p,int){return fake::a(p).armed;} }
-namespace PAD { bool IS_DISABLED_CONTROL_PRESSED(int,int){return fake::held;} }
+namespace WEAPON {
+bool IS_PED_ARMED(Ped p,int){return fake::a(p).armed;}
+bool GET_CURRENT_PED_WEAPON(Ped,Hash* w,bool){*w=fake::weapon;return fake::weaponAvailable;}
+}
+namespace PAD {
+bool IS_DISABLED_CONTROL_PRESSED(int,int c){return c==INPUT_FRONTEND_ACCEPT ? fake::held : fake::attack[c];}
+bool IS_DISABLED_CONTROL_JUST_PRESSED(int,int c){return fake::justPressed[c];}
+void DISABLE_CONTROL_ACTION(int group,int c,bool v){fake::disabled[{group,c}]=v;}
+}
 namespace TASK {
 void TASK_LEAVE_VEHICLE(Ped p,Vehicle car,int flags){
     if(flags!=16 || p==fake::player)throw std::runtime_error("Unexpected exit operation");
@@ -234,12 +258,23 @@ void vehicle_seat_change_before_dismiss(Ped);
 bool vehicle_seat_change_reserves(Ped);
 bool vehicle_seat_change_in_vehicle(Vehicle);
 bool vehicle_seat_change_keeps_passenger(Ped,Vehicle);
+#include "vehicle_seats.h"
+#include "vehicle_teleport_gun.h"
 #include "bodyguard_drive_under_test.cpp"
 #include "vehicle_seats_under_test.cpp"
+#include "vehicle_teleport_gun.h"
+#include "vehicle_gun_menu_under_test.cpp"
+#include "vehicle_teleport_gun_under_test.cpp"
 
 int checks=0;
 #define CHECK(x) do { ++checks; if(!(x)) throw std::runtime_error(std::string(__func__)+":"+std::to_string(__LINE__)+": " #x); } while(false)
 void setup(Mode mode=Mode::Destination) {
+    vehicle_teleport_local::tx=vehicle_teleport_local::Transaction{};
+    vehicle_teleport_local::triggerArmed=vehicle_teleport_local::lastActive=vehicle_teleport_local::lastMenu=false;
+    vehicle_teleport_local::lastPlayer=vehicle_teleport_local::lastCar=0;vehicle_teleport_local::lastSeat=-2;
+    featureVehicleTeleportGun=featureGravityGun=grav_target_locked=shown_gravitygun_message=false;grav_entity=0;
+    fake::weapon=999;fake::weaponAvailable=fake::aimSuccess=true;fake::menu=fake::mission=false;fake::aim=20;
+    fake::suppressed=fake::aimReads=0;fake::attack.clear();fake::justPressed.clear();fake::disabled.clear();fake::entering.clear();
     vehicle_seats_local::tx=vehicle_seats_local::Transaction{};vehicle_seats_local::advancing=false;
     fake::seatQueue.clear();fake::seatCalls.clear();fake::leaveDelay=fake::enterDelay=fake::leaveCalls=0;
     fake::seats=4;fake::leaveFails=fake::playerEnterFails=fake::invalidateNpcOnPlayerMove=false;fake::npcFailureSeat=-99;
@@ -247,7 +282,7 @@ void setup(Mode mode=Mode::Destination) {
     fake::pendingProbes.clear();fake::probeStarts=fake::probePolls=fake::abilityWrites=fake::aggressionWrites=0;
     session=Session{}; selected=mode; selectionInitialized=false; confirmLatched=false;
     fake::actors.clear(); fake::a(1).seat=0; fake::a(2).seat=-1;
-    fake::a(3).seat=1; fake::a(10).car=0; fake::a(10).human=false;
+    fake::a(3).seat=1; fake::a(10).car=0; fake::a(10).human=false;fake::a(10).vehicle=true;
     fake::player=1; fake::time=100; fake::waypointActive=true; fake::held=false;
     fake::driveable=true;fake::carModel=true;fake::legacyBusy=false;fake::nodesLoaded=true;
     fake::nodeFound=true;fake::ambiguous=false;fake::shotKnocksOut=false;fake::attachWorks=true;
@@ -762,9 +797,11 @@ void rolloverTests(){
     CHECK(watch.observe(4000,7)==Recovery::None);CHECK(watch.observe(4400,7)==Recovery::None);
     CHECK(watch.observe(4800,7)==Recovery::Reissue);
 }
+#include "vehicle_teleport_gun_cases.h"
 int main(){
     try {
         rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();int seatStart=checks;seatTests();int seatChecks=checks-seatStart;menuTests();rolloverTests();
-        std::cout<<"PASS: production bodyguard + seat controllers, "<<checks<<" assertions ("<<(checks-seatChecks)<<" P11 regression + "<<seatChecks<<" seat); mocked natives, no in-game validation\n";
+        int gunStartChecks=checks;gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();int gunChecks=checks-gunStartChecks;
+        std::cout<<"PASS: production bodyguard + seat + teleport controllers, "<<checks<<" assertions ("<<(gunStartChecks-seatChecks)<<" P11 regression + "<<seatChecks<<" seat + "<<gunChecks<<" teleport); mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }

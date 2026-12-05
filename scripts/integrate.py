@@ -12,6 +12,7 @@ import re
 import subprocess
 from integrate_bodyguard_drive import apply as apply_bodyguard_drive, write_project_files
 from integrate_vehicle_seats import apply as apply_vehicle_seats
+from integrate_vehicle_teleport_gun import apply as apply_vehicle_teleport_gun
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = 'd1356bcbb96c61ea39e775bd286e51c8adb01ae2'
@@ -282,6 +283,7 @@ def main():
         files['io/'+name] = (ROOT / 'localization/runtime' / name).read_text(encoding='utf-8')
     apply_bodyguard_drive(files, replace, add)
     apply_vehicle_seats(files, replace, add)
+    apply_vehicle_teleport_gun(files, replace, add)
     write_project_files(args.upstream, args.output)
     changed_files = []
     for fn,text in files.items():

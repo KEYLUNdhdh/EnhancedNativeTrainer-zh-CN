@@ -1,5 +1,5 @@
 diff --git a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
-index ea1887571f38dc6748054c1640621f73324e914f..dc56f0d15b3b44f81987bd67fcd8f8f9ba88c1db 100644
+index ea1887571f38dc6748054c1640621f73324e914f..1f8fd16e370d2390b97cfa5ac5d18373918f4895 100644
 --- a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
 +++ b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
 @@ -1,4 +1,4 @@
@@ -8,16 +8,17 @@ index ea1887571f38dc6748054c1640621f73324e914f..dc56f0d15b3b44f81987bd67fcd8f8f9
  <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
    <ItemGroup Label="ProjectConfigurations">
      <ProjectConfiguration Include="Debug|x64">
-@@ -16,6 +16,8 @@
+@@ -16,6 +16,9 @@
      <ClCompile Include="src\features\anims.cpp" />
      <ClCompile Include="src\features\area_effect.cpp" />
      <ClCompile Include="src\features\bodyguards.cpp" />
 +    <ClCompile Include="src\features\bodyguard_drive.cpp" />
 +    <ClCompile Include="src\features\vehicle_seats.cpp" />
++    <ClCompile Include="src\features\vehicle_teleport_gun.cpp" />
      <ClCompile Include="src\features\drive_to_marker.cpp" />
      <ClCompile Include="src\features\enginedegrade.cpp" />
      <ClCompile Include="src\features\fuel.cpp" />
-@@ -106,6 +108,10 @@
+@@ -106,6 +109,11 @@
      <ClInclude Include="src\features\anims.h" />
      <ClInclude Include="src\features\area_effect.h" />
      <ClInclude Include="src\features\bodyguards.h" />
@@ -25,11 +26,12 @@ index ea1887571f38dc6748054c1640621f73324e914f..dc56f0d15b3b44f81987bd67fcd8f8f9
 +    <ClInclude Include="src\features\bodyguard_drive_policy.h" />
 +    <ClInclude Include="src\features\bodyguard_drive_points.h" />
 +    <ClInclude Include="src\features\vehicle_seats.h" />
++    <ClInclude Include="src\features\vehicle_teleport_gun.h" />
      <ClInclude Include="src\features\drive_to_marker.h" />
      <ClInclude Include="src\features\enginedegrade.h" />
      <ClInclude Include="src\features\fuel.h" />
 diff --git a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
-index e76cd8653e289c980140bc42e7d988eb1548fb7b..25b3714830991c2d940552e302d50751343f1f49 100644
+index e76cd8653e289c980140bc42e7d988eb1548fb7b..cbfee342d5129c045280525418363358ab8bdf41 100644
 --- a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
 +++ b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
 @@ -1,4 +1,4 @@
@@ -38,7 +40,7 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..25b3714830991c2d940552e302d50751
  <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
    <ItemGroup>
      <ClCompile Include="src\xml\filestream.hpp">
-@@ -43,6 +43,12 @@
+@@ -43,6 +43,15 @@
      <ClCompile Include="src\features\bodyguards.cpp">
        <Filter>src\features</Filter>
      </ClCompile>
@@ -48,10 +50,13 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..25b3714830991c2d940552e302d50751
 +    <ClCompile Include="src\features\vehicle_seats.cpp">
 +      <Filter>src\features</Filter>
 +    </ClCompile>
++    <ClCompile Include="src\features\vehicle_teleport_gun.cpp">
++      <Filter>src\features</Filter>
++    </ClCompile>
      <ClCompile Include="src\features\misc.cpp">
        <Filter>src\features</Filter>
      </ClCompile>
-@@ -207,6 +213,18 @@
+@@ -207,6 +216,21 @@
      <ClInclude Include="src\features\bodyguards.h">
        <Filter>inc\features</Filter>
      </ClInclude>
@@ -65,6 +70,9 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..25b3714830991c2d940552e302d50751
 +      <Filter>inc\features</Filter>
 +    </ClInclude>
 +    <ClInclude Include="src\features\vehicle_seats.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
++    <ClInclude Include="src\features\vehicle_teleport_gun.h">
 +      <Filter>inc\features</Filter>
 +    </ClInclude>
      <ClInclude Include="src\datasets\data_props.h">
@@ -2792,16 +2800,25 @@ index 721e5ccf3361277a1b50eb320003fe2540871a0b..0e34a1f6353831b9f9d4c19104684c33
  		for (std::vector<SavedPropSet*>::iterator it = savedSets.begin(); it != savedSets.end(); ++it)
  		{
 diff --git a/EnhancedNativeTrainer/src/features/script.cpp b/EnhancedNativeTrainer/src/features/script.cpp
-index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692de8ef871a 100644
+index 08598c62fb90e7d774c40ab0179a5909a5f66816..0f351f8ba297ac72ee3cd9964e0b3893ed74ac8a 100644
 --- a/EnhancedNativeTrainer/src/features/script.cpp
 +++ b/EnhancedNativeTrainer/src/features/script.cpp
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,6 @@
 +#include "../io/translation.h"
++#include "vehicle_teleport_gun.h"
 +#include "vehicle_seats.h"
  /*
  Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
  http://dev-c.com
-@@ -896,6 +898,7 @@ void update_features(){
+@@ -603,6 +606,7 @@ void update_features(){
+ 	else{
+ 		onlineWarningShown = false;
+ 	}
++	update_vehicle_teleport_gun();
+ 	/*
+ 	MISC::TERMINATE_ALL_SCRIPTS_WITH_THIS_NAME("shop_controller");
+ 
+@@ -896,6 +900,7 @@ void update_features(){
  
  	update_skin_features();
  
@@ -2809,7 +2826,15 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	update_teleport_features();
  
  	update_weapon_interior_feature();
-@@ -1847,7 +1850,7 @@ bool onconfirm_powerpunch_menu(MenuItem<int> choice)
+@@ -929,6 +934,7 @@ void update_features(){
+ 	update_vehmodmenu_features(bPlayerExists, playerPed);
+ 
+ 	update_veh_weapons_features();
++	suppress_vehicle_teleport_gun_fire();
+ 
+ 	update_misc_features(bPlayerExists, playerPed);
+ 
+@@ -1847,7 +1853,7 @@ bool onconfirm_powerpunch_menu(MenuItem<int> choice)
  }
  
  void process_powerpunch_menu() {
@@ -2818,7 +2843,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1880,7 +1883,7 @@ void process_powerpunch_menu() {
+@@ -1880,7 +1886,7 @@ void process_powerpunch_menu() {
  	toggleItem->toggleValue = &featurePunchFireWeapons;
  	menuItems.push_back(toggleItem);
  
@@ -2827,7 +2852,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.PowerPunchStrength", "Power Punch Strength");
  	listItem->value = PowerPunchIndex;
-@@ -1896,7 +1899,7 @@ void process_powerpunch_menu() {
+@@ -1896,7 +1902,7 @@ void process_powerpunch_menu() {
  }
  
  bool process_player_life_menu(){
@@ -2836,7 +2861,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  
  	std::vector<MenuItem<int> *> menuItems;
  	MenuItem<int> *item;
-@@ -1918,25 +1921,25 @@ bool process_player_life_menu(){
+@@ -1918,25 +1924,25 @@ bool process_player_life_menu(){
  	item->isLeaf = true;
  	menuItems.push_back(item);
  
@@ -2866,7 +2891,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.CharacterAbilityStats", "Character Ability Stats");
  	listItem->value = current_player_stats.value;
-@@ -1946,7 +1949,7 @@ bool process_player_life_menu(){
+@@ -1946,7 +1952,7 @@ bool process_player_life_menu(){
  }
  
  bool maxwantedlevel_menu() {
@@ -2875,7 +2900,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1960,7 +1963,7 @@ bool maxwantedlevel_menu() {
+@@ -1960,7 +1966,7 @@ bool maxwantedlevel_menu() {
  	toggleItem->toggleValue = &featureWantedLevelFrozen;
  	menuItems.push_back(toggleItem);
  
@@ -2884,7 +2909,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.MaxWantedLevel", "Max Wanted Level");
  	listItem->value = wanted_maxpossible_level.value;
-@@ -2006,7 +2009,7 @@ bool maxwantedlevel_menu() {
+@@ -2006,7 +2012,7 @@ bool maxwantedlevel_menu() {
  }
  
  bool mostwanted_menu() {
@@ -2893,7 +2918,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2020,13 +2023,13 @@ bool mostwanted_menu() {
+@@ -2020,13 +2026,13 @@ bool mostwanted_menu() {
  	toggleItem->toggleValue = &featurePlayerMostWanted;
  	menuItems.push_back(toggleItem);
  
@@ -2909,7 +2934,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.WantedStarsIfSeen", "Wanted Stars If Seen");
  	listItem->value = current_player_mostwanted;
-@@ -2042,7 +2045,7 @@ bool mostwanted_menu() {
+@@ -2042,7 +2048,7 @@ bool mostwanted_menu() {
  }
  
  bool player_movement_speed() {
@@ -2918,7 +2943,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2062,19 +2065,19 @@ bool player_movement_speed() {
+@@ -2062,19 +2068,19 @@ bool player_movement_speed() {
  	toggleItem->toggleValue = &featurePlayerFastRun;
  	menuItems.push_back(toggleItem);
  	
@@ -2941,7 +2966,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.RunningSpeed", "Running Speed:");
  	listItem->value = current_player_movement.value; 
-@@ -2091,7 +2094,7 @@ bool player_movement_speed() {
+@@ -2091,7 +2097,7 @@ bool player_movement_speed() {
  }
  
  bool process_ragdoll_menu() {
@@ -2950,7 +2975,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2099,7 +2102,7 @@ bool process_ragdoll_menu() {
+@@ -2099,7 +2105,7 @@ bool process_ragdoll_menu() {
  
  	int i = 0;
  
@@ -2959,7 +2984,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.NoRagdoll", "No Ragdoll");
  	listItem->value = current_no_ragdoll.value;
-@@ -2111,25 +2114,25 @@ bool process_ragdoll_menu() {
+@@ -2111,25 +2117,25 @@ bool process_ragdoll_menu() {
  	toggleItem->toggleValue = &featureRagdollIfInjured;
  	menuItems.push_back(toggleItem);
  
@@ -2989,7 +3014,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.ShakeCameraIfInjured", "Shake Camera If Injured");
  	listItem->value = feature_shake_injured.value;
-@@ -2139,7 +2142,7 @@ bool process_ragdoll_menu() {
+@@ -2139,7 +2145,7 @@ bool process_ragdoll_menu() {
  }
  
  bool process_player_prison_menu(){
@@ -2998,7 +3023,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2147,7 +2150,7 @@ bool process_player_prison_menu(){
+@@ -2147,7 +2153,7 @@ bool process_player_prison_menu(){
  
  	int i = 0;
  
@@ -3007,7 +3032,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.PlayerImprisonedIf", "Player Imprisoned If");
  	listItem->value = current_player_prison;
-@@ -2159,13 +2162,13 @@ bool process_player_prison_menu(){
+@@ -2159,13 +2165,13 @@ bool process_player_prison_menu(){
  	listItem->value = current_player_escapemoney;
  	menuItems.push_back(listItem);
  
@@ -3023,7 +3048,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.TimeToDischarge", "Time To Discharge");
  	listItem->value = current_player_discharge;
-@@ -2199,7 +2202,7 @@ bool process_player_prison_menu(){
+@@ -2199,7 +2205,7 @@ bool process_player_prison_menu(){
  }
  
  bool process_player_forceshield_menu() {
@@ -3032,7 +3057,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2213,7 +2216,7 @@ bool process_player_forceshield_menu() {
+@@ -2213,7 +2219,7 @@ bool process_player_forceshield_menu() {
  	item->isLeaf = false;
  	menuItems.push_back(item);
  
@@ -3041,7 +3066,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.PlayerForceShield", "Player Force Shield");
  	listItem->value = current_player_forceshieldN;
-@@ -2288,53 +2291,53 @@ bool onconfirm_player_menu(MenuItem<int> choice){
+@@ -2288,53 +2294,53 @@ bool onconfirm_player_menu(MenuItem<int> choice){
  void process_player_menu(){
  	const int lineCount = 29;
  
@@ -3123,6 +3148,14 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..338f0877d08f1ffee8123ccab9e2692d
  	};
  
  	draw_menu_from_struct_def(lines, lineCount, &activeLineIndexPlayer, caption, onconfirm_player_menu);
+@@ -3090,6 +3096,7 @@ void load_settings(){
+ 	write_text_to_log_file("Got generic pairs");
+ 
+ 	database->load_feature_enabled_pairs(get_feature_enablements());
++	normalize_vehicle_gun_settings();
+ 
+ 	write_text_to_log_file("Got feature pairs");
+ 
 diff --git a/EnhancedNativeTrainer/src/features/skins.cpp b/EnhancedNativeTrainer/src/features/skins.cpp
 index 7d2e45afcb102ee8b5b0f1622ea1e9cff18c7f89..fc2c7673dac425a0ad42533c8d286d7bc4702164 100644
 --- a/EnhancedNativeTrainer/src/features/skins.cpp
@@ -3654,11 +3687,12 @@ index acd65fb69ccdb9899982e2c00e52cf58493e7763..db90ff66cf030dd7195f17ab0b8326b0
 \ No newline at end of file
 diff --git a/EnhancedNativeTrainer/src/features/vehicle_seats.cpp b/EnhancedNativeTrainer/src/features/vehicle_seats.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..f23dc8c96205ddf8fad0649e4f8eaead17f92467
+index 0000000000000000000000000000000000000000..bb5ff8882a11587fdc46d18eac211d8621f26ac8
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/vehicle_seats.cpp
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,215 @@
 +#include "vehicle_seats.h"
++#include "vehicle_teleport_gun.h"
 +#include <vector>
 +#include "bodyguards.h"
 +#include "bodyguard_drive.h"
@@ -3803,19 +3837,23 @@ index 0000000000000000000000000000000000000000..f23dc8c96205ddf8fad0649e4f8eaead
 +}
 +
 +bool vehicle_seat_change_reserves(Ped p){
++    if(vehicle_teleport_gun_reserves(p))return true;
 +    using namespace vehicle_seats_local;
 +    return tx.stage!=Stage::Idle && p==tx.npc && identity(p,tx.npcModel) && !PED::IS_PED_A_PLAYER(p);
 +}
 +bool vehicle_seat_change_in_vehicle(Vehicle v){
++    if(vehicle_teleport_gun_in_vehicle(v))return true;
 +    return vehicle_seats_local::tx.stage!=vehicle_seats_local::Stage::Idle && v && v==vehicle_seats_local::tx.vehicle;
 +}
 +bool vehicle_seat_change_keeps_passenger(Ped player,Vehicle vehicle){
++    if(vehicle_teleport_gun_keeps_passenger(player,vehicle))return true;
 +    using namespace vehicle_seats_local;
 +    return tx.stage!=Stage::Idle && tx.original>=0 && tx.target>=0 && tx.player==player &&
 +        tx.vehicle==vehicle && carValid() && playerValid();
 +}
 +void maintain_vehicle_seat_change(){vehicle_seats_local::advance();}
 +void cancel_vehicle_seat_change(const char* reason){
++    cancel_vehicle_teleport_gun(reason);
 +    vehicle_seats_local::rollback(reason);vehicle_seats_local::advance();
 +}
 +void vehicle_seat_change_before_dismiss(Ped p){
@@ -3823,7 +3861,7 @@ index 0000000000000000000000000000000000000000..f23dc8c96205ddf8fad0649e4f8eaead
 +}
 +void request_vehicle_seat_change(int targetSeat){
 +    using namespace vehicle_seats_local;
-+    if(tx.stage!=Stage::Idle){set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));return;}
++    if(vehicle_seat_change_busy()){set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));return;}
 +    Ped player=PLAYER::PLAYER_PED_ID();
 +    if(!ENTITY::DOES_ENTITY_EXIST(player) || PED::IS_PED_DEAD_OR_DYING(player,TRUE) || !PED::IS_PED_SITTING_IN_ANY_VEHICLE(player)) {
 +        set_status_text(tr("VehicleMenu.PlayerNotInVehicle","Player not in vehicle"));return;
@@ -3855,7 +3893,7 @@ index 0000000000000000000000000000000000000000..f23dc8c96205ddf8fad0649e4f8eaead
 +}
 +void cycle_vehicle_seat(){
 +    using namespace vehicle_seats_local;
-+    if(tx.stage!=Stage::Idle){request_vehicle_seat_change(-2);return;}
++    if(vehicle_seat_change_busy()){request_vehicle_seat_change(-2);return;}
 +    Ped player=PLAYER::PLAYER_PED_ID();
 +    if(!ENTITY::DOES_ENTITY_EXIST(player) || !PED::IS_PED_SITTING_IN_ANY_VEHICLE(player)) {request_vehicle_seat_change(-2);return;}
 +    Vehicle car=PED::GET_VEHICLE_PED_IS_IN(player,FALSE);
@@ -3865,12 +3903,15 @@ index 0000000000000000000000000000000000000000..f23dc8c96205ddf8fad0649e4f8eaead
 +    if(count<=1 || seat<-1)return;
 +    request_vehicle_seat_change(seat==count-2 ? -1 : seat+1);
 +}
++bool vehicle_seat_change_busy(){return vehicle_seats_local::tx.stage!=vehicle_seats_local::Stage::Idle || vehicle_teleport_gun_busy();}
++bool vehicle_seat_identity(Ped p,Hash model){return vehicle_seats_local::identity(p,model);}
++int vehicle_seat_occupant_index(Ped p,Vehicle v){return vehicle_seats_local::actualSeat(p,v);}
 diff --git a/EnhancedNativeTrainer/src/features/vehicle_seats.h b/EnhancedNativeTrainer/src/features/vehicle_seats.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..4c61f7aa70f2d4df7e11e42d6c8d9ad8753dd982
+index 0000000000000000000000000000000000000000..380beee85d5103b64d941fc51ff9f687831d0241
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/vehicle_seats.h
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,13 @@
 +#pragma once
 +#include "../../inc/types.h"
 +void request_vehicle_seat_change(int targetSeat);
@@ -3881,6 +3922,318 @@ index 0000000000000000000000000000000000000000..4c61f7aa70f2d4df7e11e42d6c8d9ad8
 +bool vehicle_seat_change_reserves(Ped ped);
 +bool vehicle_seat_change_in_vehicle(Vehicle vehicle);
 +bool vehicle_seat_change_keeps_passenger(Ped player, Vehicle vehicle);
++bool vehicle_seat_change_busy();
++bool vehicle_seat_identity(Ped ped, Hash model);
++int vehicle_seat_occupant_index(Ped ped, Vehicle vehicle);
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp b/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ce7e9ad3ef1c5e3930a578309eaa7680e9c0faa
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp
+@@ -0,0 +1,280 @@
++#include "vehicle_teleport_gun.h"
++#include "vehicle_seats.h"
++#include <vector>
++#include "bodyguards.h"
++#include "bodyguard_drive.h"
++#include "drive_to_marker.h"
++#include "../io/translation.h"
++#include "../debug/debuglog.h"
++#include <algorithm>
++#include <cstdint>
++#include <sstream>
++
++extern bool featureGravityGun;
++extern std::vector<Ped> spawnedENTBodyguards;
++bool featureVehicleTeleportGun=false;
++
++namespace vehicle_teleport_local {
++using Tick=std::uint32_t;
++constexpr Tick Limit=1000;
++constexpr Hash LeaveTask=0x1AE73569;
++enum class Stage { Idle, Vacating, MovingPlayer, Verify, Rollback };
++struct Transaction {
++    Stage stage=Stage::Idle;
++    std::uint64_t id=0;
++    Ped player=0,npc=0,driver=0;
++    Vehicle source=0,target=0;
++    Hash playerModel=0,npcModel=0,sourceModel=0,targetModel=0,driverModel=0;
++    int original=-2,seat=-2;
++    Tick started=0,rollbackAt=0;
++    bool guard=false,leaveSent=false,leaveOwned=false,moveSent=false;
++    bool vacated=false,restorePlayerSent=false,restoreNpcSent=false;
++    Vector3 npcExit{};
++};
++Transaction tx;
++std::uint64_t serial=0;
++bool triggerArmed=false,lastActive=false,lastMenu=false;
++Ped lastPlayer=0;
++Vehicle lastCar=0;
++int lastSeat=-2;
++
++Tick now(){return static_cast<Tick>(MISC::GET_GAME_TIMER());}
++bool guard(Ped p){return std::find(spawnedENTBodyguards.begin(),spawnedENTBodyguards.end(),p)!=spawnedENTBodyguards.end();}
++bool car(Vehicle v,Hash model){
++    return v && ENTITY::DOES_ENTITY_EXIST(v) && ENTITY::IS_ENTITY_A_VEHICLE(v) &&
++        !ENTITY::IS_ENTITY_DEAD(v,FALSE) && ENTITY::GET_ENTITY_MODEL(v)==model;
++}
++bool player(){return PLAYER::PLAYER_PED_ID()==tx.player && vehicle_seat_identity(tx.player,tx.playerModel);}
++bool npc(){return vehicle_seat_identity(tx.npc,tx.npcModel) && !PED::IS_PED_A_PLAYER(tx.npc) && (!tx.guard || guard(tx.npc));}
++bool at(Ped p,Vehicle v,int seat){
++    return PED::GET_VEHICLE_PED_IS_IN(p,FALSE)==v && VEHICLE::GET_PED_IN_VEHICLE_SEAT(v,seat,FALSE)==p;
++}
++bool empty(Vehicle v,int seat){
++    // The SDK's third argument includes pending enter/shuffle tasks.
++    return !VEHICLE::GET_PED_IN_VEHICLE_SEAT(v,seat,FALSE) && VEHICLE::IS_VEHICLE_SEAT_FREE(v,seat,TRUE);
++}
++bool sourceValid(){return !tx.source || car(tx.source,tx.sourceModel);}
++bool atSource(){return tx.source ? sourceValid() && at(tx.player,tx.source,tx.original) : !PED::GET_VEHICLE_PED_IS_IN(tx.player,FALSE);}
++bool atTarget(){return car(tx.target,tx.targetModel) && at(tx.player,tx.target,tx.seat);}
++bool associated(){
++    if(!player()) return false;
++    if(atSource() || (tx.moveSent && atTarget())) return true;
++    // Tolerate only a native transition that still has authoritative source occupancy.
++    return tx.moveSent && tx.source && sourceValid() && !PED::GET_VEHICLE_PED_IS_IN(tx.player,FALSE) &&
++        VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.source,tx.original,FALSE)==tx.player;
++}
++void event(const char* reason){
++    std::ostringstream out;
++    out<<"[vehicle-teleport-gun] request="<<tx.id<<" t="<<now()<<" stage="<<static_cast<int>(tx.stage)
++       <<" event="<<reason<<" player="<<tx.player<<" source="<<tx.source<<" target="<<tx.target
++       <<" original="<<tx.original<<" seat="<<tx.seat<<" npc="<<tx.npc;
++    write_text_to_log_file(out.str());
++}
++void stopLeave(){
++    if(tx.leaveOwned && car(tx.target,tx.targetModel) && npc()) {
++        Vehicle v=PED::GET_VEHICLE_PED_IS_IN(tx.npc,FALSE);
++        int status=TASK::GET_SCRIPT_TASK_STATUS(tx.npc,LeaveTask);
++        if((!v || at(tx.npc,tx.target,tx.seat)) && status>=0 && status<=2) {
++            TASK::CLEAR_PED_TASKS(tx.npc);
++            event("cancel-owned-leave");
++        }
++    }
++    tx.leaveOwned=false;
++}
++void observeExit(){
++    if(tx.leaveSent && !tx.vacated && npc() && !PED::GET_VEHICLE_PED_IS_IN(tx.npc,FALSE)) {
++        tx.vacated=true;tx.npcExit=ENTITY::GET_ENTITY_COORDS(tx.npc,TRUE);
++    }
++}
++bool recoverableNpc(){
++    if(!tx.vacated || !npc() || PED::GET_VEHICLE_PED_IS_IN(tx.npc,FALSE)) return false;
++    const Vector3 p=ENTITY::GET_ENTITY_COORDS(tx.npc,TRUE);
++    float x=p.x-tx.npcExit.x,y=p.y-tx.npcExit.y,z=p.z-tx.npcExit.z;
++    // Do not pull an NPC back after it has walked away or acquired another task.
++    int status=TASK::GET_SCRIPT_TASK_STATUS(tx.npc,0x55966344);
++    return x*x+y*y+z*z<=4.0f && (status==3 || status==7 || TASK::GET_SCRIPT_TASK_STATUS(tx.npc,LeaveTask)<=2);
++}
++void finish(bool success){
++    // On success leave the vacated NPC to the engine. No new AI task is assigned.
++    if(!success) stopLeave();
++    if(success && tx.source && bodyguard_drive_owns_vehicle(tx.source) && sourceValid() &&
++       vehicle_seat_identity(tx.driver,tx.driverModel) && at(tx.driver,tx.source,-1))
++        cancel_bodyguard_drive("vehicle-teleport-success");
++    event(success ? "completed" : "failed-or-recovery-ended");
++    tx=Transaction{};
++    if(!success) set_status_text(tr("VehicleTeleportGun.Failed", "Teleport failed; safe recovery was attempted."));
++}
++void rollback(const char* reason){
++    if(tx.stage==Stage::Idle || tx.stage==Stage::Rollback)return;
++    observeExit();event(reason);stopLeave();tx.stage=Stage::Rollback;tx.rollbackAt=now();
++}
++void recover(){
++    if(now()-tx.rollbackAt>=Limit){finish(false);return;}
++    // Only undo our observed destination occupancy. External exits/switches are final.
++    if(player() && tx.moveSent && atTarget() && tx.source && sourceValid()) {
++        if(empty(tx.source,tx.original)) {
++            if(!tx.restorePlayerSent){tx.restorePlayerSent=true;PED::SET_PED_INTO_VEHICLE(tx.player,tx.source,tx.original);}
++            if(!atSource())return;
++        }
++    }
++    if(car(tx.target,tx.targetModel) && recoverableNpc() && empty(tx.target,tx.seat)) {
++        if(!tx.restoreNpcSent){tx.restoreNpcSent=true;PED::SET_PED_INTO_VEHICLE(tx.npc,tx.target,tx.seat);}
++        if(!at(tx.npc,tx.target,tx.seat))return;
++    }
++    finish(false);
++}
++void advance(){
++    if(tx.stage==Stage::Idle)return;
++    if(tx.stage==Stage::Rollback){recover();return;}
++    if(!car(tx.target,tx.targetModel) || !sourceValid() || !associated() || (tx.npc && !npc()))
++        rollback("identity-or-context-changed");
++    if(tx.stage!=Stage::Rollback && now()-tx.started>=Limit)rollback("timeout");
++    if(tx.stage==Stage::Rollback){recover();return;}
++    if(tx.stage==Stage::Vacating) {
++        Ped p=VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.target,tx.seat,FALSE);
++        if((p && p!=tx.npc) || (!tx.leaveSent && !at(tx.npc,tx.target,tx.seat))) {
++            rollback("occupant-changed");recover();return;
++        }
++        if(!tx.leaveSent){tx.leaveSent=tx.leaveOwned=true;TASK::TASK_LEAVE_VEHICLE(tx.npc,tx.target,16);}
++        observeExit();
++        if(!empty(tx.target,tx.seat))return;
++        if(!tx.vacated || PED::GET_VEHICLE_PED_IS_IN(tx.npc,FALSE)) {rollback("npc-moved-externally");recover();return;}
++        tx.stage=Stage::MovingPlayer;event("moving-player");
++    }
++    if(tx.stage==Stage::MovingPlayer) {
++        if(!player() || !car(tx.target,tx.targetModel) || !sourceValid() || (tx.npc && !npc()) ||
++           !atSource() || !empty(tx.target,tx.seat)){rollback("identity-or-seat-before-move");recover();return;}
++        tx.moveSent=true;tx.stage=Stage::Verify;
++        PED::SET_PED_INTO_VEHICLE(tx.player,tx.target,tx.seat);event("verify");
++    }
++    if(tx.stage==Stage::Verify) {
++        if(player() && atTarget() && PED::IS_PED_SITTING_IN_VEHICLE(tx.player,tx.target)){finish(true);return;}
++        Ped p=VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.target,tx.seat,FALSE);
++        if(p && p!=tx.player){rollback("seat-taken-during-move");recover();}
++    }
++}
++bool candidate(Ped p,Vehicle v,int seat){
++    return p && ENTITY::DOES_ENTITY_EXIST(p) && vehicle_seat_identity(p,ENTITY::GET_ENTITY_MODEL(p)) &&
++        !PED::IS_PED_A_PLAYER(p) && at(p,v,seat) && PED::IS_PED_SITTING_IN_VEHICLE(p,v);
++}
++void request(){
++    if(vehicle_seat_change_busy()){set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));return;}
++    Entity hit=0;
++    if(!PLAYER::GET_ENTITY_PLAYER_IS_FREE_AIMING_AT(PLAYER::PLAYER_ID(),&hit) || !ENTITY::DOES_ENTITY_EXIST(hit)) {
++        set_status_text(tr("VehicleTeleportGun.NoTarget", "Aim at a vehicle or its seated occupant."));return;
++    }
++    Vehicle target=0;
++    if(ENTITY::IS_ENTITY_A_VEHICLE(hit))target=hit;
++    else if(ENTITY::IS_ENTITY_A_PED(hit)) {
++        Vehicle v=PED::GET_VEHICLE_PED_IS_IN(hit,FALSE);
++        if(v && ENTITY::DOES_ENTITY_EXIST(v) && vehicle_seat_occupant_index(hit,v)>=-1 && PED::IS_PED_SITTING_IN_VEHICLE(hit,v))target=v;
++    }
++    if(!target || !car(target,ENTITY::GET_ENTITY_MODEL(target))) {
++        set_status_text(tr("VehicleTeleportGun.NoTarget", "Aim at a vehicle or its seated occupant."));return;
++    }
++    Ped p=PLAYER::PLAYER_PED_ID();
++    Vehicle source=PED::GET_VEHICLE_PED_IS_IN(p,FALSE);
++    if(source==target)return;
++    if(source && !car(source,ENTITY::GET_ENTITY_MODEL(source)))return;
++    int original=source ? vehicle_seat_occupant_index(p,source) : -2;
++    if(source && (!ENTITY::DOES_ENTITY_EXIST(source) || original<-1 || !PED::IS_PED_SITTING_IN_VEHICLE(p,source)))return;
++    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(target));
++    int seat=-2;Ped displaced=0;
++    for(int i=0;i<count-1;++i)if(empty(target,i)){seat=i;break;}
++    if(seat==-2 && count>0 && empty(target,-1))seat=-1;
++    // A pending entry into an otherwise empty seat is not a full vehicle.
++    bool full=count>0;
++    for(int i=-1;i<count-1;++i)if(!VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,i,FALSE))full=false;
++    if(seat==-2 && full)for(int group=0;group<2 && seat==-2;++group)for(int i=0;i<count-1;++i) {
++        Ped n=VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,i,FALSE);
++        if(candidate(n,target,i) && guard(n)==(group==1)){seat=i;displaced=n;break;}
++    }
++    if(seat==-2){set_status_text(tr("VehicleTeleportGun.NoSeat", "No safe seat is available."));return;}
++    if(bodyguard_drive_owns_vehicle(target)) {
++        set_status_text(tr("BodyguardDrive.BodyguardBusy","Stop bodyguard driving first."));return;
++    }
++    if(chauffeur_conflicts_with_bodyguard_drive(displaced,target) ||
++       (source && chauffeur_conflicts_with_bodyguard_drive(0,source))) {
++        set_status_text(tr("BodyguardDrive.ChauffeurBusy","End the current chauffeur service first."));return;
++    }
++    tx=Transaction{};tx.id=++serial;tx.player=p;tx.source=source;tx.target=target;tx.original=original;tx.seat=seat;
++    tx.playerModel=ENTITY::GET_ENTITY_MODEL(p);tx.targetModel=ENTITY::GET_ENTITY_MODEL(target);
++    if(source){tx.sourceModel=ENTITY::GET_ENTITY_MODEL(source);tx.driver=VEHICLE::GET_PED_IN_VEHICLE_SEAT(source,-1,FALSE);if(tx.driver)tx.driverModel=ENTITY::GET_ENTITY_MODEL(tx.driver);}
++    tx.npc=displaced;
++    if(displaced){tx.npcModel=ENTITY::GET_ENTITY_MODEL(displaced);tx.guard=guard(displaced);}
++    tx.started=now();tx.stage=displaced ? Stage::Vacating : Stage::MovingPlayer;
++    if(displaced)bodyguard_drive_release_seat_passenger(displaced);
++    event("requested");advance();
++}
++}
++
++bool vehicle_teleport_gun_busy(){return vehicle_teleport_local::tx.stage!=vehicle_teleport_local::Stage::Idle;}
++bool vehicle_teleport_gun_reserves(Ped p){using namespace vehicle_teleport_local;return vehicle_teleport_gun_busy() && p==tx.npc && npc();}
++bool vehicle_teleport_gun_in_vehicle(Vehicle v){using namespace vehicle_teleport_local;return vehicle_teleport_gun_busy() && v && (v==tx.source || v==tx.target);}
++bool vehicle_teleport_gun_keeps_passenger(Ped p,Vehicle v){
++    using namespace vehicle_teleport_local;
++    return vehicle_teleport_gun_busy() && tx.original>=0 && p==tx.player && v==tx.source && sourceValid() && associated();
++}
++void cancel_vehicle_teleport_gun(const char* reason){vehicle_teleport_local::triggerArmed=false;vehicle_teleport_local::rollback(reason);vehicle_teleport_local::advance();}
++void set_vehicle_teleport_gun(bool enabled){
++    featureVehicleTeleportGun=enabled;vehicle_teleport_local::triggerArmed=false;vehicle_teleport_local::lastActive=false;
++    if(enabled){featureGravityGun=false;clear_vehicle_gravity_gun_target();}
++    else cancel_vehicle_teleport_gun("disabled");
++}
++void set_vehicle_gravity_gun(bool enabled){
++    featureGravityGun=enabled;
++    if(enabled)set_vehicle_teleport_gun(false);
++    else clear_vehicle_gravity_gun_target();
++}
++void normalize_vehicle_gun_settings(){
++    cancel_vehicle_teleport_gun("settings-restored");
++    // Restored conflicts have one deterministic winner; menu setters implement last choice wins.
++    if(featureVehicleTeleportGun){featureGravityGun=false;clear_vehicle_gravity_gun_target();}
++    vehicle_teleport_local::triggerArmed=false;vehicle_teleport_local::lastActive=false;
++}
++bool vehicle_teleport_gun_suppresses_fire(){
++    Ped p=PLAYER::PLAYER_PED_ID();Hash weapon=0;
++    return featureVehicleTeleportGun && ENTITY::DOES_ENTITY_EXIST(p) && !PED::IS_PED_DEAD_OR_DYING(p,TRUE) &&
++        WEAPON::GET_CURRENT_PED_WEAPON(p,&weapon,TRUE) && weapon==MISC::GET_HASH_KEY("WEAPON_STUNGUN");
++}
++void suppress_vehicle_teleport_gun_fire(){
++    if(!vehicle_teleport_gun_suppresses_fire())return;
++    PLAYER::DISABLE_PLAYER_FIRING(PLAYER::PLAYER_ID(),TRUE);
++    const int controls[]={INPUT_ATTACK,INPUT_ATTACK2,INPUT_VEH_ATTACK,INPUT_VEH_ATTACK2,INPUT_VEH_PASSENGER_ATTACK,
++        INPUT_VEH_FLY_ATTACK,INPUT_VEH_FLY_ATTACK2,INPUT_VEH_FLY_ATTACK_CAMERA};
++    for(int group=0;group<=2;++group)for(int control:controls)PAD::DISABLE_CONTROL_ACTION(group,control,TRUE);
++}
++void update_vehicle_teleport_gun(){
++    using namespace vehicle_teleport_local;
++    if(featureVehicleTeleportGun && featureGravityGun)normalize_vehicle_gun_settings();
++    bool active=vehicle_teleport_gun_suppresses_fire();
++    if(!active)cancel_vehicle_teleport_gun("inactive-or-weapon-changed");
++    // Capture busy BEFORE maintenance: a press made while busy is consumed, never queued.
++    bool busy=vehicle_seat_change_busy();
++    Ped p=PLAYER::PLAYER_PED_ID();
++    Vehicle v=ENTITY::DOES_ENTITY_EXIST(p) ? PED::GET_VEHICLE_PED_IS_IN(p,FALSE) : 0;
++    int seat=v && ENTITY::DOES_ENTITY_EXIST(v) ? vehicle_seat_occupant_index(p,v) : -2;
++    bool menu=is_menu_showing();
++    bool changed=active!=lastActive || p!=lastPlayer || v!=lastCar || seat!=lastSeat || menu!=lastMenu;
++    lastActive=active;lastPlayer=p;lastCar=v;lastSeat=seat;lastMenu=menu;
++    if(changed || menu || !active)triggerArmed=false;
++    if(active) {
++        suppress_vehicle_teleport_gun_fire();
++        int first=!v ? INPUT_ATTACK : (seat==-1 ? INPUT_VEH_ATTACK : INPUT_VEH_PASSENGER_ATTACK);
++        int second=!v ? INPUT_ATTACK2 : (seat==-1 ? INPUT_VEH_ATTACK2 : INPUT_VEH_PASSENGER_ATTACK);
++        bool held=false,pressed=false;
++        for(int group=0;group<=2;++group)for(int control:{first,second}) {
++            held=PAD::IS_DISABLED_CONTROL_PRESSED(group,control) || held;
++            pressed=PAD::IS_DISABLED_CONTROL_JUST_PRESSED(group,control) || pressed;
++        }
++        if(!changed && !menu) {
++            if(!held && !pressed)triggerArmed=true;
++            else if(held || pressed){
++                bool trigger=triggerArmed && pressed;triggerArmed=false;
++                if(trigger && !busy)request();
++                else if(trigger){event("trigger-rejected-busy");set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));}
++            }
++        }
++    }
++    advance();
++}
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h b/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ab8bf843a4377f57668ec66179bd6802cb2f0c8
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h
+@@ -0,0 +1,17 @@
++#pragma once
++#include "../../inc/types.h"
++
++extern bool featureVehicleTeleportGun;
++void set_vehicle_teleport_gun(bool enabled);
++void set_vehicle_gravity_gun(bool enabled);
++void normalize_vehicle_gun_settings();
++void update_vehicle_teleport_gun();
++bool vehicle_teleport_gun_suppresses_fire();
++void suppress_vehicle_teleport_gun_fire();
++void cancel_vehicle_teleport_gun(const char* reason);
++bool vehicle_teleport_gun_busy();
++bool vehicle_teleport_gun_reserves(Ped ped);
++bool vehicle_teleport_gun_in_vehicle(Vehicle vehicle);
++bool vehicle_teleport_gun_keeps_passenger(Ped player, Vehicle vehicle);
++// Implemented at the upstream gravity state owner; also used by reset.
++void clear_vehicle_gravity_gun_target();
 diff --git a/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp b/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp
 index 478e491a83cc617f474c5c70d6a1c6851ca10c8a..c2b83fc56e7ff83739390c5116ac3b057a3cc664 100644
 --- a/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp
@@ -4803,15 +5156,44 @@ index 6af9bc3634287825c44a651499552a8ce34af645..18e997dea94e4967e879408e3e3d4218
  	return false;
  }
 diff --git a/EnhancedNativeTrainer/src/features/weapons.cpp b/EnhancedNativeTrainer/src/features/weapons.cpp
-index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445fb574ed70 100644
+index d6e9fef3c7d95d7246584817382b83b8e1089eee..30c0864431170cf4a82e4fe353c8177831f52c3c 100644
 --- a/EnhancedNativeTrainer/src/features/weapons.cpp
 +++ b/EnhancedNativeTrainer/src/features/weapons.cpp
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +#include "../io/translation.h"
++#include "vehicle_teleport_gun.h"
  /*
  Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
  http://dev-c.com
-@@ -180,7 +181,7 @@ std::string resolve_dlc_weapon_caption(const DlcWeaponData &data) {
+@@ -134,6 +136,27 @@ bool grav_target_locked = false;
+ Entity grav_entity = 0;
+ DWORD grav_partfx = 0;
+ 
++void clear_vehicle_gravity_gun_target() {
++    // Same local lock release as the original not-aiming branch. Do not change
++    // mission ownership on an entity merely because the feature was disabled.
++    grav_target_locked = false;
++    grav_entity = 0;
++    shown_gravitygun_message = false;
++}
++
++class VehicleGunToggle : public ToggleMenuItem<int> {
++    bool teleport;
++public:
++    explicit VehicleGunToggle(bool isTeleport) : teleport(isTeleport) {
++        toggleValue = teleport ? &featureVehicleTeleportGun : &featureGravityGun;
++    }
++    bool onConfirm() override {
++        if (teleport) set_vehicle_teleport_gun(!featureVehicleTeleportGun);
++        else set_vehicle_gravity_gun(!featureGravityGun);
++        return true;
++    }
++};
++
+ DWORD featureWeaponVehShootLastTime = 0;
+ 
+ // power punch 
+@@ -180,7 +203,7 @@ std::string resolve_dlc_weapon_caption(const DlcWeaponData &data) {
  	if (rawLen > 0) return std::string(data.nameLabel, rawLen);
  
  	std::stringstream ss;
@@ -4820,7 +5202,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  	return ss.str();
  }
  
-@@ -880,7 +881,7 @@ bool process_individual_weapon_menu(int weaponIndex, int* selectionIndexPtr){
+@@ -880,7 +903,7 @@ bool process_individual_weapon_menu(int weaponIndex, int* selectionIndexPtr){
  	if (label_caption.empty()) label_caption = label;
  
  	if(label_caption.compare("Pistol .50") == 0){
@@ -4829,7 +5211,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  	}
  
  	std::string value = VOV_WEAPON_VALUES[lastSelectedWeaponCategory].at(weaponIndex);
-@@ -1122,7 +1123,7 @@ bool process_weapons_in_category_menu(int category){
+@@ -1122,7 +1145,7 @@ bool process_weapons_in_category_menu(int category){
  		menuItems.push_back(item);
  	}
  
@@ -4838,7 +5220,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  }
  
  bool onconfirm_weaponlist_menu(MenuItem<int> choice){
-@@ -1139,7 +1140,7 @@ bool process_weaponlist_menu(){
+@@ -1139,7 +1162,7 @@ bool process_weaponlist_menu(){
  
  	for(int i = 0; i < MENU_WEAPON_CATEGORIES.size(); i++){
  		MenuItem<int> *item = new MenuItem<int>();
@@ -4847,7 +5229,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  		item->value = i;
  		item->isLeaf = false;
  		menuItems.push_back(item);
-@@ -1155,7 +1156,7 @@ bool process_weaponlist_menu(){
+@@ -1155,7 +1178,7 @@ bool process_weaponlist_menu(){
  		}
  	}
  
@@ -4856,7 +5238,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  }
  
  // Addon Weapons - the runtime-discovered counterpart to the static category menus
-@@ -1293,7 +1294,7 @@ bool onconfirm_coparmed_menu(MenuItem<int> choice)
+@@ -1293,7 +1316,7 @@ bool onconfirm_coparmed_menu(MenuItem<int> choice)
  }
  
  void process_copweapon_menu(){
@@ -4865,7 +5247,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1331,7 +1332,7 @@ void process_copweapon_menu(){
+@@ -1331,7 +1354,7 @@ void process_copweapon_menu(){
  	toggleItem->toggleValue = &featureArmyMelee;
  	menuItems.push_back(toggleItem);
  	
@@ -4874,7 +5256,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  	listItem->wrap = false;
  	listItem->caption = tr("WeaponMenu.When", "When");
  	listItem->value = CopAlarmIndex;
-@@ -1427,7 +1428,7 @@ bool onconfirm_pedagainstweapons_menu(MenuItem<int> choice)
+@@ -1427,7 +1450,7 @@ bool onconfirm_pedagainstweapons_menu(MenuItem<int> choice)
  }
  
  void process_pedagainstweapons_menu(){
@@ -4883,7 +5265,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1465,13 +1466,13 @@ void process_pedagainstweapons_menu(){
+@@ -1465,13 +1488,13 @@ void process_pedagainstweapons_menu(){
  	toggleItem->toggleValue = &featurePoliceAgainst;
  	menuItems.push_back(toggleItem);
  
@@ -4899,7 +5281,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  	listItem->wrap = false;
  	listItem->caption = tr("WeaponMenu.ChanceOfAttackingYou", "Chance Of Attacking You");
  	listItem->value = ChanceAttackingYouIndex;
-@@ -1707,7 +1708,7 @@ bool process_saveweapon_menu()
+@@ -1707,7 +1730,7 @@ bool process_saveweapon_menu()
  
  		sort_menu_items_pinned(menuItems);
  
@@ -4908,7 +5290,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  
  		for (std::vector<SavedWeaponDBRow*>::iterator it = savedWeapon.begin(); it != savedWeapon.end(); ++it)
  		{
-@@ -1934,7 +1935,7 @@ void onconfirm_addon_weapons_menu_item(MenuItem<int> choice){
+@@ -1934,7 +1957,7 @@ void onconfirm_addon_weapons_menu_item(MenuItem<int> choice){
  bool process_weapon_menu(){
  	int i = 0;
  
@@ -4917,7 +5299,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem* listItem;
-@@ -1991,7 +1992,7 @@ bool process_weapon_menu(){
+@@ -1991,7 +2014,7 @@ bool process_weapon_menu(){
  	item->onConfirmFunction = onconfirm_saved_weapons_menu;
  	menuItems.push_back(item);
  
@@ -4926,7 +5308,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  	listItem->wrap = false;
  	listItem->caption = tr("WeaponMenu.EquipSavedWeapons", "Equip Saved Weapons");
  	listItem->value = WeaponsSavedLoad;
-@@ -2101,19 +2102,19 @@ bool process_weapon_menu(){
+@@ -2101,19 +2124,19 @@ bool process_weapon_menu(){
  	toggleItem->toggleValue = &featureRapidFire;
  	menuItems.push_back(toggleItem);
  
@@ -4949,7 +5331,16 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  	listItem->wrap = false;
  	listItem->caption = tr("WeaponMenu.NoReticle", "No Reticle");
  	listItem->value = WeaponsNoReticle;
-@@ -2216,13 +2217,13 @@ bool process_weapon_menu(){
+@@ -2160,7 +2183,7 @@ bool process_weapon_menu(){
+ 	toggleItem->toggleValue = &featureDropWeaponOutAmmo;
+ 	menuItems.push_back(toggleItem);
+ 
+-	toggleItem = new ToggleMenuItem<int>();
++	toggleItem = new VehicleGunToggle(false);
+ 	toggleItem->caption = tr("WeaponMenu.GravityGun", "Gravity Gun");
+ 	toggleItem->value = i++;
+ 	toggleItem->toggleValue = &featureGravityGun;
+@@ -2216,13 +2239,13 @@ bool process_weapon_menu(){
  
  	// --- Vision / visual ---
  
@@ -4965,7 +5356,7 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  	listItem->wrap = false;
  	listItem->caption = tr("WeaponMenu.FlashlightStrobe", "Flashlight Strobe");
  	listItem->value = WeapStrobeIndexN;
-@@ -2236,7 +2237,7 @@ bool process_weapon_menu(){
+@@ -2236,7 +2259,7 @@ bool process_weapon_menu(){
  
  	// --- Vehicle ---
  
@@ -4974,7 +5365,61 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  	listItem->wrap = false;
  	listItem->caption = tr("WeaponMenu.VehicleWeapon", "Vehicle Weapon");
  	listItem->value = VehCurrWeaponIndex;
-@@ -3494,7 +3495,7 @@ std::vector<MenuItem<int>*> build_weapon_tint_menu_items(Hash weaponHash) {
+@@ -2251,10 +2274,17 @@ bool process_weapon_menu(){
+ 		menuItems.push_back(item);
+ 	}
+ 
++
++    toggleItem = new VehicleGunToggle(true);
++    toggleItem->caption = tr("VehicleTeleportGun.Label", "Vehicle Teleport Gun");
++    toggleItem->value = i++;
++    menuItems.push_back(toggleItem);
+ 	return draw_generic_menu<int>(menuItems, &activeLineIndexWeapon, caption, NULL, NULL, NULL);
+ }
+ 
+ void reset_weapon_globals(){
++	set_vehicle_teleport_gun(false);
++	clear_vehicle_gravity_gun_target();
+ 	activeLineIndexWeapon = 0;
+ 
+ 	weapDmgModIndex = 0;
+@@ -2333,7 +2363,7 @@ void update_weapon_features(BOOL bPlayerExists, Player player){
+ 	}
+ 
+ 	// Vehicle Weapon
+-	if (VehCurrWeaponIndex > 0 && PED::IS_PED_IN_ANY_VEHICLE(PLAYER::PLAYER_PED_ID(), 0)) { // WEAPONS_VEHICLE_VALUES[VehCurrWeaponIndex] > 0
++	if (!vehicle_teleport_gun_suppresses_fire() && VehCurrWeaponIndex > 0 && PED::IS_PED_IN_ANY_VEHICLE(PLAYER::PLAYER_PED_ID(), 0)) { // WEAPONS_VEHICLE_VALUES[VehCurrWeaponIndex] > 0
+ 		Player player = PLAYER::PLAYER_ID();
+ 		Ped playerPed = PLAYER::PLAYER_PED_ID();
+ 
+@@ -3007,7 +3037,7 @@ void update_weapon_features(BOOL bPlayerExists, Player player){
+ 	}
+ 
+ 	// Rapid Fire
+-	if (featureRapidFire) {
++	if (featureRapidFire && !vehicle_teleport_gun_suppresses_fire()) {
+ 		if ((PAD::IS_CONTROL_PRESSED(2, 24) || (PAD::IS_CONTROL_PRESSED(2, 24) && PAD::IS_CONTROL_PRESSED(2, 25)))
+ 			&& ENTITY::DOES_ENTITY_EXIST(playerPed) && !ENTITY::IS_ENTITY_DEAD(PLAYER::PLAYER_PED_ID(), FALSE) && !PED::IS_PED_RELOADING(playerPed)) {
+ 			if (WEAPONS_RAPIDFIRE_VALUES[RapidFireIndex] != -1 && tick_rap_allw < WEAPONS_RAPIDFIRE_VALUES[RapidFireIndex]) {
+@@ -3075,7 +3105,7 @@ void update_weapon_features(BOOL bPlayerExists, Player player){
+ 	}
+ 
+ 	// Fire Mode
+-	if (WORLD_GRAVITY_LEVEL_VALUES[WeaponsFireModeIndex] > 0) {
++	if (!vehicle_teleport_gun_suppresses_fire() && WORLD_GRAVITY_LEVEL_VALUES[WeaponsFireModeIndex] > 0) {
+ 		PAD::DISABLE_CONTROL_ACTION(2, 24, 1); // attack
+ 		PAD::DISABLE_CONTROL_ACTION(2, 257, 1); // attack2
+ 		PAD::DISABLE_CONTROL_ACTION(2, 69, 1); // vehicle attack
+@@ -3188,7 +3218,7 @@ void update_weapon_features(BOOL bPlayerExists, Player player){
+ 
+ 		//set_status_text("Gravity gun: ~r~called");
+ 	} else {// Adding an else branch
+-		shown_gravitygun_message = false;  // Reset Marker
++		clear_vehicle_gravity_gun_target();  // Release stale lock on every disabled path
+ 	}
+ }
+ 
+@@ -3494,7 +3524,7 @@ std::vector<MenuItem<int>*> build_weapon_tint_menu_items(Hash weaponHash) {
  	for (int i = 0; i < tintCount; i++) {
  		MenuItem<int> *item = new MenuItem<int>();
  		std::string label = HUD::GET_FILENAME_FOR_AUDIO_CONVERSATION((char*)(std::string(prefix) + std::to_string(i)).c_str());
@@ -4983,6 +5428,14 @@ index d6e9fef3c7d95d7246584817382b83b8e1089eee..bf1a5dab6a77ae57a26f3e70d11b445f
  		item->value = i;
  		items.push_back(item);
  	}
+@@ -3601,6 +3631,7 @@ void add_weapon_feature_enablements(std::vector<FeatureEnabledLocalDefinition>*
+ 	results->push_back(FeatureEnabledLocalDefinition{"featureWeaponNoReload", &featureWeaponNoReload});
+ 	results->push_back(FeatureEnabledLocalDefinition{"featureCopTakeWeapon", &featureCopTakeWeapon });
+ 	results->push_back(FeatureEnabledLocalDefinition{"featureGravityGun", &featureGravityGun});
++	results->push_back(FeatureEnabledLocalDefinition{"featureVehicleTeleportGun", &featureVehicleTeleportGun});
+ 	results->push_back(FeatureEnabledLocalDefinition{"featureEnhancedWeaponCustomisation", &featureEnhancedWeaponCustomisation});
+ 	results->push_back(FeatureEnabledLocalDefinition{"featureFriendlyFire", &featureFriendlyFire});
+ 	results->push_back(FeatureEnabledLocalDefinition{"featureRapidFire", &featureRapidFire});
 diff --git a/EnhancedNativeTrainer/src/features/world.cpp b/EnhancedNativeTrainer/src/features/world.cpp
 index 59a6cae54309439252b21d3efc6d681b91a77d15..b153a89ceaedaef3e487c122d8f86298f1d814f2 100644
 --- a/EnhancedNativeTrainer/src/features/world.cpp
