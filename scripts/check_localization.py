@@ -49,6 +49,12 @@ def main():
     src = ROOT/'build/source/EnhancedNativeTrainer/src'
     original = ROOT/'upstream-ent/EnhancedNativeTrainer/src'
     changed = {fn:(src/fn).read_text(encoding='utf-8-sig') for fn in ledger['changed_source_files']}
+    header = (src/'ui_support/menu_functions.h').read_text(encoding='utf-8-sig')
+    start = header.index('inline void draw_menu_header_line(')
+    end = header.index('\ntemplate<typename T>', start)
+    header_fonts = re.findall(r'HUD::SET_TEXT_FONT\((\w+)\)', header[start:end])
+    assert header_fonts == ['fontItem', 'fontHeader'], 'Title uses body font; page counter keeps header font'
+    assert 'const int fontHeader = 4, fontItem = 0, fontWanted = 7;' in header
     for b in ledger['contexts']:
         if b['mode'] in ('preserve_identifier','inactive_legacy_caption'):
             # Entire original line survives, except duplicate cloud rows where the
@@ -102,6 +108,7 @@ def main():
                   preserved_identifier_contexts=sum(x['mode']=='preserve_identifier' for x in ledger['contexts']),
                   inactive_legacy_caption_contexts=sum(x['mode']=='inactive_legacy_caption' for x in ledger['contexts']),
                   unchanged_static_tables=arrays_checked,
+                  header_rendering=dict(title_font=0, page_font=4, check='native_font_selection', in_game_glyphs_verified=False),
                   inherited_token_mismatches=inherited_token_mismatches,
                   in_game_validation='not_run')
     (ROOT/'build/static-validation.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')

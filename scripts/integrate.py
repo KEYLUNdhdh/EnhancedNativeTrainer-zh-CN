@@ -262,6 +262,10 @@ def main():
     replace('features/vehmodmenu.cpp', 'const char* getLocalisedModCategory(int modType)', 'std::string getLocalisedModCategory(int modType)')
     replace('features/vehmodmenu.cpp', 'std::pair<int, const char*>(i, getLocalisedModCategory(i))', 'std::pair<int, std::string>(i, getLocalisedModCategory(i))')
     replace('features/teleportation.cpp','item->caption = VOV_LOCATIONS[categoryIndex][i].text;', 'item->caption = tr_caption("TeleportLocation", VOV_LOCATIONS[categoryIndex][i].text);')
+    # Localized titles use the body font; pagination keeps its original font.
+    replace('ui_support/menu_functions.h',
+            '// text upper part\n\tHUD::SET_TEXT_FONT(fontHeader);',
+            '// text upper part\n\tHUD::SET_TEXT_FONT(fontItem);')
     # Month/week strings must own the translated bytes until the HUD call finishes.
     for name in ('month_to_show_char','week_to_show_char'):
         replace('features/time.cpp','char* '+name+' = "0";', 'std::string '+name+' = "0";')

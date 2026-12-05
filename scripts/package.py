@@ -9,7 +9,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'build/source'
-NAME = 'ENT-58.0-zh-CN-menu-rc1'
+NAME = 'ENT-58.0-zh-CN-menu-rc2'
 
 
 def sha(data):
@@ -60,10 +60,14 @@ def main():
                          'EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters',
                          'EnhancedNativeTrainer/Documents/ent-config.xml') or p.endswith('.md'))]
     source_hashes = {p:sha((SOURCE/p).read_bytes()) for p in sorted(selected)}
-    build_note = '''# Corresponding source for ENT 58.0 zh-CN menu rc1
+    build_note = '''# Corresponding source for ENT 58.0 zh-CN menu rc2
 
 This source includes the menu localization changes. Upstream commit:
 d1356bcbb96c61ea39e775bd286e51c8adb01ae2 (GPL v2; see source/LICENSE.md).
+
+rc2 uses body font 0 for menu title text; the page counter retains font 4.
+The translation.ini payload is unchanged from rc1. Existing rc1 users only
+need to replace EnhancedNativeTrainer.asi after exiting the game.
 
 On Windows, install Visual Studio 2022 C++ x64 Build Tools and Windows SDK.
 From a Developer PowerShell in the extracted archive, run:

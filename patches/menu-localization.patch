@@ -3605,7 +3605,7 @@ index 8b039e6..739b2d5 100644
  	return true;
  }
 diff --git a/EnhancedNativeTrainer/src/ui_support/menu_functions.h b/EnhancedNativeTrainer/src/ui_support/menu_functions.h
-index 8ba9fbc..4d225ab 100644
+index 8ba9fbc..803fb15 100644
 --- a/EnhancedNativeTrainer/src/ui_support/menu_functions.h
 +++ b/EnhancedNativeTrainer/src/ui_support/menu_functions.h
 @@ -501,19 +501,19 @@ class LifeItem: public MenuItem<T>{
@@ -3632,6 +3632,15 @@ index 8ba9fbc..4d225ab 100644
  				break;
  			default:
  				break;
+@@ -675,7 +675,7 @@ inline void draw_menu_header_line(std::string caption, float lineWidth, float li
+ 	// this is how it's done in original scripts
+ 
+ 	// text upper part
+-	HUD::SET_TEXT_FONT(fontHeader);
++	HUD::SET_TEXT_FONT(fontItem);
+ 	HUD::SET_TEXT_SCALE(0.0, text_scale);
+ 	HUD::SET_TEXT_COLOUR(ENTColor::colsMenu[0].rgba[0], ENTColor::colsMenu[0].rgba[1], ENTColor::colsMenu[0].rgba[2], ENTColor::colsMenu[0].rgba[3]);
+ 	HUD::SET_TEXT_CENTRE(0);
 @@ -1151,7 +1151,7 @@ bool draw_generic_menu(std::vector<MenuItem<T>*> items, int *menuSelectionPtr, s
  template<typename T>
  bool draw_generic_menu(MenuParameters<T> params){
