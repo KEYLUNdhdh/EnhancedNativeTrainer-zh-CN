@@ -39,7 +39,8 @@ struct Actor {
     int task=3;
     Hash taskHash=0;
     bool attached=false;
-    Ped combatTarget=0;
+    Ped combatTarget=0, reportedTarget=0;
+    int drivingStyle=0;
     int relation=5;
     Hash group=1;
     std::map<int,bool> flags;
@@ -59,6 +60,8 @@ Vector3 marker{1000,1000,30};
 Vector3 queried;
 int player=1, navCalls=0, wanderCalls=0, stops=0, shots=0, clears=0, styleChanges=0;
 unsigned random=0;
+int abilityWrites=0, aggressionWrites=0, probeStarts=0, probePolls=0;
+std::map<int,bool> pendingProbes;
 std::vector<Vector3> targets;
 std::vector<std::string> logs, messages;
 Actor& a(int p){return actors[p];}
@@ -88,8 +91,8 @@ bool IS_ENTITY_A_PED(Entity p){return p!=10 && fake::exists(p);}
 float GET_ENTITY_SPEED(Entity){return fake::speed;}
 }
 namespace PED {
-void SET_DRIVER_ABILITY(Ped p,float v){fake::a(p).ability=v;}
-void SET_DRIVER_AGGRESSIVENESS(Ped p,float v){fake::a(p).aggression=v;}
+void SET_DRIVER_ABILITY(Ped p,float v){++fake::abilityWrites;fake::a(p).ability=v;}
+void SET_DRIVER_AGGRESSIVENESS(Ped p,float v){++fake::aggressionWrites;fake::a(p).aggression=v;}
 bool IS_PED_DEAD_OR_DYING(Ped p,bool){return fake::a(p).dead;}
 bool IS_PED_HUMAN(Ped p){return fake::a(p).human;}
 bool IS_PED_SITTING_IN_VEHICLE(Ped p,Vehicle v){return fake::a(p).car==v;}
@@ -101,7 +104,7 @@ Hash GET_PED_RELATIONSHIP_GROUP_HASH(Ped p){return fake::a(p).group;}
 bool IS_PED_GROUP_MEMBER(Ped p,int group){return fake::a(p).group==static_cast<Hash>(group);}
 int GET_RELATIONSHIP_BETWEEN_PEDS(Ped p,Ped){return fake::a(p).relation;}
 bool IS_PED_IN_COMBAT(Ped p,Ped target){return fake::a(p).combatTarget==target;}
-Entity GET_PED_TARGET_FROM_COMBAT_PED(Ped p,int){return fake::a(p).combatTarget;}
+Entity GET_PED_TARGET_FROM_COMBAT_PED(Ped p,int){return fake::a(p).reportedTarget ? fake::a(p).reportedTarget : fake::a(p).combatTarget;}
 bool IS_PED_DOING_DRIVEBY(Ped p){return fake::a(p).attached || fake::a(p).taskHash==DriveByTask;}
 bool IS_PED_SHOOTING(Ped){return false;}
 int GET_PED_ACCURACY(Ped){return 60;}
@@ -144,10 +147,17 @@ void GET_VEHICLE_NODE_POSITION(int id,Vector3* p){*p=fake::queried;p->z+=fake::n
 bool GET_VEHICLE_NODE_PROPERTIES(float,float,float,int* density,int* flags){*density=5;*flags=fake::nodeFlags;return true;}
 }
 namespace SHAPETEST {
-int START_SHAPE_TEST_CAPSULE(float,float,float,float,float,float,float,int,Entity,int){return 1;}
-int GET_SHAPE_TEST_RESULT(int,BOOL* hit,Vector3* end,Vector3* normal,Entity* entity){
+int START_SHAPE_TEST_CAPSULE(float,float,float,float,float,float,float,int,Entity,int){
+    if(!fake::pendingProbes.empty()) throw std::runtime_error("Overlapping engine probes");
+    int id=++fake::probeStarts;fake::pendingProbes[id]=true;return id;
+}
+int GET_SHAPE_TEST_RESULT(int id,BOOL* hit,Vector3* end,Vector3* normal,Entity* entity){
+    ++fake::probePolls;
+    if(!fake::pendingProbes.count(id)) throw std::runtime_error("Polling a released probe");
+    int result=fake::shapePending ? 1 : fake::shapeStatus;
+    if(result==0 || result==2) fake::pendingProbes.erase(id);
     *hit=fake::obstacle;*end={};*normal={1,0,0};*entity=0;
-    return fake::shapePending ? 1 : fake::shapeStatus;
+    return result;
 }
 }
 namespace STREAMING { void REQUEST_COLLISION_AT_COORD(float,float,float){} }
@@ -172,7 +182,7 @@ void TASK_VEHICLE_DRIVE_WANDER(Ped p,Vehicle,float speed,int){
 void TASK_VEHICLE_DRIVE_TO_COORD_LONGRANGE(Ped p,Vehicle,float x,float y,float z,float speed,int,float){
     ++fake::navCalls;fake::cruiseSpeed=speed;fake::targets.push_back({x,y,z});fake::a(p).taskHash=LongRangeTask;fake::a(p).task=1;
 }
-void SET_DRIVE_TASK_DRIVING_STYLE(Ped,int){++fake::styleChanges;}
+void SET_DRIVE_TASK_DRIVING_STYLE(Ped p,int style){++fake::styleChanges;fake::a(p).drivingStyle=style;}
 void SET_DRIVEBY_TASK_TARGET(Ped,Ped,Vehicle,float,float,float){}
 void TASK_DRIVE_BY(Ped p,Ped,Vehicle,float,float,float,float,int,bool underneath,Hash){
     if(!underneath) throw std::runtime_error("Expected under-driving request");
@@ -186,6 +196,8 @@ void TASK_DRIVE_BY(Ped p,Ped,Vehicle,float,float,float,float,int,bool underneath
 int checks=0;
 #define CHECK(x) do { ++checks; if(!(x)) throw std::runtime_error(std::string(__func__)+":"+std::to_string(__LINE__)+": " #x); } while(false)
 void setup(Mode mode=Mode::Destination) {
+    probe=ProbeManager{};sessionSerial=0;probeEpoch=0;
+    fake::pendingProbes.clear();fake::probeStarts=fake::probePolls=fake::abilityWrites=fake::aggressionWrites=0;
     session=Session{}; selected=mode; selectionInitialized=false; confirmLatched=false;
     fake::actors.clear(); fake::a(1).seat=0; fake::a(2).seat=-1;
     fake::a(3).seat=1; fake::a(10).car=0; fake::a(10).human=false;
@@ -440,7 +452,7 @@ void escapeTests(){
     fake::obstacle=false;tick();CHECK(session.escape.state==Escape::None);CHECK(session.appliedStyle==CombatStyle);
     CHECK(session.escape.breakthroughs==1);fake::a(10).position.x+=101;tick();CHECK(!session.escape.anchored);
     // Pending/invalid probes cannot be used as obstacle evidence, nor spawn endlessly.
-    beginRisk();fake::shapePending=true;frames(30);CHECK(session.escape.probeFault);CHECK(session.escape.breakthroughs==0);
+    beginRisk();fake::shapePending=true;frames(30);CHECK(session.probeFault);CHECK(session.escape.breakthroughs==0);
     beginRisk();fake::shapeStatus=0;frames(30);CHECK(session.escape.breakthroughs==0);
     // Temporary LongRange must not be mistaken for missing Wander.
     beginRisk();session.watch.retries=2;Vector3 goal=session.target;threeBreakthroughs();tick();
@@ -482,7 +494,7 @@ void escapeTests(){
     CHECK(session.phase==Phase::Idle);CHECK(fake::stops==0);CHECK(fake::a(2).ability==0.9f);
     calls=fake::navCalls;frames(30);CHECK(fake::navCalls==calls);
     beginRisk();threeBreakthroughs();tick();cancel_bodyguard_drive("test-reset");
-    CHECK(session.escape.probe==0);CHECK(session.escape.triedNodes.empty());CHECK(fake::a(2).aggression==0.1f);
+    CHECK(!probe.evidence);CHECK(session.escape.triedNodes.empty());CHECK(fake::a(2).aggression==0.1f);
     // Intentional route replacement is not a shooting conflict; actual-task hashes follow detour.
     beginRisk();threeBreakthroughs();tick();threat();frames(8);
     CHECK(session.driver.shotOwned);CHECK(session.passengers[0].shotOwned);CHECK(!session.driver.shotIncompatible);
@@ -521,6 +533,64 @@ void escapeIntegrationTests(){
     CHECK(!session.risk.aggressive);CHECK(session.escape.state!=Escape::Breakthrough);
     CHECK(session.appliedStyle==DailyStyle);
 }
+void cacheProbeAndRiskTests(){
+    // An inactive task must not be marked as having received a new style.
+    begin();int attributes=fake::abilityWrites, styles=fake::styleChanges;
+    fake::a(2).task=7;fake::wanted=1;tick();
+    CHECK(session.requestedStyle==CombatStyle);CHECK(session.appliedStyle==-1);
+    CHECK(fake::styleChanges==styles);CHECK(fake::abilityWrites==attributes+1);
+    frames(2);CHECK(fake::styleChanges==styles);CHECK(fake::abilityWrites==attributes+1);
+    fake::a(2).task=1;tick();CHECK(session.appliedStyle==CombatStyle);CHECK(fake::a(2).drivingStyle==CombatStyle);
+    CHECK(fake::styleChanges==styles+1);frames(3);CHECK(fake::styleChanges==styles+1);
+    issueDrive(false);CHECK(session.appliedStyleGeneration==session.taskGeneration);CHECK(fake::styleChanges==styles+2);
+    frames(3);CHECK(fake::styleChanges==styles+2);CHECK(fake::abilityWrites==attributes+1);
+    // Same style, but observed task disappearance, needs one resend on reactivation.
+    fake::a(2).task=7;tick();fake::a(2).task=1;tick();CHECK(fake::styleChanges==styles+3);
+    // Probes survive risk exit and re-entry: never create a second pending handle.
+    beginRisk();fake::shapePending=true;tick();int handle=probe.handle;CHECK(handle!=0);
+    fake::wanted=0;frames(27);CHECK(!session.risk.aggressive);CHECK(probe.handle==handle);
+    CHECK(session.probeFault);CHECK(fake::probeStarts==1);
+    fake::wanted=1;tick();CHECK(fake::probeStarts==1);
+    session.escape.anchored=true;session.escape.anchor={0,0,30};session.escape.breakthroughs=3;
+    fake::a(10).position.x=101;tick();CHECK(session.escape.breakthroughs==0);
+    CHECK(session.probeFault);CHECK(probe.handle==handle);CHECK(fake::probeStarts==1);
+    fake::shapePending=false;tick();CHECK(probe.handle==0);CHECK(!probe.evidence);
+    frames(10);CHECK(fake::probeStarts==1); // fault persists after terminal result too
+    // Tour change, return-to-main and region reset invalidate evidence, not ownership.
+    beginRisk(Mode::Tour);fake::shapePending=true;tick();handle=probe.handle;
+    failedLeg("test-transition");CHECK(probe.handle==handle);CHECK(!probe.evidence);
+    fake::nodesLoaded=false;tick();CHECK(probe.handle==handle);CHECK(fake::probeStarts==1);
+    fake::shapePending=false;tick();CHECK(probe.handle==0);CHECK(!probe.evidence);
+    // Returning from a temporary navigation override retains the same outstanding engine handle.
+    beginRisk();fake::shapePending=true;tick();handle=probe.handle;returnToMain(false);
+    CHECK(probe.handle==handle);CHECK(fake::probeStarts==1);CHECK(!probe.evidence);
+    fake::shapePending=false;tick();CHECK(fake::probeStarts==2);CHECK(!probe.evidence);
+    // Even a new session must drain the old engine query first.
+    beginRisk();fake::shapePending=true;tick();handle=probe.handle;
+    cancel_bodyguard_drive("stop-with-pending");CHECK(probe.handle==handle);CHECK(!probe.evidence);
+    start();CHECK(session.phase==Phase::Driving);tick();CHECK(probe.handle==handle);CHECK(fake::probeStarts==1);
+    fake::shapePending=false;tick();CHECK(fake::probeStarts==2);CHECK(probe.handle!=handle);CHECK(!probe.evidence);
+    // Idle cleanup reads results but cannot start a query or drive a car.
+    cancel_bodyguard_drive("stop-new-session");int nav=fake::navCalls;tick();
+    CHECK(probe.handle==0);CHECK(fake::pendingProbes.empty());CHECK(fake::navCalls==nav);
+    // A pending query crossing 100m is retained, and its spatially stale result rejected.
+    beginRisk();fake::shapePending=true;tick();handle=probe.handle;
+    session.escape.anchored=true;session.escape.anchor={0,0,30};fake::a(10).position.x=101;
+    tick();CHECK(probe.handle==handle);fake::shapePending=false;tick();CHECK(!probe.evidence);
+    // Pending result 1 is not evidence; invalid result 0 permits a fresh query.
+    beginRisk();fake::shapePending=true;tick();frames(2);CHECK(!probe.evidence);CHECK(session.escape.breakthroughs==0);
+    fake::shapePending=false;fake::shapeStatus=0;tick();CHECK(fake::probeStarts==2);CHECK(!probe.evidence);
+    // Retaliation evidence is directional: the enemy attacks, our ped has not fought back.
+    begin();fake::a(8).car=0;fake::a(8).group=2;fake::a(8).combatTarget=1;
+    fake::a(1).reportedTarget=8;CHECK(!actualCombat());tick();CHECK(session.verifiedThreat==8);
+    CHECK(session.risk.aggressive);CHECK(session.requestedStyle==CombatStyle);
+    fake::a(8).combatTarget=0;tick();CHECK(session.verifiedThreat==0);CHECK(session.risk.aggressive);
+    tick(10000);CHECK(!session.risk.aggressive);
+    // Non-hostile/unverified target and wanted-only input never become a shooting target.
+    begin();fake::a(8).car=0;fake::a(8).group=2;fake::a(1).reportedTarget=8;tick();
+    CHECK(session.verifiedThreat==0);CHECK(!session.risk.aggressive);CHECK(fake::shots==0);
+    fake::wanted=1;tick();CHECK(session.risk.aggressive);CHECK(fake::shots==0);
+}
 void menuTests(){
     setup();fake::waypointActive=false;auto* item=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);
     fake::waypointActive=true;auto* again=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);delete again;
@@ -541,7 +611,7 @@ void rolloverTests(){
 }
 int main(){
     try {
-        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();menuTests();rolloverTests();
+        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();menuTests();rolloverTests();
         std::cout<<"PASS: production bodyguard controller, "<<checks<<" assertions; mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }

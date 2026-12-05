@@ -49,7 +49,7 @@ def main():
                    asi=str(asi.relative_to(ROOT)).replace('\\','/'),bytes=len(payload),sha256=sha(asi),
                    log_sha256=sha(ROOT/'build/localized-build.log'))
     report = dict(
-        feature='ENT bodyguard driving', revision_base='33d9cda812cb659aaf959aa0905f10b57d7e1920', fixed_issues=['P11'], status='offline_verified_in_game_pending',
+        feature='ENT bodyguard driving', revision_base='daf93896113be809506b9216201cfd0fb7b6995c', fixed_issues=['P11-B','P11-C','P11-E'], status='offline_verified_in_game_pending',
         recorded_at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),
         branch=subprocess.check_output(['git','-C',str(ROOT),'branch','--show-current'],text=True).strip(),
         localization_base='d590d305933c7d68698c5cdb6827193428780919',upstream_commit=repro['upstream_commit'],

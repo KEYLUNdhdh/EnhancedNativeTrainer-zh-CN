@@ -60,13 +60,10 @@ enum class Escape { None, Breakthrough, Detour, Suppressed };
 struct EscapeContext {
     Escape state=Escape::None;
     bool anchored=false, blocked=false, resolving=false;
-    Vector3 anchor{}, blockedPosition{}, progressPosition{}, temporaryTarget{}, probePosition{};
+    Vector3 anchor{}, blockedPosition{}, progressPosition{}, temporaryTarget{};
     int breakthroughs=0, detours=0, nodeId=0;
     std::vector<int> triedNodes;
     Tick blockedAt=0, startedAt=0, progressAt=0;
-    int probe=0;
-    Tick probeAt=0, hitAt=0;
-    bool hit=false, probeFault=false, evidence=false;
 };
 struct Session {
     Phase phase = Phase::Idle;
@@ -82,7 +79,11 @@ struct Session {
     bool combat = false;
     Risk risk;
     bool attributesOwned=false;
-    int appliedStyle=-1;
+    bool attributesAggressive=false;
+    int requestedStyle=-1, appliedStyle=-1;
+    unsigned appliedStyleGeneration=0;
+    bool probeFault=false;
+    Ped verifiedThreat=0;
     Hash actualTask=0;
     unsigned taskGeneration=0;
     EscapeContext escape;
@@ -102,6 +103,18 @@ struct Session {
     std::vector<Guard> passengers;
 };
 Session session;
+// Engine-query ownership outlives a route, region and even a driving session.
+// A pending handle is never replaced until the native returns 0 or 2.
+struct ProbeManager {
+    int handle=0;
+    Tick started=0, polled=0, hitAt=0;
+    Vector3 position{};
+    std::uint64_t owner=0, epoch=0;
+    bool hit=false, evidence=false;
+};
+ProbeManager probe;
+std::uint64_t sessionSerial=0, probeEpoch=0;
+void invalidateProbeEvidence() { ++probeEpoch;probe.evidence=false;probe.hit=false; }
 Mode selected = Mode::Destination;
 bool selectionInitialized = false;
 bool confirmLatched = false;
@@ -151,7 +164,7 @@ void logEvent(const char* event) {
         << " vehicle=" << session.vehicle << " round=" << session.tour.round
         << " visited=" << session.tour.visited << " retry=" << session.watch.retries
         << " native_task=" << session.actualTask << " generation=" << session.taskGeneration
-        << " style=" << session.appliedStyle << " escape=" << static_cast<int>(session.escape.state)
+        << " desired_style=" << session.requestedStyle << " issued_style=" << session.appliedStyle << " escape=" << static_cast<int>(session.escape.state)
         << " breakthrough=" << session.escape.breakthroughs << " detour=" << session.escape.detours
         << " node=" << session.escape.nodeId << " anchor=" << session.escape.anchor.x << ',' << session.escape.anchor.y
         << " temporary=" << session.escape.temporaryTarget.x << ',' << session.escape.temporaryTarget.y;
@@ -189,12 +202,15 @@ bool actualCombat() {
     for (Ped p : spawnedENTBodyguards) if (fighting(p)) return true;
     return false;
 }
+Ped findThreat();
 void updateRisk() {
+    session.verifiedThreat=findThreat();
     bool wanted=PLAYER::GET_PLAYER_WANTED_LEVEL(PLAYER::PLAYER_ID())>0;
-    bool fighting=actualCombat();
+    bool fighting=actualCombat() || session.verifiedThreat!=0;
     bool before=session.risk.aggressive;
     session.risk.update(now(),wanted || fighting);
     if (before!=session.risk.aggressive) {
+        invalidateProbeEvidence();
         logEvent(session.risk.aggressive ? (wanted ? "risk-enter-wanted" : "risk-enter-combat") : "risk-exit-10sec");
     }
 }
@@ -205,13 +221,22 @@ int desiredStyle() {
 bool activeTask(Ped p, Hash hash);
 void applyDrivingProperties() {
     if (!ownsDriver() || !session.navigationOwned) return;
-    int style=desiredStyle();
-    if (!session.attributesOwned || style!=session.appliedStyle) {
+    session.requestedStyle=desiredStyle();
+    if (!session.attributesOwned || session.attributesAggressive!=session.risk.aggressive) {
         PED::SET_DRIVER_ABILITY(session.driver.ped,1.0f);
         PED::SET_DRIVER_AGGRESSIVENESS(session.driver.ped,session.risk.aggressive ? 1.0f : 0.1f);
-        if (activeTask(session.driver.ped,navigationHash()))
-            TASK::SET_DRIVE_TASK_DRIVING_STYLE(session.driver.ped,style);
-        session.attributesOwned=true; session.appliedStyle=style;
+        session.attributesOwned=true;
+        session.attributesAggressive=session.risk.aggressive;
+    }
+    if (!activeTask(session.driver.ped,navigationHash())) {
+        session.appliedStyle=-1;session.appliedStyleGeneration=0;
+        return; // leave a pending style; do not rewrite the ped every tick
+    }
+    if (session.appliedStyle!=session.requestedStyle || session.appliedStyleGeneration!=session.taskGeneration) {
+        TASK::SET_DRIVE_TASK_DRIVING_STYLE(session.driver.ped,session.requestedStyle);
+        // Native is void: this records dispatch, not engine acknowledgement.
+        session.appliedStyle=session.requestedStyle;
+        session.appliedStyleGeneration=session.taskGeneration;
     }
 }
 void acquireFlags(Guard& g) {
@@ -254,6 +279,7 @@ void clearShot(Guard& g) {
     g.shotSeen = false;
 }
 void release() {
+    invalidateProbeEvidence(); // pending engine handle remains available for draining
     if (session.attributesOwned && sameGuard(session.driver) && session.driver.ped!=PLAYER::PLAYER_PED_ID()) {
         // User-approved deterministic fallback; the fixed SDK has no getters.
         PED::SET_DRIVER_ABILITY(session.driver.ped,0.9f);
@@ -277,6 +303,7 @@ void stopMission() {
 void beginStop(bool arrival) {
     if (session.phase == Phase::Idle || session.phase == Phase::Stopping) return;
     if (!session.navigationOwned) { logEvent("cancel-resolving"); release(); return; }
+    invalidateProbeEvidence();
     session.phase = Phase::Stopping; // no recovery is possible from here
     session.phaseAt = now();
     session.arrivalStop = arrival;
@@ -299,18 +326,18 @@ void requestRoad(const Vector3& seed) {
 RoadResult resolveRoad(const Vector3& seed, bool knownHeight, Vector3& road) {
     if (!PATH::ARE_NODES_LOADED_FOR_AREA(seed.x-300,seed.y-300,seed.x+300,seed.y+300))
         return RoadResult::Loading;
-    Vector3 probe = seed;
+    Vector3 roadProbe = seed;
     float ground = 0;
     // Never consume the out parameter unless the native succeeds. A waypoint's
     // usual zero Z carries no elevation information; do not treat it as sea level.
     if (!knownHeight && MISC::GET_GROUND_Z_FOR_3D_COORD(seed.x,seed.y,1000,&ground,FALSE,FALSE)) {
-        probe.z = ground;
+        roadProbe.z = ground;
         knownHeight = std::isfinite(ground);
     }
     bool found = false, ambiguous = false;
     float best = 1000000;
     for (int n=1; n<=12; ++n) {
-        int id = PATH::GET_NTH_CLOSEST_VEHICLE_NODE_ID(probe.x,probe.y,probe.z,n,1,3.0f,5.0f);
+        int id = PATH::GET_NTH_CLOSEST_VEHICLE_NODE_ID(roadProbe.x,roadProbe.y,roadProbe.z,n,1,3.0f,5.0f);
         if (!PATH::IS_VEHICLE_NODE_ID_VALID(id) || !PATH::GET_VEHICLE_NODE_IS_GPS_ALLOWED(id) ||
             PATH::GET_VEHICLE_NODE_IS_SWITCHED_OFF(id)) continue;
         Vector3 p{};
@@ -320,8 +347,8 @@ RoadResult resolveRoad(const Vector3& seed, bool knownHeight, Vector3& road) {
             !PATH::GET_VEHICLE_NODE_PROPERTIES(p.x,p.y,p.z,&density,&flags)) continue;
         // Off-road, switched off, tunnels/interiors, dead ends, water.
         if (flags & (1 | 8 | 16 | 32 | 1024)) continue;
-        if (knownHeight && std::fabs(p.z-probe.z) > 15.0f) continue;
-        float score = horizontal(p, seed) + (knownHeight ? 3*std::fabs(p.z-probe.z) : 0);
+        if (knownHeight && std::fabs(p.z-roadProbe.z) > 15.0f) continue;
+        float score = horizontal(p, seed) + (knownHeight ? 3*std::fabs(p.z-roadProbe.z) : 0);
         if (!knownHeight && found && std::fabs(score-best) < 30 && std::fabs(p.z-road.z) > HeightTolerance)
             ambiguous = true;
         if (score < best) { best = score; road = p; found = true; }
@@ -337,7 +364,7 @@ bool onTourRoad(const Vector3& pos) {
 }
 void setTourSeed() {
     if(session.escape.state==Escape::Breakthrough) session.escape.state=Escape::None;
-    session.escape.blocked=false;session.escape.probe=0;session.escape.evidence=false;
+    session.escape.blocked=false;invalidateProbeEvidence();
     applyDrivingProperties();
     session.next = NextLeg{};
     const auto& p = TourPoints[session.tour.region][session.tour.point];
@@ -412,6 +439,7 @@ void failedLeg(const char* reason) {
 }
 bool issueDrive(bool newLeg, bool temporary=false) {
     if (!validSession()) return false;
+    invalidateProbeEvidence();
     // Deliberate navigation replacement owns removal of its attached shot.
     // Do not classify that replacement as a P09 engine incompatibility.
     if (session.driver.shotOwned) {
@@ -444,36 +472,44 @@ bool issueDrive(bool newLeg, bool temporary=false) {
     logEvent(newLeg ? "drive-new-leg" : "restore-same-leg");
     return true;
 }
-// Pending shape results never act on a later session. One in-flight probe,
-// 2s deadline; a timed-out engine probe disables probing for this session.
+// Poll once per maintenance interval even while idle/stopping/resolving.
+// Timeout prevents new probes for the owning session, but cannot cancel an
+// engine query. Keep draining that single handle; never reuse late evidence.
+void pollProbe() {
+    if (!probe.handle || elapsed(now(),probe.polled)<CheckInterval) return;
+    probe.polled=now();
+    bool ownerActive=probe.owner==sessionSerial && session.phase!=Phase::Idle;
+    if (elapsed(now(),probe.started)>=2000 && ownerActive) session.probeFault=true;
+    BOOL hit=FALSE;Vector3 end{},normal{};Entity entity=0;
+    int result=SHAPETEST::GET_SHAPE_TEST_RESULT(probe.handle,&hit,&end,&normal,&entity);
+    if (result!=0 && result!=2) return;
+    probe.handle=0; // only the engine's terminal states release ownership
+    probe.evidence=false;
+    if (result!=2 || !ownerActive || probe.epoch!=probeEpoch || session.probeFault ||
+        session.phase!=Phase::Driving || !validSession() || !session.risk.aggressive) return;
+    Vector3 pos=ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE);
+    probe.evidence=elapsed(now(),probe.started)<2000 && horizontal(pos,probe.position)<3;
+    probe.hit=hit && entity!=session.vehicle && entity!=session.player && entity!=session.driver.ped &&
+        (!entity || ENTITY::DOES_ENTITY_EXIST(entity)) && std::fabs(normal.z)<0.7f;
+    probe.hitAt=now();
+}
 int frontObstacle(const Vector3& pos) {
-    auto& e=session.escape;
-    if (e.probeFault) return -1;
-    if (e.probe) {
-        BOOL hit=FALSE;Vector3 end{},normal{};Entity entity=0;
-        int result=SHAPETEST::GET_SHAPE_TEST_RESULT(e.probe,&hit,&end,&normal,&entity);
-        if (result==2) {
-            e.hit=hit && entity!=session.vehicle && entity!=session.player && entity!=session.driver.ped &&
-                (!entity || ENTITY::DOES_ENTITY_EXIST(entity)) && std::fabs(normal.z)<0.7f;
-            e.hitAt=now();e.evidence=elapsed(now(),e.probeAt)<=2000 && horizontal(pos,e.probePosition)<3;e.probe=0;
-        } else if (result==0 || elapsed(now(),e.probeAt)>=2000) {
-            e.probeFault=result!=0;e.probe=0;e.hit=false;e.evidence=false;
-        }
-    }
-    if (!e.probe && !e.probeFault) {
+    if (session.probeFault) return -1;
+    if (!probe.handle) {
         Vector3 forward=ENTITY::GET_ENTITY_FORWARD_VECTOR(session.vehicle),lo{},hi{};
         MISC::GET_MODEL_DIMENSIONS(session.vehicleModel,&lo,&hi);
         float start=hi.y+0.8f;
-        e.probe=SHAPETEST::START_SHAPE_TEST_CAPSULE(pos.x+forward.x*start,pos.y+forward.y*start,pos.z+0.6f,
+        probe.handle=SHAPETEST::START_SHAPE_TEST_CAPSULE(pos.x+forward.x*start,pos.y+forward.y*start,pos.z+0.6f,
             pos.x+forward.x*(start+8),pos.y+forward.y*(start+8),pos.z+0.6f,0.75f,1|2|16,session.vehicle,7);
-        e.probeAt=now();e.probePosition=pos;
+        probe.started=now();probe.polled=now();probe.position=pos;
+        probe.owner=sessionSerial;probe.epoch=probeEpoch;
     }
-    return e.evidence && elapsed(now(),e.hitAt)<=800 ? (e.hit ? 1 : 0) : -1;
+    return probe.evidence && elapsed(now(),probe.hitAt)<=800 ? (probe.hit ? 1 : 0) : -1;
 }
 void returnToMain(bool suppress) {
     auto& e=session.escape;
     e.state=suppress ? Escape::Suppressed : Escape::None;
-    e.resolving=false;e.blocked=false;e.probe=0;e.hit=false;
+    e.resolving=false;e.blocked=false;invalidateProbeEvidence();
     issueDrive(false);
     // Keep the original leg's retry budget; rebase only its progress clock.
     session.progressAt=now();session.progressPosition=ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE);
@@ -484,6 +520,7 @@ void beginDetour() {
     auto& e=session.escape;
     if (!session.risk.aggressive) { returnToMain(false); return; }
     if (e.detours>=3) { returnToMain(true); return; }
+    invalidateProbeEvidence();
     ++e.detours;e.state=Escape::Detour;e.resolving=true;
     e.startedAt=now();e.progressAt=now();e.nodeId=0;
     e.progressPosition=ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE);
@@ -515,7 +552,7 @@ bool chooseDetourNode(const Vector3& pos) {
 bool escapeTick(const Vector3& pos, Tick time) {
     auto& e=session.escape;
     if (e.anchored && horizontal(pos,e.anchor)>=100 && e.state!=Escape::Detour) {
-        e=EscapeContext{};applyDrivingProperties();logEvent("escape-region-reset-100m");
+        e=EscapeContext{};invalidateProbeEvidence();applyDrivingProperties();logEvent("escape-region-reset-100m");
     }
     if (e.state==Escape::Detour) {
         if (e.resolving) {
@@ -544,7 +581,7 @@ bool escapeTick(const Vector3& pos, Tick time) {
     }
     if (!session.risk.aggressive || e.state==Escape::Suppressed) {
         if (e.state==Escape::Breakthrough) { e.state=Escape::None;applyDrivingProperties();logEvent("breakthrough-calm"); }
-        e.blocked=false;e.hit=false;e.probe=0;return false;
+        e.blocked=false;invalidateProbeEvidence();return false;
     }
     if (TASK::GET_SCRIPT_TASK_STATUS(session.driver.ped,navigationHash())!=1) {
         e.blocked=false; // ordinary task recovery has priority
@@ -668,7 +705,7 @@ void updateShot(Guard& g, Ped target) {
     logEvent(g.seat == -1 ? "driver-shot-issued" : "passenger-shot-issued");
 }
 void combatTick() {
-    Ped threat = findThreat();
+    Ped threat = session.verifiedThreat;
     bool combat = threat != 0;
     if (combat != session.combat) {
         session.combat = combat;
@@ -712,6 +749,7 @@ void start() {
         set_status_text(tr("BodyguardDrive.NoWaypoint", "Please mark a destination on the map first.")); return;
     }
     session=Session{};
+    ++sessionSerial;invalidateProbeEvidence();
     session.player=player; session.mode=selected;
     session.driver.ped=driver; session.driver.model=ENTITY::GET_ENTITY_MODEL(driver);
     session.vehicle=vehicle; session.vehicleModel=ENTITY::GET_ENTITY_MODEL(vehicle);
@@ -795,6 +833,7 @@ void bodyguard_drive_before_dismiss(Ped ped) {
     }
 }
 void maintain_bodyguard_drive() {
+    pollProbe();
     // Keyboard selection is already release-triggered. Only poll the level-
     // triggered controller accept; get_button_state would consume keyboard
     // release events belonging to this menu or another row.
