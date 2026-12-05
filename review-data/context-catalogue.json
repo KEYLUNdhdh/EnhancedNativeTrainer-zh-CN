@@ -3549,9 +3549,9 @@
       "file": "features/hotkeys.h",
       "line": 141,
       "source_context": "{ \"Remove Waypoint Marker\", HKEY_DELETE_CHECKPOINT },",
-      "chinese": "清除导导航点",
-      "status": "按首轮意见修订",
-      "note": "按英文词义及所属菜单统一术语。",
+      "chinese": "清除导航点",
+      "status": "按第二轮意见修订",
+      "note": "修正首轮术语替换产生的重复文字。",
       "evidence": []
     },
     {
@@ -17035,9 +17035,9 @@
       "file": "features/vehicles.h",
       "line": 219,
       "source_context": "{ \"Waypoint\", 8 },",
-      "chinese": "导导航点",
-      "status": "按首轮意见修订",
-      "note": "按英文词义及所属菜单统一术语。",
+      "chinese": "导航点",
+      "status": "按第二轮意见修订",
+      "note": "修正首轮术语替换产生的重复文字。",
       "evidence": []
     },
     {
@@ -20149,10 +20149,10 @@
       "key": "AnimsMenu.AnimalScenarios",
       "english": "Animal Scenarios",
       "current_chinese": "动物场景",
-      "proposed_chinese": "动物场景",
+      "proposed_chinese": "动物情景动作",
       "file": "features/anims.cpp",
       "line": 4121,
-      "status": "基线保留，未重拟"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "AnimsMenu.AnimationApplied",
@@ -20212,10 +20212,10 @@
       "key": "AnimsMenu.HumanScenarios",
       "english": "Human Scenarios",
       "current_chinese": "人类场景",
-      "proposed_chinese": "人类场景",
+      "proposed_chinese": "人物情景动作",
       "file": "features/anims.cpp",
       "line": 4116,
-      "status": "基线保留，未重拟"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "AnimsMenu.LevelPrefix",
@@ -20230,10 +20230,10 @@
       "key": "AnimsMenu.LoadingClipsetPrefix",
       "english": "Loading clipset ",
       "current_chinese": "正在加载剪辑集 ",
-      "proposed_chinese": "正在加载剪辑集 ",
+      "proposed_chinese": "正在加载动作组 ",
       "file": "features/anims.cpp",
       "line": 4148,
-      "status": "基线保留，未重拟"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "AnimsMenu.MovementClipsets",
@@ -20266,10 +20266,10 @@
       "key": "AnimsMenu.Scenarios",
       "english": "Scenarios",
       "current_chinese": "场景",
-      "proposed_chinese": "场景",
+      "proposed_chinese": "情景动作",
       "file": "features/anims.cpp",
       "line": 3897,
-      "status": "基线保留，未重拟"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "AreaEffectMenu.AggressiveDrivers",
@@ -20464,10 +20464,10 @@
       "key": "AreaEffectMenu.NPCNoGravityPeds",
       "english": "NPC No Gravity Peds",
       "current_chinese": "NPC 行人无重力",
-      "proposed_chinese": "NPC NPC无重力",
+      "proposed_chinese": "NPC 无重力",
       "file": "features/area_effect.cpp",
       "line": 258,
-      "status": "按首轮意见修订"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "AreaEffectMenu.NPCNoGravityVehicles",
@@ -20572,10 +20572,10 @@
       "key": "AreaEffectMenu.PedsArmedWith",
       "english": "Peds Armed With...",
       "current_chinese": "NPC 武装武器为...",
-      "proposed_chinese": "NPC 武装武器为...",
+      "proposed_chinese": "NPC 装备的武器…",
       "file": "features/area_effect.cpp",
       "line": 436,
-      "status": "基线保留，未重拟"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "AreaEffectMenu.PedsCanSwitchWeapons",
@@ -22588,10 +22588,10 @@
       "key": "MiscMenu.FreezeRadioToStation",
       "english": "Freeze Radio To Station",
       "current_chinese": "锁定收音机电台",
-      "proposed_chinese": "锁定收音机电台",
+      "proposed_chinese": "锁定电台",
       "file": "features/misc.cpp",
       "line": 872,
-      "status": "基线保留，未重拟"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "MiscMenu.FrozenTime",
@@ -27592,10 +27592,10 @@
       "key": "WeaponMenu.ArmedWith",
       "english": "Armed With",
       "current_chinese": "武装武器",
-      "proposed_chinese": "武装武器",
+      "proposed_chinese": "装备武器",
       "file": "features/weapons.cpp",
       "line": 1324,
-      "status": "基线保留，未重拟"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "WeaponMenu.BurstAuto",
@@ -27727,10 +27727,10 @@
       "key": "WeaponMenu.DriversAgainst",
       "english": "Drivers Against",
       "current_chinese": "司机反感",
-      "proposed_chinese": "司机反感",
+      "proposed_chinese": "司机对持械作出反应",
       "file": "features/weapons.cpp",
       "line": 1457,
-      "status": "基线保留，未重拟"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "WeaponMenu.DropWeaponIfHandShot",
@@ -28096,10 +28096,10 @@
       "key": "WeaponMenu.PedsAgainst",
       "english": "Peds Against",
       "current_chinese": "NPC 反感",
-      "proposed_chinese": "NPC 反感",
+      "proposed_chinese": "NPC 对持械作出反应",
       "file": "features/weapons.cpp",
       "line": 1451,
-      "status": "基线保留，未重拟"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "WeaponMenu.PedsDonTLikeWeapons",
@@ -28114,10 +28114,10 @@
       "key": "WeaponMenu.PoliceAgainst",
       "english": "Police Against",
       "current_chinese": "警察反感",
-      "proposed_chinese": "警察反感",
+      "proposed_chinese": "警察对持械作出反应",
       "file": "features/weapons.cpp",
       "line": 1463,
-      "status": "基线保留，未重拟"
+      "status": "按第二轮意见修订"
     },
     {
       "key": "WeaponMenu.QuestionSuffix",

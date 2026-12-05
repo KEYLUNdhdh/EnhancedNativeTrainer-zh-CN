@@ -19,12 +19,12 @@
   "deferred_resource_candidates": 1534,
   "manual_pairs": 828,
   "document": "ENT_汉化英中对照_待确认.md",
-  "document_bytes": 279850,
+  "document_bytes": 282059,
   "game_asi_sha256": "f8e97b90bdaca606c7460e273ee4faeb4985c92942a60f3fe4f19f4547220b3e",
   "game_translation_sha256": "506e8f35f5f89f3561dd8899c5af280fe62f7bcde8fe50c3e90b601142e82fef",
-  "revision": "round1",
+  "revision": "round2",
   "context_records": 1536,
   "revised_proposed_texts": 153,
-  "revised_existing_texts": 115,
+  "revised_existing_texts": 125,
   "context_overrides": 5
 }

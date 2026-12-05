@@ -2,7 +2,7 @@
 
 > 这是供你审阅的文字稿。没有修改游戏目录中的 translation.ini 或 EnhancedNativeTrainer.asi，没有编译或安装新版修改器。
 
-修订日期：2026-12-05，首轮审阅修订版。已吸收用户提供的审阅意见；修订、暂定、源码已核对和游戏内待验分别标记，不把本轮意见视作安装授权。“当前中文”仍忠实保留原基线。
+修订日期：2026-12-05，第二轮审阅修订版。已吸收两轮审阅意见，修正重复文字并统一菜单标题与选项译名；修订、暂定、源码已核对和游戏内待验分别标记，不把本轮意见视作安装授权。“当前中文”仍忠实保留原基线。
 
 ## 怎么审阅
 
@@ -21,11 +21,11 @@
 
 源码与翻译机制参考：[ENT 58.0 源码快照](https://github.com/FIying-Scotsman/GTAV-EnhancedNativeTrainer/tree/d1356bcbb96c61ea39e775bd286e51c8adb01ae2)、[translation.md](https://github.com/FIying-Scotsman/GTAV-EnhancedNativeTrainer/blob/d1356bcbb96c61ea39e775bd286e51c8adb01ae2/translation.md)。
 
-核对细节：[首轮审阅处理记录](docs/首轮审阅处理.md)、[源码语义与官方用语证据](docs/源码语义核对.md)。
+核对细节：[第二轮审阅处理记录](docs/第二轮审阅处理.md)、[首轮审阅处理记录](docs/首轮审阅处理.md)、[源码语义与官方用语证据](docs/源码语义核对.md)。
 
 译名优先级：游戏内官方简体中文 > Rockstar 简体中文官方用语 > 玩家常用表达 > 按功能意译。NPC、HUD、ESP 等缩写按菜单需要保留。
 
-## 术语约定：首轮修订
+## 术语约定：累计修订
 
 | 英文 | 拟用中文 | 说明 |
 |---|---|---|
@@ -358,7 +358,7 @@
 | N0134 | No Function | 未分配功能 | `features/hotkeys.h:103` | 初拟，待上下文核对 |
 | N0135 | Normal Motion (Hold Key) | 正常速度（按住） | `features/hotkeys.h:120` | 初拟，待上下文核对 |
 | N0136 | Police Lights | 警灯 | `features/hotkeys.h:152` | 初拟，待上下文核对 |
-| N0137 | Remove Waypoint Marker | 清除导导航点 | `features/hotkeys.h:141` | 按首轮意见修订 |
+| N0137 | Remove Waypoint Marker | 清除导航点 | `features/hotkeys.h:141` | 按第二轮意见修订 |
 | N0138 | Replay Last Anim | 重播上一个动作 | `features/hotkeys.h:108` | 初拟，待上下文核对 |
 | N0139 | Reset Wanted | 清除通缉 | `features/hotkeys.h:107` | 初拟，待上下文核对 |
 | N0140 | Search Light | 探照灯 | `features/hotkeys.h:131` | 初拟，待上下文核对 |
@@ -830,7 +830,7 @@
 | N0581 | Worn White | 做旧白色 | `features/paintmenu.cpp:209`，共 2 处 | 按首轮意见修订 |
 | N0582 | Yellow | 黄色 | `features/paintmenu.cpp:83`，共 5 处 | 初拟，待上下文核对 |
 
-### 行人对持枪行为的反应（5 项）
+### NPC 对持械的反应（5 项）
 
 | 编号 | 英文原文 | 修订拟译 | 位置／出现次数 | 审阅状态 |
 |---|---|---|---|---|
@@ -1171,7 +1171,7 @@
 | N0857 | Vehicle Indicators Options | 车辆转向灯设置 | `features/vehicles.cpp:1522` | 初拟，待上下文核对 |
 | N0858 | Vehicle Options | 载具设置 | `features/vehicles.cpp:2371` | 按首轮意见修订 |
 | N0859 | Vehicle Tracking Options | 车辆追踪设置 | `features/vehicles.cpp:2058` | 初拟，待上下文核对 |
-| N0860 | Waypoint | 导导航点 | `features/vehicles.h:219` | 按首轮意见修订 |
+| N0860 | Waypoint | 导航点 | `features/vehicles.h:219` | 按第二轮意见修订 |
 | N0861 | White | 白色 | `features/vehicles.h:147`，共 3 处 | 初拟，待上下文核对 |
 
 ### 车辆内饰颜色（3 项）
@@ -1377,17 +1377,22 @@
 | `N0983.C01` | Full | 完整 | `features/world.cpp:132`：小地图完整显示，不能译为满。 |
 | `VehModMenu.Front` | Front | 前轮 | `features/vehmodmenu.cpp:540`，轮毂选择；与 N0395 的霓虹灯前方分开。 |
 
-## 现有译文的首轮修订
+## 现有译文的累计修订
 
 | 键名 | 英文 | 当前中文 | 修订拟译 | 状态／原因 |
 |---|---|---|---|---|
 | `AimbotMenu.AimbotESPOptions` | Aimbot ESP Options | 自瞄 ESP 选项 | 自瞄与透视设置 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `AimbotMenu.PedESP` | Ped ESP | 行人 ESP | NPC 透视 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `AimbotMenu.TargetPedsInVehicles` | Target Peds in Vehicles | 瞄准车内行人 | 瞄准车内NPC | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
+| `AnimsMenu.AnimalScenarios` | Animal Scenarios | 动物场景 | 动物情景动作 | 按第二轮意见修订；按第二轮意见统一同一功能的菜单标题与选项用语。 |
+| `AnimsMenu.HumanScenarios` | Human Scenarios | 人类场景 | 人物情景动作 | 按第二轮意见修订；按第二轮意见统一同一功能的菜单标题与选项用语。 |
+| `AnimsMenu.LoadingClipsetPrefix` | Loading clipset  | 正在加载剪辑集  | 正在加载动作组  | 按第二轮意见修订；采用动作组；保留末尾空格，以便拼接动作资源名称。 |
 | `AnimsMenu.MovementClipsets` | Movement Clipsets | 移动剪辑集 | 移动姿势 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
+| `AnimsMenu.Scenarios` | Scenarios | 场景 | 情景动作 | 按第二轮意见修订；按第二轮意见统一同一功能的菜单标题与选项用语。 |
 | `AreaEffectMenu.ExplosiveAmmo` | Explosive Ammo | 爆炸弹药 | 爆炸子弹 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `AreaEffectMenu.ExplosiveMelee` | Explosive Melee | 爆炸近战 | 爆炸近战攻击 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
-| `AreaEffectMenu.NPCNoGravityPeds` | NPC No Gravity Peds | NPC 行人无重力 | NPC NPC无重力 | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
+| `AreaEffectMenu.NPCNoGravityPeds` | NPC No Gravity Peds | NPC 行人无重力 | NPC 无重力 | 按第二轮意见修订；修正首轮术语替换产生的重复文字。 |
+| `AreaEffectMenu.PedsArmedWith` | Peds Armed With... | NPC 武装武器为... | NPC 装备的武器… | 按第二轮意见修订；按第二轮意见统一同一功能的菜单标题与选项用语。 |
 | `AreaEffectMenu.ShowVigilanteBlips` | Show Vigilante Blips | 显示义警雷达点 | 显示义警地图图标 | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
 | `BodyguardMenu.ArmedWith` | Armed With... | 武装武器... | 装备武器… | 按首轮意见修订；纠正武装武器的生硬表达。 |
 | `BodyguardMenu.BlipColour` | Blip Colour | 雷达点颜色 | 地图图标颜色 | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
@@ -1408,6 +1413,7 @@
 | `MainMenu.WantedStarsIfSeen` | Wanted Stars If Seen | 被发现时的通缉星数 | 被认出后的通缉等级 | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
 | `MainMenu.WantedStatusAt` | Wanted Status At | 通缉状态于 | 标记为逃犯的起始星级 | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
 | `MiscMenu.DisableControllerInTrainer` | Disable Controller Input In Trainer | 训练器中禁用手柄输入 | 修改器中禁用手柄输入 | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
+| `MiscMenu.FreezeRadioToStation` | Freeze Radio To Station | 锁定收音机电台 | 锁定电台 | 按第二轮意见修订；按第二轮意见统一同一功能的菜单标题与选项用语。 |
 | `MiscMenu.HotkeySetup` | Hotkey Setup | 热键设置 | 快捷键设置 | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
 | `MiscMenu.ToggleAirbrakeModeF6ToOpenClose` | Toggle Airbrake Mode [F6 to open/close] | 切换空中刹车模式 [F6 开/关] | 切换自由移动模式 [F6 开/关] | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
 | `PaintMenu.DirtLevel` | Dirt Level | 脏污程度 | 污渍程度 | 源码已核对：数值增大更脏；采用首轮建议并按菜单含义调整措辞。 |
@@ -1477,15 +1483,19 @@
 | `VehicleMenu.VehicleSpawner` | Vehicle Spawner | 载具生成器 | 生成载具 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `WeaponMenu.AimbotESP` | Aimbot ESP | 自瞄 ESP | 自瞄与透视 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `WeaponMenu.AllWeaponAttachmentsAndTintsRemovedFromE` | All weapon attachments and tints removed from existing weapons | 已移除现有武器的所有配件和染色 | 已移除现有武器的所有配件和配色 | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
+| `WeaponMenu.ArmedWith` | Armed With | 武装武器 | 装备武器 | 按第二轮意见修订；按第二轮意见统一同一功能的菜单标题与选项用语。 |
 | `WeaponMenu.BurstAuto` | Burst Auto | 三连发(全自动) | 自动连发 | 源码已核对；不承诺三连发；采用首轮建议并按菜单含义调整措辞。 |
 | `WeaponMenu.BurstSemi` | Burst Semi | 三连发(半自动) | 半自动连发 | 源码已核对；不承诺三连发；采用首轮建议并按菜单含义调整措辞。 |
+| `WeaponMenu.DriversAgainst` | Drivers Against | 司机反感 | 司机对持械作出反应 | 按第二轮意见修订；已核对 NPC 对持械的反应子菜单，分别控制 NPC、司机和警察的反应。 |
 | `WeaponMenu.ExplosiveAmmo` | Explosive Ammo | 爆炸弹药 | 爆炸子弹 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `WeaponMenu.ExplosiveMelee` | Explosive Melee | 爆炸近战 | 爆炸近战攻击 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `WeaponMenu.FireAmmo` | Fire Ammo | 燃烧弹药 | 燃烧子弹 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `WeaponMenu.GiveAllWeapons` | Give All Weapons | 给予所有武器 | 获得所有武器 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `WeaponMenu.GravityGun` | Gravity Gun | 引力枪 | 重力枪 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `WeaponMenu.NoReload` | No Reload | 无需装填 | 无需换弹 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
+| `WeaponMenu.PedsAgainst` | Peds Against | NPC 反感 | NPC 对持械作出反应 | 按第二轮意见修订；已核对 NPC 对持械的反应子菜单，分别控制 NPC、司机和警察的反应。 |
 | `WeaponMenu.PedsDonTLikeWeapons` | Peds Don't Like Weapons | NPC 不喜欢武器 | NPC 对持械的反应 | 源码已核对；包括可选近战武器；采用首轮建议并按菜单含义调整措辞。 |
+| `WeaponMenu.PoliceAgainst` | Police Against | 警察反感 | 警察对持械作出反应 | 按第二轮意见修订；已核对 NPC 对持械的反应子菜单，分别控制 NPC、司机和警察的反应。 |
 | `WeaponMenu.RemoveAllWeaponAttachmentsAndTints` | Remove All Weapon Attachments and Tints | 移除所有武器配件和染色 | 移除所有武器配件和配色 | 按首轮意见修订；按英文词义及所属菜单统一术语。 |
 | `WeaponMenu.SelectWeaponTint` | Select Weapon Tint | 选择武器染色 | 选择武器配色 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
 | `WeaponMenu.WeaponTints` | Weapon Tints | 武器染色 | 武器配色 | 按首轮意见修订；采用首轮建议并按菜单含义调整措辞。 |
@@ -1532,20 +1542,20 @@
 | 键名 | 英文原文 | 当前中文 | 修订拟译 | 状态 |
 |---|---|---|---|---|
 | `AnimsMenu.AllAnimsImmediatePlay` | All Anims: Immediate Play | 所有动画:立即播放 | 所有动画:立即播放 | 基线保留，未重拟 |
-| `AnimsMenu.AnimalScenarios` | Animal Scenarios | 动物场景 | 动物场景 | 基线保留，未重拟 |
+| `AnimsMenu.AnimalScenarios` | Animal Scenarios | 动物场景 | 动物情景动作 | 按第二轮意见修订 |
 | `AnimsMenu.AnimationApplied` | Animation applied | 动画已应用 | 动画已应用 | 基线保留，未重拟 |
 | `AnimsMenu.AnimsNotLoadedYetTryAgainLater` | Anims not loaded yet, try again later | 动画尚未加载,请稍后再试 | 动画尚未加载,请稍后再试 | 基线保留，未重拟 |
 | `AnimsMenu.CanTFindThisAnimation` | Can't find this animation | 找不到该动画 | 找不到该动画 | 基线保留，未重拟 |
 | `AnimsMenu.ClearResetToDefault` | Clear/Reset To Default | 清除/恢复默认 | 清除/恢复默认 | 基线保留，未重拟 |
 | `AnimsMenu.FacialAnimsImmediatePlay` | Facial Anims: Immediate Play | 面部动画:立即播放 | 面部动画:立即播放 | 基线保留，未重拟 |
 | `AnimsMenu.FailedSuffix` |  failed |  失败 |  失败 | 基线保留，未重拟 |
-| `AnimsMenu.HumanScenarios` | Human Scenarios | 人类场景 | 人类场景 | 基线保留，未重拟 |
+| `AnimsMenu.HumanScenarios` | Human Scenarios | 人类场景 | 人物情景动作 | 按第二轮意见修订 |
 | `AnimsMenu.LevelPrefix` |  Level  |  等级  |  等级  | 基线保留，未重拟 |
-| `AnimsMenu.LoadingClipsetPrefix` | Loading clipset  | 正在加载剪辑集  | 正在加载剪辑集  | 基线保留，未重拟 |
+| `AnimsMenu.LoadingClipsetPrefix` | Loading clipset  | 正在加载剪辑集  | 正在加载动作组  | 按第二轮意见修订 |
 | `AnimsMenu.MovementClipsets` | Movement Clipsets | 移动剪辑集 | 移动姿势 | 按首轮意见修订 |
 | `AnimsMenu.NoAnimationToPlay` | No animation to play | 没有可播放的动画 | 没有可播放的动画 | 基线保留，未重拟 |
 | `AnimsMenu.PressMenuBackToStopThisScenario` | Press Menu Back to stop this scenario | 按“菜单返回”键停止此场景 | 按“菜单返回”键停止此场景 | 基线保留，未重拟 |
-| `AnimsMenu.Scenarios` | Scenarios | 场景 | 场景 | 基线保留，未重拟 |
+| `AnimsMenu.Scenarios` | Scenarios | 场景 | 情景动作 | 按第二轮意见修订 |
 
 ### 区域效果 / AreaEffectMenu（41 条）
 
@@ -1572,7 +1582,7 @@
 | `AreaEffectMenu.ExplosiveMelee` | Explosive Melee | 爆炸近战 | 爆炸近战攻击 | 按首轮意见修订 |
 | `AreaEffectMenu.NPCCleanVehicles` | NPC Clean Vehicles | NPC 车辆清洁 | NPC 车辆清洁 | 基线保留，未重拟 |
 | `AreaEffectMenu.NPCDirtyVehicles` | NPC Dirty Vehicles | NPC 车辆脏污 | NPC 车辆脏污 | 基线保留，未重拟 |
-| `AreaEffectMenu.NPCNoGravityPeds` | NPC No Gravity Peds | NPC 行人无重力 | NPC NPC无重力 | 按首轮意见修订 |
+| `AreaEffectMenu.NPCNoGravityPeds` | NPC No Gravity Peds | NPC 行人无重力 | NPC 无重力 | 按第二轮意见修订 |
 | `AreaEffectMenu.NPCNoGravityVehicles` | NPC No Gravity Vehicles | NPC 车辆无重力 | NPC 车辆无重力 | 基线保留，未重拟 |
 | `AreaEffectMenu.NPCShowCurrentHealth` | NPC Show Current Health | NPC 显示当前血量 | NPC 显示当前血量 | 基线保留，未重拟 |
 | `AreaEffectMenu.NPCVehiclesColour` | NPC Vehicles Colour | NPC 车辆颜色 | NPC 车辆颜色 | 基线保留，未重拟 |
@@ -1584,7 +1594,7 @@
 | `AreaEffectMenu.PedType` | Ped Type | NPC 类型 | NPC 类型 | 基线保留，未重拟 |
 | `AreaEffectMenu.PedsAccuracy` | Peds Accuracy | NPC 射击精度 | NPC 射击精度 | 基线保留，未重拟 |
 | `AreaEffectMenu.PedsAngry` | Peds Angry | NPC 愤怒 | NPC 愤怒 | 基线保留，未重拟 |
-| `AreaEffectMenu.PedsArmedWith` | Peds Armed With... | NPC 武装武器为... | NPC 武装武器为... | 基线保留，未重拟 |
+| `AreaEffectMenu.PedsArmedWith` | Peds Armed With... | NPC 武装武器为... | NPC 装备的武器… | 按第二轮意见修订 |
 | `AreaEffectMenu.PedsCanSwitchWeapons` | Peds Can Switch Weapons | NPC 可切换武器 | NPC 可切换武器 | 基线保留，未重拟 |
 | `AreaEffectMenu.PedsHealth` | Peds Health | NPC 血量 | NPC 血量 | 基线保留，未重拟 |
 | `AreaEffectMenu.PedsWeapons` | Peds Weapons | NPC 武器 | NPC 武器 | 基线保留，未重拟 |
@@ -1848,7 +1858,7 @@
 | `MiscMenu.EnterNameManually` | Enter Name Manually | 手动输入名称 | 手动输入名称 | 基线保留，未重拟 |
 | `MiscMenu.FirstFreeSeconds` | First Free Seconds | 首次免费秒数 | 首次免费秒数 | 基线保留，未重拟 |
 | `MiscMenu.FirstPersonCutsceneCamera` | First Person Cutscene Camera | 过场动画第一人称镜头 | 过场动画第一人称镜头 | 基线保留，未重拟 |
-| `MiscMenu.FreezeRadioToStation` | Freeze Radio To Station | 锁定收音机电台 | 锁定收音机电台 | 基线保留，未重拟 |
+| `MiscMenu.FreezeRadioToStation` | Freeze Radio To Station | 锁定收音机电台 | 锁定电台 | 按第二轮意见修订 |
 | `MiscMenu.FrozenTime` | Frozen Time | 已冻结的时间 | 已冻结的时间 | 基线保留，未重拟 |
 | `MiscMenu.GameVersionOutdatedThisRequires144Onward` | Game version outdated. This requires 1.44 onwards to function! | 游戏版本过旧,此功能需要 1.44 及以上版本! | 游戏版本过旧,此功能需要 1.44 及以上版本! | 基线保留，未重拟 |
 | `MiscMenu.HideHUD` | Hide HUD | 隐藏 HUD | 隐藏 HUD | 基线保留，未重拟 |
@@ -2464,7 +2474,7 @@
 | `WeaponMenu.AllWeaponsAdded` | All weapons added | 所有武器已添加 | 所有武器已添加 | 基线保留，未重拟 |
 | `WeaponMenu.AllWeaponsRemoved` | All weapons removed | 所有武器已移除 | 所有武器已移除 | 基线保留，未重拟 |
 | `WeaponMenu.AmmoFilled` | Ammo filled | 弹药已补满 | 弹药已补满 | 基线保留，未重拟 |
-| `WeaponMenu.ArmedWith` | Armed With | 武装武器 | 武装武器 | 基线保留，未重拟 |
+| `WeaponMenu.ArmedWith` | Armed With | 武装武器 | 装备武器 | 按第二轮意见修订 |
 | `WeaponMenu.BurstAuto` | Burst Auto | 三连发(全自动) | 自动连发 | 源码已核对；不承诺三连发 |
 | `WeaponMenu.BurstSemi` | Burst Semi | 三连发(半自动) | 半自动连发 | 源码已核对；不承诺三连发 |
 | `WeaponMenu.CannotPickupDroppedWeapons` | Cannot Pickup Dropped Weapons | 无法拾取掉落的武器 | 无法拾取掉落的武器 | 基线保留，未重拟 |
@@ -2479,7 +2489,7 @@
 | `WeaponMenu.Default` | Default | 默认 | 默认 | 基线保留，未重拟 |
 | `WeaponMenu.Delete` | Delete | 删除 | 删除 | 基线保留，未重拟 |
 | `WeaponMenu.DetainedIfDoNotMove` | Detained If Do Not Move | 不动时被拘留 | 不动时被拘留 | 基线保留，未重拟 |
-| `WeaponMenu.DriversAgainst` | Drivers Against | 司机反感 | 司机反感 | 基线保留，未重拟 |
+| `WeaponMenu.DriversAgainst` | Drivers Against | 司机反感 | 司机对持械作出反应 | 按第二轮意见修订 |
 | `WeaponMenu.DropWeaponIfHandShot` | Drop Weapon If Hand Shot | 手部中弹时掉落武器 | 手部中弹时掉落武器 | 基线保留，未重拟 |
 | `WeaponMenu.DropWeaponWhenEmpty` | Drop Weapon When Empty | 弹药耗尽时掉落武器 | 弹药耗尽时掉落武器 | 基线保留，未重拟 |
 | `WeaponMenu.Enable` | Enable | 启用 | 启用 | 基线保留，未重拟 |
@@ -2520,9 +2530,9 @@
 | `WeaponMenu.OverwriteWithCurrent` | Overwrite With Current | 用当前设置覆盖 | 用当前设置覆盖 | 基线保留，未重拟 |
 | `WeaponMenu.ParachuteAdded` | Parachute added | 降落伞已添加 | 降落伞已添加 | 基线保留，未重拟 |
 | `WeaponMenu.ParachuteRemoved` | Parachute removed | 降落伞已移除 | 降落伞已移除 | 基线保留，未重拟 |
-| `WeaponMenu.PedsAgainst` | Peds Against | NPC 反感 | NPC 反感 | 基线保留，未重拟 |
+| `WeaponMenu.PedsAgainst` | Peds Against | NPC 反感 | NPC 对持械作出反应 | 按第二轮意见修订 |
 | `WeaponMenu.PedsDonTLikeWeapons` | Peds Don't Like Weapons | NPC 不喜欢武器 | NPC 对持械的反应 | 源码已核对；包括可选近战武器 |
-| `WeaponMenu.PoliceAgainst` | Police Against | 警察反感 | 警察反感 | 基线保留，未重拟 |
+| `WeaponMenu.PoliceAgainst` | Police Against | 警察反感 | 警察对持械作出反应 | 按第二轮意见修订 |
 | `WeaponMenu.QuestionSuffix` | ? | ? | ? | 基线保留，未重拟 |
 | `WeaponMenu.RapidFire` | Rapid Fire | 急速射击 | 急速射击 | 基线保留，未重拟 |
 | `WeaponMenu.RapidFireSpeed` | Rapid Fire Speed | 射击速度 | 射击速度 | 基线保留，未重拟 |
@@ -2629,6 +2639,7 @@
 ## 确认记录
 
 - [x] 已收到并处理首轮审阅意见，保留暂定项。
+- [x] 已处理第二轮 13 处勘误与译名统一，保留拼接提示末尾空格。
 - [ ] 修订稿中的术语约定已最终确认。
 - [ ] 常用菜单及选项译文已确认。
 - [ ] 地名、人名及品牌色名采用哪套译名已确定。

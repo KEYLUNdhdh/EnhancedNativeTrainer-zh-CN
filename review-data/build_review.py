@@ -178,7 +178,7 @@ LABELS = {
  'aimbot_esp':'自瞄与透视', 'airbrake':'自由移动', 'anims':'动作与情景', 'area_effect':'区域效果',
  'bodyguards':'保镖与角色外观', 'drive_to_marker':'司机与自动驾驶', 'fuel':'燃油系统', 'hotkeys':'快捷键',
  'interior_customization':'室内场景与装修', 'misc':'修改器、手机、收音机及 HUD', 'neonlightsmenu':'霓虹灯',
- 'paintmenu':'喷漆、涂装与颜色', 'peds_dont_like_weapons':'行人对持枪行为的反应', 'prison_break':'越狱玩法',
+ 'paintmenu':'喷漆、涂装与颜色', 'peds_dont_like_weapons':'NPC 对持械的反应', 'prison_break':'越狱玩法',
  'propplacement':'物体摆放', 'props':'物体与爆炸效果', 'road_laws':'交通规则', 'script':'玩家与主菜单',
  'skins':'角色模型', 'speed_altitude':'速度与高度显示', 'time':'时间与日期', 'tyresmokemenu':'轮胎烟雾',
  'vehicle_weapons':'载具武器', 'vehicles':'车辆功能', 'vehmod_interiorcols':'车辆内饰颜色',
@@ -240,7 +240,7 @@ TERMS = [
 lines = [
  '# Enhanced Native Trainer 汉化英中对照（待确认）', '',
  '> 这是供你审阅的文字稿。没有修改游戏目录中的 translation.ini 或 EnhancedNativeTrainer.asi，没有编译或安装新版修改器。', '',
- '修订日期：2026-12-05，首轮审阅修订版。已吸收用户提供的审阅意见；修订、暂定、源码已核对和游戏内待验分别标记，不把本轮意见视作安装授权。“当前中文”仍忠实保留原基线。', '',
+ '修订日期：2026-12-05，第二轮审阅修订版。已吸收两轮审阅意见，修正重复文字并统一菜单标题与选项译名；修订、暂定、源码已核对和游戏内待验分别标记，不把本轮意见视作安装授权。“当前中文”仍忠实保留原基线。', '',
  '## 怎么审阅', '',
  '先看“术语约定”和“优先核对的标题”，再按常用菜单看详细表。修改建议可以直接写成“编号 → 新译文”，例如“N0001 → 你认可的中文”；也可以直接改此文档的“拟译中文”列。原文中的编号、单位和按键会保留其功能含义。', '',
  '## 核对范围与证据', '',
@@ -253,9 +253,9 @@ lines = [
  '- 原文件以 UTF-8 读取。`%d`、`%s`、`%02d` 和 `~HUD_COLOUR_...~` 等格式标记保留；没有写入游戏目录。',
  '- 这里列出的“新增”指尚未接入翻译的显示文字；部分同词在别的菜单已有翻译键，仍不能自动覆盖这里的硬编码文字。', '',
  '源码与翻译机制参考：[ENT 58.0 源码快照](https://github.com/FIying-Scotsman/GTAV-EnhancedNativeTrainer/tree/' + source_commit + ')、[translation.md](https://github.com/FIying-Scotsman/GTAV-EnhancedNativeTrainer/blob/' + source_commit + '/translation.md)。', '',
- '核对细节：[首轮审阅处理记录](docs/首轮审阅处理.md)、[源码语义与官方用语证据](docs/源码语义核对.md)。', '',
+ '核对细节：[第二轮审阅处理记录](docs/第二轮审阅处理.md)、[首轮审阅处理记录](docs/首轮审阅处理.md)、[源码语义与官方用语证据](docs/源码语义核对.md)。', '',
  '译名优先级：游戏内官方简体中文 > Rockstar 简体中文官方用语 > 玩家常用表达 > 按功能意译。NPC、HUD、ESP 等缩写按菜单需要保留。', '',
- '## 术语约定：首轮修订', '', '| 英文 | 拟用中文 | 说明 |', '|---|---|---|',
+ '## 术语约定：累计修订', '', '| 英文 | 拟用中文 | 说明 |', '|---|---|---|',
 ]
 for row in TERMS:
     lines.append('| ' + ' | '.join(cell(x) for x in row) + ' |')
@@ -290,7 +290,7 @@ for record in context_records:
     if selector in context_overrides:
         lines.append('| ' + code(record['context_id']) + ' | ' + cell(record['english']) + ' | ' + cell(record['chinese']) + ' | ' + location(record) + '：' + cell(record['note']) + ' |')
 lines.append('| `VehModMenu.Front` | Front | 前轮 | `features/vehmodmenu.cpp:540`，轮毂选择；与 N0395 的霓虹灯前方分开。 |')
-lines += ['', '## 现有译文的首轮修订', '', '| 键名 | 英文 | 当前中文 | 修订拟译 | 状态／原因 |', '|---|---|---|---|---|']
+lines += ['', '## 现有译文的累计修订', '', '| 键名 | 英文 | 当前中文 | 修订拟译 | 状态／原因 |', '|---|---|---|---|---|']
 for key, update in sorted(revision['existing_revisions'].items()):
     lines.append('| ' + ' | '.join([code(key),cell(update['english']),cell(current[key]),cell(update['chinese']),cell(update['status'] + '；' + update['reason'])]) + ' |')
 
@@ -323,6 +323,7 @@ lines += ['## 文件核验记录', '',
  '- 本次交付仅为对照文档及其提取记录；未进行游戏内显示测试，也未安装汉化补丁。', '',
  '## 确认记录', '',
  '- [x] 已收到并处理首轮审阅意见，保留暂定项。',
+ '- [x] 已处理第二轮 13 处勘误与译名统一，保留拼接提示末尾空格。',
  '- [ ] 修订稿中的术语约定已最终确认。',
  '- [ ] 常用菜单及选项译文已确认。',
  '- [ ] 地名、人名及品牌色名采用哪套译名已确定。',
@@ -332,6 +333,6 @@ output = ROOT / 'ENT_汉化英中对照_待确认.md'
 output.write_text('\n'.join(lines), encoding='utf-8')
 catalogue = {'schema_version':1,'source_commit':source_commit,'usage':'Review data only. Match context_id/source location or translation key, never English alone.', 'raw_ui_contexts':context_records,'existing_keys':[{'key':key,'english':source_entries[key]['english'],'current_chinese':current[key],'proposed_chinese':revision['existing_revisions'].get(key,{}).get('chinese',current[key]),'file':source_entries[key]['file'],'line':source_entries[key]['line'],'status':revision['existing_revisions'].get(key,{}).get('status','基线保留，未重拟')} for key in sorted(current)]}
 (DATA / 'context-catalogue.json').write_text(json.dumps(catalogue,ensure_ascii=False,indent=2) + '\n',encoding='utf-8')
-report = {'source_commit':source_commit,'current_entries':len(current),'active_source_keys':active_source_count,'historical_keys':historical_keys, 'ini_only':ini_only,'source_only':source_only,'new_proposals':len(proposed),'deferred_resource_candidates':len(deferred), 'manual_pairs':len(manual),'document':output.name,'document_bytes':output.stat().st_size,'game_asi_sha256':asi_sha256,'game_translation_sha256':sha(INI),'revision':'round1','context_records':len(context_records),'revised_proposed_texts':sum(x['before'] != x['chinese'] for x in revision['proposed_revisions'].values()),'revised_existing_texts':sum(x['before'] != x['chinese'] for x in revision['existing_revisions'].values()),'context_overrides':len(context_overrides)}
+report = {'source_commit':source_commit,'current_entries':len(current),'active_source_keys':active_source_count,'historical_keys':historical_keys, 'ini_only':ini_only,'source_only':source_only,'new_proposals':len(proposed),'deferred_resource_candidates':len(deferred), 'manual_pairs':len(manual),'document':output.name,'document_bytes':output.stat().st_size,'game_asi_sha256':asi_sha256,'game_translation_sha256':sha(INI),'revision':revision['revision'],'context_records':len(context_records),'revised_proposed_texts':sum(x['before'] != x['chinese'] for x in revision['proposed_revisions'].values()),'revised_existing_texts':sum(x['before'] != x['chinese'] for x in revision['existing_revisions'].values()),'context_overrides':len(context_overrides)}
 (DATA/'review-manifest.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps(report, ensure_ascii=True, indent=2))

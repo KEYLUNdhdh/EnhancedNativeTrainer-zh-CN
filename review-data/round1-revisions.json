@@ -1,5 +1,5 @@
 {
-  "revision": "round1",
+  "revision": "round2",
   "review_date": "2026-12-05",
   "source_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
   "policy_priority": [
@@ -137,9 +137,9 @@
     "N0137": {
       "english": "Remove Waypoint Marker",
       "before": "清除导航标记",
-      "chinese": "清除导导航点",
-      "status": "按首轮意见修订",
-      "reason": "按英文词义及所属菜单统一术语。",
+      "chinese": "清除导航点",
+      "status": "按第二轮意见修订",
+      "reason": "修正首轮术语替换产生的重复文字。",
       "evidence": []
     },
     "N0149": {
@@ -1143,9 +1143,9 @@
     "N0860": {
       "english": "Waypoint",
       "before": "导航标记",
-      "chinese": "导导航点",
-      "status": "按首轮意见修订",
-      "reason": "按英文词义及所属菜单统一术语。",
+      "chinese": "导航点",
+      "status": "按第二轮意见修订",
+      "reason": "修正首轮术语替换产生的重复文字。",
       "evidence": []
     },
     "N0863": {
@@ -1347,9 +1347,9 @@
     "AreaEffectMenu.NPCNoGravityPeds": {
       "english": "NPC No Gravity Peds",
       "before": "NPC 行人无重力",
-      "chinese": "NPC NPC无重力",
-      "status": "按首轮意见修订",
-      "reason": "按英文词义及所属菜单统一术语。",
+      "chinese": "NPC 无重力",
+      "status": "按第二轮意见修订",
+      "reason": "修正首轮术语替换产生的重复文字。",
       "evidence": []
     },
     "AreaEffectMenu.ShowVigilanteBlips": {
@@ -2251,6 +2251,92 @@
       "status": "按首轮意见修订",
       "reason": "主菜单采用其他功能，避免杂项。",
       "evidence": []
+    },
+    "AnimsMenu.AnimalScenarios": {
+      "english": "Animal Scenarios",
+      "before": "动物场景",
+      "chinese": "动物情景动作",
+      "status": "按第二轮意见修订",
+      "reason": "按第二轮意见统一同一功能的菜单标题与选项用语。",
+      "evidence": []
+    },
+    "AnimsMenu.HumanScenarios": {
+      "english": "Human Scenarios",
+      "before": "人类场景",
+      "chinese": "人物情景动作",
+      "status": "按第二轮意见修订",
+      "reason": "按第二轮意见统一同一功能的菜单标题与选项用语。",
+      "evidence": []
+    },
+    "AnimsMenu.Scenarios": {
+      "english": "Scenarios",
+      "before": "场景",
+      "chinese": "情景动作",
+      "status": "按第二轮意见修订",
+      "reason": "按第二轮意见统一同一功能的菜单标题与选项用语。",
+      "evidence": []
+    },
+    "AnimsMenu.LoadingClipsetPrefix": {
+      "english": "Loading clipset ",
+      "before": "正在加载剪辑集 ",
+      "chinese": "正在加载动作组 ",
+      "status": "按第二轮意见修订",
+      "reason": "采用动作组；保留末尾空格，以便拼接动作资源名称。",
+      "evidence": []
+    },
+    "MiscMenu.FreezeRadioToStation": {
+      "english": "Freeze Radio To Station",
+      "before": "锁定收音机电台",
+      "chinese": "锁定电台",
+      "status": "按第二轮意见修订",
+      "reason": "按第二轮意见统一同一功能的菜单标题与选项用语。",
+      "evidence": []
+    },
+    "AreaEffectMenu.PedsArmedWith": {
+      "english": "Peds Armed With...",
+      "before": "NPC 武装武器为...",
+      "chinese": "NPC 装备的武器…",
+      "status": "按第二轮意见修订",
+      "reason": "按第二轮意见统一同一功能的菜单标题与选项用语。",
+      "evidence": []
+    },
+    "WeaponMenu.ArmedWith": {
+      "english": "Armed With",
+      "before": "武装武器",
+      "chinese": "装备武器",
+      "status": "按第二轮意见修订",
+      "reason": "按第二轮意见统一同一功能的菜单标题与选项用语。",
+      "evidence": []
+    },
+    "WeaponMenu.PedsAgainst": {
+      "english": "Peds Against",
+      "before": "NPC 反感",
+      "chinese": "NPC 对持械作出反应",
+      "status": "按第二轮意见修订",
+      "reason": "已核对 NPC 对持械的反应子菜单，分别控制 NPC、司机和警察的反应。",
+      "evidence": [
+        "S-ARMED"
+      ]
+    },
+    "WeaponMenu.DriversAgainst": {
+      "english": "Drivers Against",
+      "before": "司机反感",
+      "chinese": "司机对持械作出反应",
+      "status": "按第二轮意见修订",
+      "reason": "已核对 NPC 对持械的反应子菜单，分别控制 NPC、司机和警察的反应。",
+      "evidence": [
+        "S-ARMED"
+      ]
+    },
+    "WeaponMenu.PoliceAgainst": {
+      "english": "Police Against",
+      "before": "警察反感",
+      "chinese": "警察对持械作出反应",
+      "status": "按第二轮意见修订",
+      "reason": "已核对 NPC 对持械的反应子菜单，分别控制 NPC、司机和警察的反应。",
+      "evidence": [
+        "S-ARMED"
+      ]
     }
   },
   "context_overrides": [
@@ -2306,5 +2392,6 @@
     "1534 个资源浏览器候选未逐条拟译",
     "未逐条匹配官方简体中文 GXT2 文本与车漆 ID",
     "未进行游戏内显示、声音和功能测试"
-  ]
+  ],
+  "review_note": "本文件累计记录首轮与后续修订；before 始终保留初稿或原始翻译基线，第二轮差异见 docs/第二轮审阅处理.md。"
 }
