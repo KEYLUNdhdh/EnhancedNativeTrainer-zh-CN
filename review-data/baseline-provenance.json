@@ -1,0 +1,10 @@
+{
+  "review_date": "2026-12-05",
+  "ent_version": "58.0",
+  "source_repository": "https://github.com/FIying-Scotsman/GTAV-EnhancedNativeTrainer",
+  "source_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
+  "game_asi_sha256": "f8e97b90bdaca606c7460e273ee4faeb4985c92942a60f3fe4f19f4547220b3e",
+  "game_translation_sha256": "506e8f35f5f89f3561dd8899c5af280fe62f7bcde8fe50c3e90b601142e82fef",
+  "binary_included": false,
+  "binary_source_identity_verified": false
+}

@@ -1,0 +1,18 @@
+# Local upstream checkout; exact source provenance is recorded in review-data.
+/upstream-ent/
+
+# Intermediate extraction files not used by the published review generator.
+/review-data/existing-source.json
+/review-data/missing-proposals.json
+
+# Local build and runtime files.
+__pycache__/
+*.py[cod]
+*.asi
+*.dll
+*.exe
+*.pdb
+*.log
+.vs/
+build/
+dist/

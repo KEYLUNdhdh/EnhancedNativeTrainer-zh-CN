@@ -1,0 +1,10 @@
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.tsv text eol=lf
+*.ini -text
+.gitattributes text eol=lf
+.gitignore text eol=lf
+# Preserve the reviewed document and baseline bytes, including intentional separators.
+ENT_汉化英中对照_待确认.md -text whitespace=cr-at-eol
+review-data/baseline-translation.ini -text -whitespace

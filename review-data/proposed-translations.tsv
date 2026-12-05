@@ -1,0 +1,828 @@
+Airbrake Mode	穿墙飞行模式
+Slow	慢速
+Fast	快速
+Very Fast	极快
+Very Slow	极慢
+Shift - Toggle Move Speed	Shift－切换移动速度
+T - Toggle Frozen Time	T－切换时间冻结
+H - Toggle This Help	H－显示／隐藏操作说明
+Default Controller Input:	默认手柄按键：
+A - Toggle Move Speed	A－切换移动速度
+B - Toggle Frozen Time	B－切换时间冻结
+Nearest Crosshair	最靠近准星
+Pelvis	骨盆
+Neck	颈部
+Head	头部
+Only Men Are Angry	仅男性具有攻击性
+Only Women Are Angry	仅女性具有攻击性
+People Effects	行人效果
+Vehicle Effects	车辆效果
+Peds Angry Options	行人攻击性设置
+Peds Weapons Options	行人武器设置
+Simple	简单
+Advanced	高级
+Melee	近战武器
+Small Arms	轻型枪械
+Rifles	步枪
+Heavy	重型武器
+Explosives	爆炸物
+Gangsta	帮派风格
+Countryside	乡村风格
+Random (all weapons)	随机（所有武器）
+Circle Around Leader	环绕队长
+Line With Leader At Center	横排（队长居中）
+When Menu Is Open	仅菜单打开时
+Always	始终
+Never	从不
+Chop	小查
+German Shepherd	德国牧羊犬
+Husky	哈士奇
+Mountain Lion	美洲狮
+Panther	黑豹
+Retriever	寻回犬
+Top	上衣
+Legs	下装
+Accessory	配饰
+Badges	徽章
+Glasses	眼镜
+Earrings	耳饰
+Texture #	纹理编号：
+Available Textures	可用纹理
+Drawable #	款式编号：
+Available Drawables	可用款式
+Skin Details	外观细节
+Prop Item #	配饰编号：
+Available Props	可用配饰
+Prop Categories	配饰类别
+Pistol .50	.50 口径手枪
+Pistol 50	.50 口径手枪
+Saved Bodyguard	已保存的保镖
+Bodyguard Skins	保镖模型
+Random	随机
+Player Skins	玩家模型
+NPC Skins	行人模型
+Online Skins	线上模式角色模型
+Animal Skins	动物模型
+Choose Bodyguard Weapons	选择保镖武器
+Mark On Map Options	地图标记设置
+Bodyguard Options	保镖设置
+Careless Driver	激进驾驶
+Careful Driver	谨慎驾驶
+Prioritise Shortcuts	优先走捷径
+Straight To Target	直奔目标
+PRESS 'E' TO REFUEL	按 E 加油
+PRESS 'S' TO STOP REFUELING	按 S 停止加油
+HOLD LEFT MOUSE BUTTON TO REFUEL	按住鼠标左键加油
+Below Radar	小地图下方
+Above Radar	小地图上方
+On The Left Of Radar	小地图左侧
+On The Right Of Radar	小地图右侧
+Everywhere	始终显示
+On Radar Only	仅在小地图上显示
+If Phone In Hand Only	仅拿出手机时
+No Function	未分配功能
+Fix Car	修理车辆
+Clean Car	清洁车辆
+Heal Player	恢复玩家生命值
+Reset Wanted	清除通缉
+Replay Last Anim	重播上一个动作
+Teleport To Mission Marker	传送到任务标记
+Teleport To Vehicle As Passenger	传送到车辆乘客座
+Teleport To Last Veh	传送到上一辆载具
+Toggle Invisibility	切换隐身
+Toggle Night Vision	切换夜视
+Toggle Thermal Vision	切换热成像
+Slow Motion (Hold Key)	慢动作（按住）
+Half Normal Motion (Hold Key)	半速运行（按住）
+Normal Motion (Hold Key)	正常速度（按住）
+Vehicle Extra Power (Hold Key)	车辆动力增强（按住）
+Kill All Nearby Peds	杀死附近所有行人
+Explode All Vehicles	引爆所有车辆
+Flip A Vehicle	将车辆翻正
+Toggle Invincibility	切换无敌
+Kill Engine	关闭引擎
+Driver Window Roll	升降驾驶座车窗
+Interior Light	车内灯
+Search Light	探照灯
+Change Seat	切换座位
+Toggle Global Game Speed	切换整体游戏速度
+Toggle Handbrake	切换手刹
+Toggle Burnout	切换烧胎
+Toggle Traction Control	切换牵引力控制
+Remove Waypoint Marker	清除导航标记
+Mini Map Size	小地图大小
+Spawn Bodyguard	生成保镖
+Muffled Radio	收音机低通音效
+Nitrous (Hold Key)	氮气加速（按住）
+Police Lights	警灯
+Spawn Saved Vehicle	生成已保存载具
+Spawn Vehicle Manually	手动输入载具名称生成
+Drop Mine [HK + 1-6]	投放地雷［热键＋1～6］
+Wanted Level [HK + 0-5]	通缉等级［热键＋0～5］
+Doomsday Facility	末日豪劫设施
+Hangar	机库
+Bunker	地堡
+Biker Clubhouse (1 Floor)	摩托帮会所（单层）
+Biker Clubhouse (2 Floors)	摩托帮会所（双层）
+Vehicle Warehouse	载具仓库
+Vehicle Bunker	载具地堡
+Autoshop: Arcadius Business Centre	改装铺：阿卡狄奥斯商业中心
+Autoshop: Maze Bank Building	改装铺：花园银行大楼
+Autoshop: Lombank West	改装铺：朗邦银行西部
+Autoshop: Maze Bank West	改装铺：花园银行西部
+Office Garage: Arcadius Business Centre	办公室车库：阿卡狄奥斯商业中心
+Office Garage: Maze Bank Building	办公室车库：花园银行大楼
+Office Garage: Lombank West	办公室车库：朗邦银行西部
+Office Garage: Maze Bank West	办公室车库：花园银行西部
+Meth Lab	冰毒实验室
+Weed Farm	大麻种植场
+Cocaine Warehouse	可卡因仓库
+Counterfeit Cash Factory	假钞工厂
+Document Forgery Office	证件伪造办公室
+Mansion: Richman Villa	豪宅：里奇曼别墅
+Mansion: The Vinewood Residence	豪宅：好麦坞公馆
+Mansion: The Tongva Estate	豪宅：通瓦庄园
+Nightclub	夜总会
+Doomsday Heist Facility	末日豪劫设施
+Main Shell	主体室内场景
+Normal	普通
+Graphics	装饰图案
+Trophy	奖杯
+IAA	IAA（国际事务局）
+Orbital Cannon	天基炮
+Disabled	关闭
+Security Room	安保室
+Lounge	休息室
+Utility	实用风格
+Prestige	尊贵风格
+Premier	豪华风格
+Sleeping Quarters	卧室
+Clutter	杂物
+Crew Emblem	帮会徽章
+Bedroom	卧室
+Bedroom Style	卧室风格
+Empty	空置
+Traditional	传统
+Modern	现代
+Bedroom Clutter	卧室杂物
+Bedroom Blinds	卧室百叶窗
+Closed	关闭
+Open	打开
+Auto Shop	改装铺
+Crane	起重机
+Office	办公室
+Basic	基础
+Floor	地板
+Floor Decoration	地板装饰
+Hangar Lighting	机库照明
+Wall Lighting	墙面照明
+Neutral	中性
+Style	风格
+Set	布置
+Standard	标准
+Upgraded	已升级
+Security	安保
+Blocked	封闭
+Gun Range	射击场
+Blocked Section	封闭区域
+Blocked Gun Range	封闭射击场
+Present	已设置
+Gun Locker	武器柜
+Gun Schematics	武器设计图
+Murals	壁画
+Walls	墙面
+Decoration	装饰
+Furnishing	家具陈设
+Mod Booth	改装工位
+Urban	都市风格
+Branded	品牌风格
+Basement Pump	地下室泵机
+Theme	主题
+Lighting	照明
+Numbering Style	编号样式
+Upgrade Level	升级等级
+Decor	室内装潢
+Los Santos Loft	洛圣都阁楼风格
+San Andreas Coastal	圣安地列斯海岸风格
+Vinewood Regency	好麦坞奢华风格
+Wall Colour	墙面颜色
+Pattern	花纹
+Deco	装饰艺术
+Coastal	海岸风格
+Pop Art	波普艺术
+Rustic	乡村风格
+Safari	狩猎风格
+Subtle	素雅风格
+Pattern Tint	花纹色调
+Pet	宠物
+Cat	猫
+Dog	狗
+Vault Type	金库类型
+Vault Door	金库门
+Richman Villa	里奇曼别墅
+Private Room	私人房间
+Furniture	家具
+Firepit	户外火盆
+Railings	栏杆
+Shutters	百叶窗
+Christmas Decorations	圣诞节装饰
+Lunar New Year Decorations	农历新年装饰
+Halloween Decorations	万圣节装饰
+Birthday Decorations	生日装饰
+Mansion: Garage	豪宅：车库
+Mansion: Vault	豪宅：金库
+The Vinewood Residence	好麦坞公馆
+The Tongva Estate	通瓦庄园
+Club Style	夜总会风格
+DJ Booth	DJ 台
+Club Name	夜总会名称
+Booze	酒水
+Security Upgrade	安保升级
+Equipment Setup	设备布置
+Equipment Upgrade	设备升级
+Screen	屏幕
+Bar Content	吧台陈设
+Dry Ice	干冰烟雾
+Delivery Truck	送货卡车
+Work Lamps	工作灯
+Traditional Lights	传统灯具
+Mansion Art Studio	豪宅艺术工作室
+Hacking Device	骇入设备
+Chair	椅子
+Easel	画架
+Desk	书桌
+Vault State	金库状态
+Playing Card	扑克牌
+Drills	电钻
+Glass Cutter	玻璃切割器
+Hazmat Suits	防化服
+Mail Suits	邮差制服
+Military Weapons	军用武器
+Stealth Weapons	潜行武器
+Street Weapons	街头武器
+Tactical Gear	战术装备
+Thermite	铝热剂
+Tracker	追踪器
+Manhole Cover	井盖
+Kortz Center: Sewers Access	科尔兹中心：下水道入口
+Kortz Center: Loading Bay Tunnel	科尔兹中心：装卸区隧道
+Kortz Center: Exhibition Room	科尔兹中心：展厅
+Kortz Center: Exhibition Basement	科尔兹中心：地下展厅
+Military	军事风格
+Prologue	序章
+For Bikes Only	仅摩托车
+Via 'Next Radio Track'	使用“下一首电台曲目”
+Hotkey Config	快捷键设置
+Trainer Menu Colors	修改器菜单配色
+Trainer Options	修改器设置
+View Cutscene	观看过场动画
+Screen Filters	画面滤镜
+Play Scripted Music	播放脚本配乐
+Freeze Radio to Station	锁定电台
+Airbrake Menu Options	穿墙飞行设置
+Pause Menu Settings Options	暂停菜单设置
+Phone Bill Options	手机话费设置
+Use Phone While On Bike Options	骑摩托时使用手机的设置
+Phone Settings Options	手机设置
+Radio Settings Options	收音机设置
+HUD Settings Options	HUD 显示设置
+Miscellaneous Options	杂项设置
+HUD Settings	HUD 显示设置
+Radio Settings	收音机设置
+No Wanted Music	禁用通缉配乐
+No Flight Music	禁用飞行配乐
+No Police Scanner	关闭警用无线电播报
+No 'Mission Passed' Message	隐藏“任务通过”提示
+First Person Stunt Jump Camera	特技跳跃使用第一人称镜头
+No Stunt Jumps	禁用特技跳跃
+Fix Jittering Weapons In Mod Shops	修复改装铺内武器抖动
+FPS Counter	帧率显示
+Phone Settings	手机设置
+Pause Menu Settings	暂停菜单设置
+Scripted Music	脚本配乐
+Cutscene Viewer	过场动画查看器
+Airbrake Menu	穿墙飞行菜单
+On Release	松开按键时触发
+On Press	按下按键时触发
+Map	地图
+Brief	简报
+Friends	好友
+Gallery	相册
+Game	游戏
+Settings	设置
+Stats	统计
+Store	商店
+Left	左侧
+Right	右侧
+Back	后方
+Unknown	未知
+Choose Neon Lights Color	选择霓虹灯颜色
+Neon Lights	霓虹灯
+Primary	主色
+Secondary	副色
+Primary & Secondary	主色与副色
+Pearlescent	珠光色
+Wheels	轮毂
+Interior	内饰
+Dash	仪表台
+Classic	经典漆
+Metallic	金属漆
+Matte	哑光漆
+Metals	金属材质
+Util	实用漆
+Worn	旧化漆
+Chrome	镀铬
+Index	编号
+Custom	自定义
+Black	黑色
+Graphite	石墨色
+Black Steel	黑钢色
+Dark Steel	深钢色
+Silver	银色
+Bluish Silver	蓝调银
+Rolled Steel	轧钢银
+Shadow Silver	暗影银
+Stone Silver	岩石银
+Midnight Silver	午夜银
+Cast Iron Silver	铸铁银
+Anthracite Black	无烟煤黑
+Red	红色
+Torino Red	都灵红
+Formula Red	方程式红
+Blaze Red	烈焰红
+Grace Red	优雅红
+Garnet Red	石榴红
+Sunset Red	日落红
+Cabernet Red	赤霞珠红
+Candy Red	糖果红
+Sunrise Orange	日出橙
+Gold	金色
+Orange	橙色
+Dark Green	深绿色
+Racing Green	赛车绿
+Sea Green	海绿色
+Olive Green	橄榄绿
+Bright Green	亮绿色
+Gasoline Green	汽油绿
+Galaxy Blue	银河蓝
+Dark Blue	深蓝色
+Saxon Blue	萨克森蓝
+Blue	蓝色
+Mariner Blue	航海蓝
+Harbor Blue	港湾蓝
+Diamond Blue	钻石蓝
+Surf Blue	冲浪蓝
+Nautical Blue	海洋蓝
+Ultra Blue	极致蓝
+Schafter Purple	莎夫特紫
+Spinnaker Purple	帆船紫
+Racing Blue	赛车蓝
+Light Blue	浅蓝色
+Yellow	黄色
+Race Yellow	赛车黄
+Bronze	青铜色
+Dew Yellow	露珠黄
+Lime Green	青柠绿
+Champagne	香槟色
+Feltzer Brown	飞特者棕
+Creek Brown	溪流棕
+Chocolate Brown	巧克力棕
+Maple Brown	枫木棕
+Saddle Brown	马鞍棕
+Straw Brown	稻草棕
+Moss Brown	苔藓棕
+Bison Brown	野牛棕
+Woodbeech Brown	山毛榉棕
+Beechwood Brown	榉木棕
+Sienna Brown	赭棕色
+Sandy Brown	沙棕色
+Bleached Brown	漂白棕
+Cream	奶油色
+Ice White	冰白色
+Frost White	霜白色
+Securicor Green	保安公司绿
+Police Car Blue	警车蓝
+Pure White	纯白色
+Hot Pink	亮粉色
+Salmon Pink	鲑鱼粉
+Pfister Pink	菲斯特粉
+Bright Orange	亮橙色
+Green	绿色
+Fluorescent Blue	荧光蓝
+Midnight Blue	午夜蓝
+Black Purple	黑紫色
+Wine Red	酒红色
+Hunter Green	猎人绿
+Bright Purple	亮紫色
+Midnight Purple	午夜紫
+Carbon Black	碳黑色
+Lava Red	熔岩红
+Alloy	合金色
+Epsilon Blue	厄普西隆蓝
+Gray	灰色
+Light Gray	浅灰色
+Dark Red	深红色
+Brown	棕色
+Forest Green	森林绿
+Olive Drab	暗橄榄绿
+Dark Earth	深土色
+Desert Tan	沙漠棕褐色
+Foliage Green	叶绿色
+Brushed Steel	拉丝钢色
+Brushed Black Steel	拉丝黑钢色
+Brushed Aluminium	拉丝铝色
+Pure Gold	纯金色
+Brushed Gold	拉丝金色
+Polished Gold	抛光金色
+Black Poly	聚合黑
+Dark Silver	深银色
+Gun Metal	枪灰色
+Bright Red	亮红色
+Sea Foam Blue	海沫蓝
+Lightning Blue	闪电蓝
+Maui Blue Poly	毛伊聚合蓝
+Bright Blue	亮蓝色
+Medium Brown	中棕色
+Light Brown	浅棕色
+Off-White	米白色
+Silver Gray	银灰色
+Blue Silver	蓝银色
+Golden Red	金红色
+Sea Wash	水洗海绿
+Honey Beige	蜜米色
+Dark Brown	深棕色
+Straw Beige	稻草米色
+Light Orange	浅橙色
+Taxi Yellow	出租车黄
+Pale Orange	淡橙色
+White	白色
+Olive Army Green	军用橄榄绿
+Liveries	涂装
+Saved Colour Sets	已保存配色
+Random Colour	随机颜色
+Choose Which Part To Paint	选择喷漆部位
+Choose Paint Type	选择车漆类型
+Zero	无
+Tiny	极少
+Some	少量
+Good	较多
+Great	大量
+Died At 2 Stars Or More	死亡时通缉等级至少为 2 星
+Died At 3 Stars Or More	死亡时通缉等级至少为 3 星
+Died At 4 Stars Or More	死亡时通缉等级至少为 4 星
+Died At 5 Stars	死亡时通缉等级为 5 星
+Object Placement	物体摆放
+Alt - Alternate Movement	Alt－切换移动方式
+G - Toggle Object Frozen On Exit	G－切换退出后是否冻结物体
+A - Cycle Move Speeds	A－循环切换移动速度
+Y - Toggle Object Frozen On Exit	Y－切换退出后是否冻结物体
+Press 'Menu Back' to save and exit this mode	按“菜单返回键”保存并退出此模式
+Object Categories	物体类别
+New Object Options	新物体设置
+Spawned Instances	已生成实例
+Molotov	燃烧瓶
+Water Jet (Short)	水柱（短）
+Gas Jet (Brief)	喷气（短时）
+Water Jet (Tall)	水柱（高）
+Gas Jet (Prolonged)	喷气（持续）
+Grenade	手榴弹
+Smoke Bomb	烟雾弹
+CS Gas 1	催泪瓦斯 1
+CS Gas 2	催泪瓦斯 2
+Flare	信号弹
+Mine	地雷
+Water Jet (Brief)	水柱（短时）
+Blimp Explosion	飞艇爆炸
+Mini Detonation	微型爆炸
+Small Fireball With Radius	小型火球（范围）
+Unknown Explosion ID	未知爆炸类型编号
+Object Options	物体设置
+Explosions	爆炸效果
+No Regeneration	不自动回血
+1x (Normal)	1 倍（正常）
+Power Punch Options	超级重拳设置
+Player Data	玩家数据
+Wanted Level Settings Options	通缉等级设置
+Wanted Fugitive Options	通缉与逃亡设置
+Player Movement Speed Options	玩家移动速度设置
+Ragdoll Options	布娃娃物理设置
+Prison Break Options	越狱玩法设置
+Jedi Powers Options	绝地原力设置
+Player Options	玩家设置
+No Fall Damage	免疫坠落伤害
+Fire Proof	防火
+Add or Remove Cash	增加／扣除现金
+Player Appearance	玩家外观
+Wanted Level	通缉等级
+Wanted Level Settings	通缉等级设置
+Wanted Fugitive	通缉与逃亡
+Unlimited Ability	无限特殊能力
+Player Movement Speed	玩家移动速度
+Can Run In Apartments	允许在公寓内奔跑
+Noiseless	移动无声
+Invisibility	隐身
+Invisibility In Vehicle	车内隐身
+Night Vision	夜视
+Thermal Vision	热成像
+Ragdoll	布娃娃物理
+Player Can Be Headshot	玩家可被爆头
+No Scuba Gear Mask	隐藏潜水面罩
+No Scuba Breathing Sound	关闭潜水呼吸音效
+Manual Respawn	手动重生
+Animations	动作
+Prison Break	越狱玩法
+Jedi Powers	绝地原力
+No Whistling For Taxi	叫出租车时不吹口哨
+Enhanced Native Trainer	Enhanced Native Trainer（保留产品名）
+GTAV Enhanced Native Trainer	GTAV Enhanced Native Trainer（保留产品名）
+No Waves	无海浪
+Freeze Waves	冻结海浪
+Mode 1	模式 1
+Mode 2	模式 2
+Restore Character	恢复原角色
+Saved Character Only	仅已保存角色
+Online NPC Skins	线上模式行人模型
+General Skins	通用角色模型
+Skin Categories	模型类别
+Player Skin Options	玩家模型设置
+Saved Skins	已保存模型
+Bottom Right	右下角
+Bottom Center	底部居中
+Top Right	右上角
+Choose Tire Smoke Color	选择轮胎烟雾颜色
+Plane Bomb Options	飞机投弹设置
+Only When Already Moving	仅行驶时
+Nothing Can Stop Me	势不可挡
+Fastest In The World	世界最快
+Manual Only	仅手动
+Manually	手动
+Hold Exit To Kill Engine	按住离开载具键关闭引擎
+Hold	按住
+Street Kid	街头小子
+Professional	专业车手
+Vehicle Control Options	车辆操控设置
+Front Left Door	左前车门
+Front Right Door	右前车门
+Rear Left Door	左后车门
+Rear Right Door	右后车门
+Hood	引擎盖
+Trunk 2	后备箱 2
+Driver	驾驶座
+Front Passenger	前排乘客座
+Rear Passenger	后排乘客座
+Seat Options	座位设置
+Speed And Altitude Options	速度与高度显示设置
+Vehicle Indicators Options	车辆转向灯设置
+Speed Limit Options	限速设置
+RGB Settings	RGB 颜色设置
+Engine Damage Options	引擎损坏设置
+Car Thief Options	盗车设置
+Fuel Consumption Options	燃油消耗设置
+Vehicle Tracking Options	车辆追踪设置
+Road Laws Options	交通规则设置
+Vehicle Options	车辆设置
+Michael - Beverly Hills	麦克－比佛利山庄住宅
+Franklin - Hills	富兰克林－山顶住宅
+Franklin - Aunt	富兰克林－姑妈家
+Trevor - Countryside	崔佛－乡村住宅
+Vehicle Categories	载具类别
+Drift	漂移
+Police	警察
+Mech. Only	仅机械部件无损
+Mech. + Visual	机械部件＋车身无损
+Mech. + Vis. + Cosmetic	机械部件＋车身＋细节无损
+Mayhem	疯狂模式
+Purple	紫色
+Grey	灰色
+Pink	粉色
+Dark Purple	深紫色
+Both Colours	主色与副色
+Primary Colour Only	仅主色
+Secondary Colour Only	仅副色
+Waypoint	导航标记
+Electric Blue	电光蓝
+Mint Green	薄荷绿
+Golden Shower	金色
+Pony Pink	小马粉
+Blacklight	紫外光
+Stock	原厂
+Bright White	亮白色
+Dim White	暗白色
+Black Light	紫外光
+Choose Dash Color	选择仪表台颜色
+Choose Trim Color	选择内饰饰条颜色
+Interior Colors	内饰颜色
+Blue on White	白底蓝字
+Sport	运动型
+Muscle	肌肉车型
+Lowrider	低底盘型
+Offroad	越野型
+Tuner	改装型
+Bike	摩托车型
+Benny's Originals	班尼原创轮毂
+Benny's Bespoke	班尼定制轮毂
+Formula	方程式
+Street	街头型
+Track	赛道型
+Wheel Category	轮毂类别
+Wheel Choice	轮毂款式
+Engine Sound	引擎音效
+Xenon Lights Colour	氙气灯颜色
+Modded Plate	自定义车牌
+Classical Horn Loop 1 Preview	古典喇叭循环 1 试听
+Classical Horn 8 Preview	古典喇叭 8 试听
+Classical Horn Loop 2 Preview	古典喇叭循环 2 试听
+Halloween Loop 1 Preview	万圣节喇叭循环 1 试听
+Halloween Loop 2 Preview	万圣节喇叭循环 2 试听
+San Andreas Loop Preview	圣安地列斯喇叭循环试听
+Liberty City Loop Preview	自由城喇叭循环试听
+Festive Bells 1	节日铃声 1
+Festive Bells 2	节日铃声 2
+Festive Bells 3	节日铃声 3
+Unknown Horn	未知喇叭
+All Wheels	全部车轮
+Front Wheels	前轮
+Rear Wheels	后轮
+Engine Sounds List	引擎音效列表
+Vehicle Mod Options	载具改装设置
+Vehicle Mods	载具改装
+Weapon 0x	武器编号 0x
+One Star	1 星
+Two Stars Or Less	不超过 2 星
+Three Stars Or Less	不超过 3 星
+Four Stars Or Less	不超过 4 星
+Five Stars Or Less	不超过 5 星
+Via Hotkey	使用快捷键
+For First Person Mode Only	仅第一人称模式
+Add To Inventory	加入武器栏
+Saved Weapons Only	仅已保存武器
+Weapon Categories	武器类别
+Cop Weapons Options	警察武器设置
+Peds Don't Like Weapons Options	行人对持枪行为的反应设置
+Weapon Options	武器设置
+Handguns	手枪
+Submachine Guns	冲锋枪
+Assault Rifles	突击步枪
+Shotguns	霰弹枪
+Sniper Rifles	狙击步枪
+Heavy Weapons	重型武器
+Thrown Weapons	投掷武器
+Army	军用色
+Platinum	铂金色
+Two-Tone	双色
+Beige	米色
+Earth	地球
+Brown & Black	棕黑双色
+Red Contrast	红色对比配色
+Blue Contrast	蓝色对比配色
+Yellow Contrast	黄色对比配色
+Orange Contrast	橙色对比配色
+Bold Pink	鲜亮粉色
+Bold Purple & Yellow	鲜亮紫黄配色
+Bold Orange	鲜亮橙色
+Bold Green & Purple	鲜亮绿紫配色
+Bold Red Features	鲜亮红色细节
+Bold Green Features	鲜亮绿色细节
+Bold Cyan Features	鲜亮青色细节
+Bold Yellow Features	鲜亮黄色细节
+Bold Red & White	鲜亮红白配色
+Bold Blue & White	鲜亮蓝白配色
+Metallic Gray & Lilca	金属灰与淡紫配色
+Metallic Purple & Lime	金属紫与青柠绿配色
+Metallic White & Aqua	金属白与水蓝配色
+Metallic Red & Yellow	金属红黄配色
+Manual	手动
+Big	大
+Full	满
+Calm	平静
+Gentle Breeze	微风
+Strong Breeze	强风
+Often	经常
+Very Often	非常频繁
+Base Jumps	定点跳伞
+Races	竞速
+Darts	飞镖
+Golf	高尔夫
+Hunting	狩猎
+Pilot School	飞行学校
+Shooting Range	靶场
+Tennis	网球
+Triathlon	铁人三项
+Yoga	瑜伽
+Random Weather	随机天气
+Mixed Weather	混合天气
+Custom Order	自定义顺序
+Extra Sunny	晴空万里
+Stormy 01	暴风雨 01
+Weather Options	天气设置
+Reset Weather	重置天气
+Clear	晴朗
+Cloudy	多云
+Smog	烟霾
+Foggy	有雾
+Overcast	阴天
+Rain	下雨
+Stormy	雷暴
+Clearing	雨后放晴
+Snow	下雪
+Blizzard	暴风雪
+Light Snow	小雪
+Christmas	圣诞天气
+Halloween	万圣节天气
+Rain Halloween	万圣节雨天
+Snow Halloween	万圣节雪天
+Snowy 01	下雪 01
+Clouds Options	云层设置
+Freeze Clouds	冻结云层
+No Clouds	无云
+Altostratus	高层云
+Cirrocumulus	卷积云
+Cirrus	卷云
+Clear 01	晴空 01
+Cloudy 01	多云 01
+Contrails	飞机凝结尾迹
+Horizon	地平线云
+Horizonband 1	地平线云带 1
+Horizonband 2	地平线云带 2
+Horizonband 3	地平线云带 3
+Horsey	马形云
+Nimbus	雨云
+Puffs	团状云
+Shower	阵雨云
+Stratoscumulus	层积云
+Stripey	条纹云
+Wispy	丝状云
+World Options	世界设置
+Moon	月球
+Pluto	冥王星
+Near Zero	近零重力
+Choose Xenon Color	选择氙气灯颜色
+Title Text	标题文字
+Title Box	标题背景
+Item Text	菜单项文字
+Item Box	菜单项背景
+Active Item Text	选中项文字
+Active Item Box	选中项背景
+Locked List Item	锁定的列表选项
+Unlocked List Item	未锁定的列表选项
+Filled Wanted Star	已点亮通缉星
+Empty Wanted Star	未点亮通缉星
+Symbol When Sub-Menu Exists	子菜单指示符
+Preview Image Borders	预览图边框
+Alpha (Opacity)	不透明度
+Cash added	现金已增加
+Cash removed	现金已扣除
+Page Scrolling	翻页
+Fast Scroll	快速滚动
+Current health modified	当前生命值已修改
+Maximum health modified	生命值上限已修改
+Current armor modified	当前护甲值已修改
+Maximum armor modified	护甲值上限已修改
+Whoops, nothing to see here	这里暂无内容
+Facial Anims	面部表情动作
+Player Anims	玩家动作
+Animation Types	动作类型
+Human Scenarios	人物情景动作
+Animal Scenarios	动物情景动作
+Scenarios	情景动作
+Movement Clipsets	行走动作组
+3D Marker Options	3D 标记设置
+Chauffeur To Marker Options	司机送往标记点设置
+Teleport Locations	传送地点
+Minimum	最低
+Half a Second per Second	每现实秒推进半个游戏秒
+Time Settings	时间设置
+Set Time To	设定时间
+Time Options	时间设置
+Date is now:	当前日期：
+Date is now	当前日期
+Sun	周日
+Mon	周一
+Tue	周二
+Wed	周三
+Thu	周四
+Fri	周五
+Sat	周六
+January	一月
+February	二月
+March	三月
+April	四月
+May	五月
+June	六月
+July	七月
+August	八月
+September	九月
+October	十月
+November	十一月
+December	十二月
+Sunday	星期日
+Monday	星期一
+Tuesday	星期二
+Wednesday	星期三
+Thursday	星期四
+Friday	星期五
+Saturday	星期六
+OFF	关闭
+Slot	部件槽位
+Trunk	后备箱
+Livery	涂装
