@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "status": "candidate_seeds_not_in_game_verified",
+  "note": "Search seeds only, never sent directly to TASK. Resolve GPS-allowed paved road nodes with bounded streaming requests. Two driven rounds and all twelve points still require in-game verification.",
+  "regions": [
+    {"id": "los_santos", "points": [
+      {"id": "ls_davis", "xyz": [203.0, -1655.57, 28.8031], "source": "ENT pinned teleportation.cpp: Davis Fire Department; nearby-road search only", "verified": false},
+      {"id": "ls_mirror", "xyz": [1071.34, -712.241, 58.4852], "source": "ENT pinned teleportation.cpp: Mirror Park; nearby-road search only", "verified": false}
+    ]},
+    {"id": "west_coast", "points": [
+      {"id": "west_chumash", "xyz": [-3050.0, 600.0, 7.0], "source": "Authored Great Ocean Highway vicinity seed; road and elevation unverified", "verified": false},
+      {"id": "west_banham", "xyz": [-2700.0, -35.0, 16.0], "source": "Authored western coastal highway vicinity seed; road and elevation unverified", "verified": false}
+    ]},
+    {"id": "north_coast", "points": [
+      {"id": "north_paleto", "xyz": [-100.0, 6400.0, 31.0], "source": "Authored Paleto road vicinity seed; road and elevation unverified", "verified": false},
+      {"id": "north_east", "xyz": [1476.47, 6373.92, 23.5239], "source": "ENT pinned teleportation.cpp: Hobo Camp; nearby-road search only", "verified": false}
+    ]},
+    {"id": "northeast_farms", "points": [
+      {"id": "farms_grapeseed", "xyz": [2000.0, 5000.0, 41.0], "source": "Authored Grapeseed road vicinity seed; road and elevation unverified", "verified": false},
+      {"id": "farms_seaview", "xyz": [2550.0, 4680.0, 34.0], "source": "Authored Seaview road vicinity seed; road and elevation unverified", "verified": false}
+    ]},
+    {"id": "central_desert", "points": [
+      {"id": "desert_motel", "xyz": [1567.35, 3566.76, 35.4367], "source": "ENT pinned teleportation.cpp: Abandoned Motel; nearby-road search only", "verified": false},
+      {"id": "desert_inn", "xyz": [1991.74, 3058.86, 47.0568], "source": "ENT pinned teleportation.cpp: Yellow Jack Inn; nearby-road search only", "verified": false}
+    ]},
+    {"id": "east_highway", "points": [
+      {"id": "east_windfarm", "xyz": [2353.21, 2549.4, 55.7455], "source": "ENT pinned teleportation.cpp: Wind Farm Trailer Park; nearby-road search only", "verified": false},
+      {"id": "east_palominofwy", "xyz": [2550.0, 300.0, 108.0], "source": "Authored Palomino Freeway vicinity seed; road and elevation unverified", "verified": false}
+    ]}
+  ]
+}

@@ -1,0 +1,630 @@
+// ENT single-player bodyguard driving. Generated from features/bodyguard_drive/.
+#include "bodyguard_drive.h"
+#include "bodyguard_drive_policy.h"
+#include "bodyguard_drive_points.h"
+#include "bodyguards.h"
+#include "drive_to_marker.h"
+#include "../io/translation.h"
+#include "../debug/debuglog.h"
+#include <algorithm>
+#include <cmath>
+#include <sstream>
+
+extern std::vector<Ped> spawnedENTBodyguards;
+extern bool stop_b;
+extern bool requireRefreshOfBodyguardMainMenu;
+
+namespace {
+using namespace bodyguard_drive;
+enum class Mode { Destination, Wander, Tour };
+enum class Phase { Idle, Resolving, Driving, Stopping };
+enum class RoadResult { Ready, Loading, NoRoad, Ambiguous };
+// Stop for cars/peds/lights, steer around obstacles, change lanes. No off-road,
+// wrong-way, reverse, shortcut or straight-line flag. Combat only relaxes lights.
+constexpr int DailyStyle = 1 | 2 | 4 | 8 | 16 | 32 | 128 | 524288;
+constexpr int CombatStyle = DailyStyle & ~128;
+constexpr int ConfigFlags[] = {12, 17, 184, 251};
+constexpr float ArrivalRadius = 18.0f;
+constexpr float PassRadius = 80.0f;
+constexpr float HeightTolerance = 5.0f;
+
+struct Guard {
+    Ped ped = 0;
+    Hash model = 0;
+    int seat = -1;
+    bool saved[4]{};
+    bool flagsOwned = false;
+    bool shotOwned = false;
+    bool shotDisabled = false;
+    Ped target = 0;
+    Tick shotAt = 0;
+    bool fireObserved = false;
+};
+struct NextLeg {
+    bool planned = false;
+    bool ready = false;
+    Tour tour;
+    Vector3 seed{};
+    Vector3 target{};
+};
+struct Session {
+    Phase phase = Phase::Idle;
+    Mode mode = Mode::Destination;
+    Ped player = 0;
+    Guard driver;
+    Vehicle vehicle = 0;
+    Hash vehicleModel = 0;
+    Vector3 seed{};
+    Vector3 target{};
+    bool knownHeight = false;
+    bool navigationOwned = false;
+    bool combat = false;
+    bool arrivalStop = false;
+    float speed = 40.0f;
+    Tick checked = 0;
+    Tick phaseAt = 0;
+    Tick progressAt = 0;
+    Vector3 progressPosition{};
+    float bestDistance = 0;
+    int stoppedSamples = 0;
+    int roadMisses = 0;
+    TaskWatch watch;
+    Tour tour;
+    NextLeg next;
+    std::vector<Guard> passengers;
+};
+Session session;
+Mode selected = Mode::Destination;
+bool selectionInitialized = false;
+bool confirmLatched = false;
+
+Tick now() { return static_cast<Tick>(MISC::GET_GAME_TIMER()); }
+bool live(Ped p) { return p && ENTITY::DOES_ENTITY_EXIST(p) && !PED::IS_PED_DEAD_OR_DYING(p, true); }
+bool registered(Ped p) {
+    return std::find(spawnedENTBodyguards.begin(), spawnedENTBodyguards.end(), p) != spawnedENTBodyguards.end();
+}
+bool sameGuard(const Guard& g) {
+    return registered(g.ped) && live(g.ped) && ENTITY::GET_ENTITY_MODEL(g.ped) == g.model;
+}
+bool sameVehicle() {
+    return session.vehicle && ENTITY::DOES_ENTITY_EXIST(session.vehicle) &&
+        ENTITY::GET_ENTITY_MODEL(session.vehicle) == session.vehicleModel;
+}
+bool inSeat(const Guard& g) {
+    return sameGuard(g) && sameVehicle() &&
+        PED::IS_PED_SITTING_IN_VEHICLE(g.ped, session.vehicle) &&
+        VEHICLE::GET_PED_IN_VEHICLE_SEAT(session.vehicle, g.seat, FALSE) == g.ped;
+}
+bool ownsDriver() {
+    return session.driver.ped != PLAYER::PLAYER_PED_ID() && inSeat(session.driver) &&
+        VEHICLE::IS_VEHICLE_DRIVEABLE(session.vehicle, FALSE);
+}
+bool validSession() {
+    return !stop_b && ownsDriver() && session.player == PLAYER::PLAYER_PED_ID() && live(session.player) &&
+        PED::IS_PED_SITTING_IN_VEHICLE(session.player, session.vehicle);
+}
+float horizontal(const Vector3& a, const Vector3& b) {
+    const float x = a.x-b.x, y = a.y-b.y;
+    return std::sqrt(x*x+y*y);
+}
+bool finite(const Vector3& p) {
+    return std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z) &&
+        std::fabs(p.x) < 10000 && std::fabs(p.y) < 10000 && std::fabs(p.z) < 2000;
+}
+bool atTarget(const Vector3& position, float radius) {
+    return horizontal(position, session.target) <= radius &&
+        std::fabs(position.z-session.target.z) <= HeightTolerance;
+}
+void logEvent(const char* event) {
+    std::ostringstream out;
+    out << "[bodyguard-drive] t=" << now() << " event=" << event
+        << " mode=" << static_cast<int>(session.mode) << " driver=" << session.driver.ped
+        << " vehicle=" << session.vehicle << " round=" << session.tour.round
+        << " visited=" << session.tour.visited << " retry=" << session.watch.retries;
+    if (session.tour.region >= 0) {
+        const auto& p = TourPoints[session.tour.region][session.tour.point];
+        out << " region=" << p.region << " point=" << p.id;
+    }
+    out << " target=" << session.target.x << ',' << session.target.y << ',' << session.target.z
+        << " seed=" << session.seed.x << ',' << session.seed.y << ',' << session.seed.z;
+    write_text_to_log_file(out.str());
+}
+void refresh() { requireRefreshOfBodyguardMainMenu = true; }
+std::string modeName(Mode mode) {
+    switch (mode) {
+    case Mode::Destination: return tr("BodyguardDrive.Destination", "To Destination");
+    case Mode::Wander: return tr("BodyguardDrive.Wander", "Free Cruise");
+    default: return tr("BodyguardDrive.Tour", "Map Tour");
+    }
+}
+bool waypoint(Vector3& result) {
+    if (!HUD::IS_WAYPOINT_ACTIVE()) return false;
+    Blip b = HUD::GET_FIRST_BLIP_INFO_ID(HUD::GET_WAYPOINT_BLIP_ENUM_ID());
+    if (!HUD::DOES_BLIP_EXIST(b) || HUD::GET_BLIP_INFO_ID_TYPE(b) != 4) return false;
+    result = HUD::GET_BLIP_INFO_ID_COORD(b);
+    return finite(result);
+}
+void acquireFlags(Guard& g) {
+    if (g.flagsOwned || !inSeat(g)) return;
+    for (int i=0; i<4; ++i) {
+        g.saved[i] = PED::GET_PED_CONFIG_FLAG(g.ped, ConfigFlags[i], TRUE) != 0;
+        if (!g.saved[i]) PED::SET_PED_CONFIG_FLAG(g.ped, ConfigFlags[i], TRUE);
+    }
+    g.flagsOwned = true;
+}
+void restoreFlags(Guard& g) {
+    if (g.flagsOwned && sameGuard(g)) {
+        for (int i=0; i<4; ++i) {
+            // Do not overwrite a setting another feature has already changed.
+            if (!g.saved[i] && PED::GET_PED_CONFIG_FLAG(g.ped, ConfigFlags[i], TRUE))
+                PED::SET_PED_CONFIG_FLAG(g.ped, ConfigFlags[i], FALSE);
+        }
+    }
+    g.flagsOwned = false;
+}
+bool activeTask(Ped p, Hash hash) {
+    int state = TASK::GET_SCRIPT_TASK_STATUS(p, hash);
+    return state == 0 || state == 1 || state == 2;
+}
+void clearShot(Guard& g) {
+    if (g.shotOwned && inSeat(g)) {
+        if (g.seat == -1) {
+            // This removes only our under-driving task, never navigation.
+            if (TASK::IS_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(g.ped))
+                TASK::CLEAR_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(g.ped);
+            else if (!activeTask(g.ped, session.mode == Mode::Wander ? WanderTask : LongRangeTask))
+                g.shotDisabled = true;
+        } else if (activeTask(g.ped, DriveByTask)) {
+            // Passenger shots are primary tasks. Clear only the task we issued,
+            // while its exact guard, car, seat and script task still match.
+            TASK::CLEAR_PED_TASKS(g.ped);
+        }
+    }
+    g.shotOwned = false;
+    g.target = 0;
+    g.fireObserved = false;
+}
+void release() {
+    clearShot(session.driver);
+    restoreFlags(session.driver);
+    for (auto& g : session.passengers) { clearShot(g); restoreFlags(g); }
+    session = Session{};
+    refresh();
+}
+void stopMission() {
+    if (ownsDriver() && session.navigationOwned) {
+        // Replace navigation once with the native Stop mission. A temporary
+        // brake alone would let the old route resume after its timeout.
+        TASK::TASK_VEHICLE_MISSION(session.driver.ped, session.vehicle, 0, 5,
+            0.0f, DailyStyle, -1.0f, -1.0f, FALSE);
+    }
+    session.navigationOwned = false;
+}
+void beginStop(bool arrival) {
+    if (session.phase == Phase::Idle || session.phase == Phase::Stopping) return;
+    if (!session.navigationOwned) { logEvent("cancel-resolving"); release(); return; }
+    session.phase = Phase::Stopping; // no recovery is possible from here
+    session.phaseAt = now();
+    session.arrivalStop = arrival;
+    clearShot(session.driver);
+    for (auto& g : session.passengers) clearShot(g);
+    stopMission();
+    logEvent(arrival ? "arrival-braking" : "manual-braking");
+    refresh();
+}
+void finishWithError(const std::string& message, const char* reason) {
+    logEvent(reason);
+    beginStop(false);
+    set_status_text(message);
+}
+
+void requestRoad(const Vector3& seed) {
+    PATH::REQUEST_PATH_NODES_IN_AREA_THIS_FRAME(seed.x-300, seed.y-300, seed.x+300, seed.y+300);
+    STREAMING::REQUEST_COLLISION_AT_COORD(seed.x, seed.y, seed.z);
+}
+RoadResult resolveRoad(const Vector3& seed, bool knownHeight, Vector3& road) {
+    if (!PATH::ARE_NODES_LOADED_FOR_AREA(seed.x-300,seed.y-300,seed.x+300,seed.y+300))
+        return RoadResult::Loading;
+    Vector3 probe = seed;
+    float ground = 0;
+    // Never consume the out parameter unless the native succeeds. A waypoint's
+    // usual zero Z carries no elevation information; do not treat it as sea level.
+    if (!knownHeight && MISC::GET_GROUND_Z_FOR_3D_COORD(seed.x,seed.y,1000,&ground,FALSE,FALSE)) {
+        probe.z = ground;
+        knownHeight = std::isfinite(ground);
+    }
+    bool found = false, ambiguous = false;
+    float best = 1000000;
+    for (int n=1; n<=12; ++n) {
+        int id = PATH::GET_NTH_CLOSEST_VEHICLE_NODE_ID(probe.x,probe.y,probe.z,n,1,3.0f,5.0f);
+        if (!PATH::IS_VEHICLE_NODE_ID_VALID(id) || !PATH::GET_VEHICLE_NODE_IS_GPS_ALLOWED(id) ||
+            PATH::GET_VEHICLE_NODE_IS_SWITCHED_OFF(id)) continue;
+        Vector3 p{};
+        PATH::GET_VEHICLE_NODE_POSITION(id, &p);
+        int density=0, flags=0;
+        if (!finite(p) || horizontal(p, seed) > 250 ||
+            !PATH::GET_VEHICLE_NODE_PROPERTIES(p.x,p.y,p.z,&density,&flags)) continue;
+        // Off-road, switched off, tunnels/interiors, dead ends, water.
+        if (flags & (1 | 8 | 16 | 32 | 1024)) continue;
+        if (knownHeight && std::fabs(p.z-probe.z) > 15.0f) continue;
+        float score = horizontal(p, seed) + (knownHeight ? 3*std::fabs(p.z-probe.z) : 0);
+        if (!knownHeight && found && std::fabs(score-best) < 30 && std::fabs(p.z-road.z) > HeightTolerance)
+            ambiguous = true;
+        if (score < best) { best = score; road = p; found = true; }
+    }
+    if (ambiguous) return RoadResult::Ambiguous;
+    return found ? RoadResult::Ready : RoadResult::NoRoad;
+}
+void setTourSeed() {
+    session.next = NextLeg{};
+    const auto& p = TourPoints[session.tour.region][session.tour.point];
+    session.seed = {};
+    session.seed.x = p.x; session.seed.y = p.y; session.seed.z = p.z;
+    session.knownHeight = true;
+    session.phase = Phase::Resolving;
+    session.phaseAt = now();
+    session.roadMisses = 0;
+    session.watch = TaskWatch{};
+    logEvent("resolve-tour-seed");
+}
+bool selectRegion(Tour& tour, const Vector3& pos) {
+    std::vector<std::pair<float,int>> candidates;
+    for (int r=0; r<RegionCount; ++r) if (tour.eligible(r)) {
+        Vector3 p{};
+        p.x = TourPoints[r][0].x; p.y = TourPoints[r][0].y;
+        candidates.push_back({horizontal(pos,p),r});
+    }
+    if (candidates.empty()) {
+        if (!tour.retryDeferred()) return false;
+        return selectRegion(tour,pos);
+    }
+    if (candidates.size() > 1) {
+        candidates.erase(std::remove_if(candidates.begin(),candidates.end(),[&tour](const std::pair<float,int>& p) {
+            return p.second == tour.lastRegion;
+        }),candidates.end());
+    }
+    std::sort(candidates.begin(),candidates.end());
+    int count = static_cast<int>(candidates.size());
+    if (count > 3) count = 3;
+    int i = MISC::GET_RANDOM_INT_IN_RANGE(0,count);
+    tour.select(candidates[i].second,static_cast<unsigned>(MISC::GET_RANDOM_INT_IN_RANGE(0,2)));
+    return true;
+}
+bool chooseRegion() {
+    int pass=session.tour.pass;
+    if (!selectRegion(session.tour,ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE))) return false;
+    if (pass!=session.tour.pass) logEvent("retry-deferred-regions");
+    setTourSeed();
+    return true;
+}
+void prepareNextLeg(const Vector3& pos) {
+    if (horizontal(pos,session.target)>800) return;
+    if (!session.next.planned) {
+        // Planning on a copy cannot credit an area before the car passes it.
+        Tour planned=session.tour;
+        planned.arrive();
+        if (!selectRegion(planned,pos)) return;
+        session.next.planned=true;
+        session.next.tour=planned;
+        const auto& p=TourPoints[planned.region][planned.point];
+        session.next.seed.x=p.x;session.next.seed.y=p.y;session.next.seed.z=p.z;
+    }
+    if (!session.next.ready) {
+        requestRoad(session.next.seed);
+        session.next.ready=resolveRoad(session.next.seed,true,session.next.target)==RoadResult::Ready;
+    }
+}
+void failedLeg(const char* reason) {
+    logEvent(reason);
+    clearShot(session.driver);
+    if (session.mode == Mode::Tour) {
+        if (session.tour.alternate()) { setTourSeed(); return; }
+        logEvent("defer-region-unvisited");
+        if (chooseRegion()) return;
+        finishWithError(tr("BodyguardDrive.NoRoutes", "No usable tour routes remain. Check the driving log."),"tour-exhausted");
+    } else {
+        finishWithError(tr("BodyguardDrive.Interrupted", "Driving could not be restored. Stopping."),"recovery-exhausted");
+    }
+}
+bool issueDrive(bool newLeg) {
+    if (!validSession()) return false;
+    acquireFlags(session.driver);
+    int style = session.combat ? CombatStyle : DailyStyle;
+    if (session.mode == Mode::Wander)
+        TASK::TASK_VEHICLE_DRIVE_WANDER(session.driver.ped,session.vehicle,session.speed,style);
+    else
+        TASK::TASK_VEHICLE_DRIVE_TO_COORD_LONGRANGE(session.driver.ped,session.vehicle,
+            session.target.x,session.target.y,session.target.z,session.speed,style,8.0f);
+    session.navigationOwned = true;
+    session.phase = Phase::Driving;
+    session.watch.sent(now());
+    if (newLeg) {
+        session.watch.retries = 0;
+        session.progressAt = now();
+        session.progressPosition = ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE);
+        session.bestDistance = horizontal(session.progressPosition,session.target);
+    }
+    logEvent(newLeg ? "drive-new-leg" : "restore-same-leg");
+    return true;
+}
+bool hostile(Ped p) {
+    if (!p || !ENTITY::DOES_ENTITY_EXIST(p) || !ENTITY::IS_ENTITY_A_PED(p) || !live(p) || p == session.player || registered(p)) return false;
+    if (PED::GET_PED_RELATIONSHIP_GROUP_HASH(p) == PED::GET_PED_RELATIONSHIP_GROUP_HASH(session.driver.ped) ||
+        PED::IS_PED_GROUP_MEMBER(p,PLAYER::GET_PLAYER_GROUP(PLAYER::PLAYER_ID()))) return false;
+    if (PED::GET_RELATIONSHIP_BETWEEN_PEDS(p,session.player) <= 2) return false;
+    if (horizontal(ENTITY::GET_ENTITY_COORDS(p,TRUE),ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE)) > 100) return false;
+    if (PED::IS_PED_IN_COMBAT(p,session.player)) return true;
+    for (Ped g : spawnedENTBodyguards) if (live(g) && PED::IS_PED_IN_COMBAT(p,g)) return true;
+    return false;
+}
+Ped findThreat() {
+    // Only already-acquired combat targets; no world scan, aiming-at or mere
+    // relationship hostility is enough to open fire on a bystander.
+    Ped p = static_cast<Ped>(PED::GET_PED_TARGET_FROM_COMBAT_PED(session.player,0));
+    if (hostile(p)) return p;
+    for (Ped g : spawnedENTBodyguards) if (live(g)) {
+        p = static_cast<Ped>(PED::GET_PED_TARGET_FROM_COMBAT_PED(g,0));
+        if (hostile(p)) return p;
+    }
+    if (hostile(session.driver.target)) return session.driver.target;
+    for (const auto& g : session.passengers) if (hostile(g.target)) return g.target;
+    return 0;
+}
+bool armed(Ped ped) { return c_armed && WEAPON::IS_PED_ARMED(ped,4); }
+void updateShot(Guard& g, Ped target) {
+    if (!inSeat(g) || !target || !armed(g.ped) || g.shotDisabled) { clearShot(g); return; }
+    if (g.shotOwned) {
+        if (!g.fireObserved && PED::IS_PED_SHOOTING(g.ped)) {
+            // Diagnostics distinguish an issued task from a native shooting
+            // observation. Human review still checks visible fire and motion.
+            bool navigating=activeTask(session.driver.ped,session.mode==Mode::Wander ? WanderTask : LongRangeTask);
+            std::ostringstream out;
+            out << "[bodyguard-drive] t=" << now() << " event=fire-observed actor=" << g.ped
+                << " seat=" << g.seat << " target=" << g.target << " navigation=" << navigating
+                << " vehicle_speed=" << ENTITY::GET_ENTITY_SPEED(session.vehicle);
+            write_text_to_log_file(out.str());
+            g.fireObserved=true;
+        }
+        bool present = g.seat == -1 ? TASK::IS_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(g.ped) != 0 : activeTask(g.ped,DriveByTask);
+        if (!present && elapsed(now(),g.shotAt) >= IssueInterval) {
+            clearShot(g);
+            g.shotDisabled = true;
+            logEvent(g.seat == -1 ? "driver-shot-not-attached" : "passenger-shot-unavailable");
+            return;
+        }
+        if (g.target != target) {
+            TASK::SET_DRIVEBY_TASK_TARGET(g.ped,target,0,0,0,0);
+            g.target = target;
+        }
+        return;
+    }
+    // Do not overwrite someone else's drive-by or a passenger's scripted task.
+    if (TASK::IS_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(g.ped) || PED::IS_PED_DOING_DRIVEBY(g.ped) ||
+        (g.seat != -1 && activeTask(g.ped,AnyTask))) return;
+    if (g.seat == -1 && (!activeTask(g.ped,session.mode == Mode::Wander ? WanderTask : LongRangeTask) ||
+        elapsed(now(),session.watch.issued) < IssueInterval)) return;
+    acquireFlags(g);
+    TASK::TASK_DRIVE_BY(g.ped,target,0,0,0,0,100.0f,PED::GET_PED_ACCURACY(g.ped),TRUE,
+        MISC::GET_HASH_KEY("FIRING_PATTERN_BURST_FIRE_DRIVEBY"));
+    g.shotOwned = true;
+    g.target = target;
+    g.shotAt = now();
+    logEvent(g.seat == -1 ? "driver-shot-issued" : "passenger-shot-issued");
+}
+void combatTick() {
+    Ped threat = findThreat();
+    bool combat = threat != 0;
+    if (combat != session.combat) {
+        session.combat = combat;
+        TASK::SET_DRIVE_TASK_DRIVING_STYLE(session.driver.ped,combat ? CombatStyle : DailyStyle);
+        logEvent(combat ? "combat-enter" : "combat-exit");
+    }
+    updateShot(session.driver,threat);
+    for (auto it=session.passengers.begin(); it!=session.passengers.end();) {
+        if (!inSeat(*it)) { clearShot(*it); restoreFlags(*it); it=session.passengers.erase(it); }
+        else { updateShot(*it,threat); if (!threat) restoreFlags(*it); ++it; }
+    }
+    int seats = VEHICLE::GET_VEHICLE_MAX_NUMBER_OF_PASSENGERS(session.vehicle);
+    for (int seat=0; seat<seats; ++seat) {
+        Ped p=VEHICLE::GET_PED_IN_VEHICLE_SEAT(session.vehicle,seat,FALSE);
+        if (!registered(p) || !live(p) || !PED::IS_PED_HUMAN(p) || p == session.player) continue;
+        if (std::any_of(session.passengers.begin(),session.passengers.end(),[p](const Guard& g){return g.ped==p;})) continue;
+        Guard g;
+        g.ped=p; g.model=ENTITY::GET_ENTITY_MODEL(p); g.seat=seat;
+        session.passengers.push_back(g);
+        updateShot(session.passengers.back(),threat);
+    }
+}
+void start() {
+    Ped player=PLAYER::PLAYER_PED_ID();
+    if (!live(player) || !PED::IS_PED_SITTING_IN_ANY_VEHICLE(player)) {
+        set_status_text(tr("BodyguardDrive.NotSeated", "Sit in a passenger seat first.")); return;
+    }
+    Vehicle vehicle=PED::GET_VEHICLE_PED_IS_IN(player,FALSE);
+    Ped driver=VEHICLE::GET_PED_IN_VEHICLE_SEAT(vehicle,-1,FALSE);
+    if (driver == player) { set_status_text(tr("BodyguardDrive.PlayerDriving", "You are in the driver seat.")); return; }
+    if (!registered(driver)) { set_status_text(tr("BodyguardDrive.NotGuard", "The driver must be an ENT bodyguard.")); return; }
+    if (!live(driver) || !PED::IS_PED_HUMAN(driver) || !PED::IS_PED_SITTING_IN_VEHICLE(driver,vehicle)) { set_status_text(tr("BodyguardDrive.InvalidDriver", "The driver must be a living human bodyguard.")); return; }
+    if (!VEHICLE::IS_VEHICLE_DRIVEABLE(vehicle,FALSE) || !VEHICLE::IS_THIS_MODEL_A_CAR(ENTITY::GET_ENTITY_MODEL(vehicle))) {
+        set_status_text(tr("BodyguardDrive.InvalidCar", "A driveable road car is required.")); return;
+    }
+    if (stop_b) { set_status_text(tr("BodyguardDrive.FollowStopped", "Enable bodyguard following first.")); return; }
+    if (chauffeur_conflicts_with_bodyguard_drive(driver,vehicle)) {
+        set_status_text(tr("BodyguardDrive.ChauffeurBusy", "End the current chauffeur service first.")); return;
+    }
+    Vector3 destination{};
+    if (selected == Mode::Destination && !waypoint(destination)) {
+        set_status_text(tr("BodyguardDrive.NoWaypoint", "Please mark a destination on the map first.")); return;
+    }
+    session=Session{};
+    session.player=player; session.mode=selected;
+    session.driver.ped=driver; session.driver.model=ENTITY::GET_ENTITY_MODEL(driver);
+    session.vehicle=vehicle; session.vehicleModel=ENTITY::GET_ENTITY_MODEL(vehicle);
+    int index=TelChauffeur_speed_IndexN;
+    if (index < 0 || index >= static_cast<int>(TEL_CHAUFFEUR_SPEED_VALUES.size())) index=1;
+    session.speed=static_cast<float>(TEL_CHAUFFEUR_SPEED_VALUES[index]);
+    session.checked=now(); session.phaseAt=now();
+    if (selected == Mode::Wander) issueDrive(true);
+    else if (selected == Mode::Tour) chooseRegion();
+    else {
+        session.phase=Phase::Resolving;
+        session.seed=destination; // immutable copy, never reread the user's blip
+        session.knownHeight=std::fabs(destination.z) > 1.0f;
+    }
+    logEvent("session-start");
+    set_status_text(tr("BodyguardDrive.Started", "Bodyguard driving started: ") + modeName(selected));
+    refresh();
+}
+class DriveItem : public MenuItem<int> {
+public:
+    DriveItem() { value=0; updateCaption(); }
+    void updateCaption() {
+        if (session.phase == Phase::Idle)
+            caption=tr("BodyguardDrive.Label", "Bodyguard Driving")+"  << "+modeName(selected)+" >>";
+        else caption=tr("BodyguardDrive.Stop", "Stop Bodyguard Driving")+" ("+modeName(session.mode)+")";
+    }
+    bool isAbsorbingLeftAndRightEvents() override { return true; }
+    void change(int delta) {
+        if (session.phase != Phase::Idle) return;
+        selected=static_cast<Mode>((static_cast<int>(selected)+delta+3)%3);
+        updateCaption();
+    }
+    void handleLeftPress() override { change(-1); }
+    void handleRightPress() override { change(1); }
+    bool onConfirm() override {
+        if (!confirmLatched) {
+            confirmLatched=true;
+            if (session.phase == Phase::Idle) start(); else beginStop(false);
+            updateCaption();
+        }
+        return true; // never fall through to the parent's row-index dispatch
+    }
+};
+}
+
+MenuItem<int>* make_bodyguard_drive_menu_item() {
+    if (!selectionInitialized) {
+        Vector3 p{};
+        selected=waypoint(p) ? Mode::Destination : Mode::Tour;
+        selectionInitialized=true;
+    }
+    return new DriveItem();
+}
+bool bodyguard_drive_owns_vehicle(Vehicle v) {
+    return session.phase != Phase::Idle && v && v == session.vehicle;
+}
+bool bodyguard_drive_conflicts(Ped p, Vehicle v) {
+    return session.phase != Phase::Idle && ((p && p == session.driver.ped) || bodyguard_drive_owns_vehicle(v));
+}
+bool bodyguard_drive_controls(Ped p) {
+    if (session.phase == Phase::Idle) return false;
+    if (p == session.driver.ped) return session.driver.flagsOwned && inSeat(session.driver);
+    for (const auto& g : session.passengers) if (g.ped==p && g.flagsOwned && inSeat(g)) return true;
+    return false;
+}
+void cancel_bodyguard_drive(const char* reason) {
+    if (session.phase == Phase::Idle) return;
+    // Called before dismissal/reset mutates the registry. Never task a new
+    // driver, a reassigned guard, a recycled model or the player taking over.
+    session.phase=Phase::Stopping;
+    logEvent(reason);
+    clearShot(session.driver);
+    stopMission();
+    release();
+}
+void bodyguard_drive_before_dismiss(Ped ped) {
+    if (session.phase == Phase::Idle) return;
+    if (session.driver.ped==ped) { cancel_bodyguard_drive("driver-dismissed"); return; }
+    for (auto it=session.passengers.begin(); it!=session.passengers.end(); ++it) if (it->ped==ped) {
+        clearShot(*it); restoreFlags(*it); session.passengers.erase(it); break;
+    }
+}
+void maintain_bodyguard_drive() {
+    // Keyboard selection is already release-triggered. Only poll the level-
+    // triggered controller accept; get_button_state would consume keyboard
+    // release events belonging to this menu or another row.
+    if (confirmLatched && !PAD::IS_DISABLED_CONTROL_PRESSED(2,INPUT_FRONTEND_ACCEPT)) confirmLatched=false;
+    if (session.phase == Phase::Idle) return;
+    if (!validSession()) {
+        cancel_bodyguard_drive("conditions-invalid");
+        set_status_text(tr("BodyguardDrive.Invalidated", "Bodyguard driving ended: driver, passenger or vehicle changed."));
+        return;
+    }
+    if (session.phase == Phase::Resolving) requestRoad(session.seed);
+    if (session.phase == Phase::Driving && session.next.planned && !session.next.ready) requestRoad(session.next.seed);
+    Tick time=now();
+    if (elapsed(time,session.checked)<CheckInterval) return;
+    session.checked=time;
+    Vector3 pos=ENTITY::GET_ENTITY_COORDS(session.vehicle,TRUE);
+    if (session.phase == Phase::Stopping) {
+        if (ENTITY::GET_ENTITY_SPEED(session.vehicle)<0.5f) ++session.stoppedSamples;
+        else session.stoppedSamples=0;
+        if (session.stoppedSamples>=2 || elapsed(time,session.phaseAt)>8000) {
+            bool stopped=session.stoppedSamples>=2, arrival=session.arrivalStop;
+            logEvent(stopped ? "stopped" : "stop-timeout");
+            release();
+            if (stopped) set_status_text(arrival ? tr("BodyguardDrive.Arrived", "Destination reached.") : tr("BodyguardDrive.Stopped", "Bodyguard driving stopped."));
+            else set_status_text(tr("BodyguardDrive.StopTimeout", "Driving cancelled; smooth stop could not be confirmed."));
+        }
+        return;
+    }
+    if (session.phase == Phase::Resolving) {
+        Vector3 road{};
+        RoadResult result=resolveRoad(session.seed,session.knownHeight,road);
+        if (result==RoadResult::Ready) { session.target=road; issueDrive(true); return; }
+        if (result==RoadResult::Loading) {
+            // Streaming failure is never scored as a bad/visited region.
+            if (elapsed(time,session.phaseAt)>=ResolveTimeout)
+                finishWithError(tr("BodyguardDrive.NodesLoading", "Road nodes did not load. Try again when the area is available."),"nodes-loading-timeout");
+        } else if (++session.roadMisses>=3) {
+            if (session.mode==Mode::Tour) failedLeg(result==RoadResult::Ambiguous ? "ambiguous-road-layer" : "no-road-node");
+            else finishWithError(result==RoadResult::Ambiguous ? tr("BodyguardDrive.AmbiguousRoad", "Road elevation is ambiguous. Mark a clear ground-level road.") : tr("BodyguardDrive.NoRoad", "No suitable paved road was found near the destination."),"destination-unresolved");
+        }
+        return;
+    }
+    // Arrival/next-leg decisions precede task-loss recovery.
+    if (session.mode==Mode::Destination && atTarget(pos,ArrivalRadius)) { beginStop(true); return; }
+    if (session.mode==Mode::Tour) prepareNextLeg(pos);
+    if (session.mode==Mode::Tour && atTarget(pos,PassRadius)) {
+        Vector3 local{};
+        RoadResult result=resolveRoad(session.target,true,local);
+        if (result==RoadResult::Ready && horizontal(local,session.target)<=30 && std::fabs(local.z-session.target.z)<=HeightTolerance) {
+            logEvent("region-passed");
+            if ((session.tour.visited | (1u << session.tour.region)) == (1u << RegionCount)-1)
+                logEvent("round-complete"); // completed round number before rollover
+            NextLeg prepared=session.next;
+            session.tour.arrive();
+            clearShot(session.driver);
+            if (prepared.planned) { session.tour=prepared.tour; setTourSeed(); }
+            else if (!chooseRegion()) { failedLeg("no-next-region"); return; }
+            // A ready next region can be assigned in this tick, before the old
+            // task's 8m stopping range. Otherwise bounded resolving follows.
+            if (prepared.ready) { session.target=prepared.target; issueDrive(true); }
+            else {
+                requestRoad(session.seed);
+                if (resolveRoad(session.seed,true,local)==RoadResult::Ready) { session.target=local; issueDrive(true); }
+            }
+            return;
+        }
+        // Remain unvisited while local verification is unavailable.
+    }
+    if (session.mode!=Mode::Wander) {
+        float distance=horizontal(pos,session.target);
+        if (distance < session.bestDistance-20 || horizontal(pos,session.progressPosition)>30) {
+            session.bestDistance=distance; session.progressPosition=pos; session.progressAt=time;
+        }
+        // A five-minute window with neither displacement nor approach is a
+        // failed leg, not a single zero-speed observation at a traffic light.
+        if (elapsed(time,session.progressAt)>300000) { failedLeg("no-progress-5min"); return; }
+    }
+    Hash hash=session.mode==Mode::Wander ? WanderTask : LongRangeTask;
+    Recovery recovery=session.watch.observe(time,TASK::GET_SCRIPT_TASK_STATUS(session.driver.ped,hash));
+    if (recovery!=Recovery::None && session.driver.shotOwned) {
+        clearShot(session.driver);
+        session.driver.shotDisabled=true;
+        logEvent("driver-shot-disabled-navigation-lost");
+    }
+    if (recovery==Recovery::Exhausted) { failedLeg("task-retries-exhausted"); return; }
+    if (recovery==Recovery::Reissue) { issueDrive(false); return; }
+    combatTick();
+}

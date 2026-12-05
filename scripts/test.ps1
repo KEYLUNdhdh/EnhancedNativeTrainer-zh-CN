@@ -41,3 +41,4 @@ foreach ($path in $testedFiles) {
     $testedHashes[$path] = (Get-FileHash -LiteralPath (Join-Path $taskRoot $path) -Algorithm SHA256).Hash.ToLowerInvariant()
 }
 @{status='passed'; files=$testedHashes} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $taskRoot 'build\runtime-test.json') -Encoding utf8
+& (Join-Path $PSScriptRoot 'test_bodyguard_drive.ps1') -VisualStudioPath $VisualStudioPath

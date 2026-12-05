@@ -8,21 +8,21 @@
 
 **rc2 标题字体修复：** 菜单标题改用与正文相同的字体 0，页码继续使用字体 4。译文文件与 rc1 相同；已安装 rc1 的用户退出游戏后，只需替换新 ASI。中文标题的实际字形及长标题布局仍待游戏内复测。
 
-**当前源码另含保镖座位修复，尚未编译：** 生成保镖时从空闲驾驶位 `-1` 开始遍历，再检查乘客座位。`dist/` 中现有 rc2 安装包及 `validation/build-report.json` 仍对应此前的标题字体修复构建，不含这次座位改动。
+**当前开发分支加入保镖驾驶：** 生成保镖时从空闲驾驶位 `-1` 开始遍历，再检查乘客座位。保镖菜单末尾新增一行，可选择到目的地、自由巡航和全地图巡游，关菜单后继续驾驶。源码、Windows Release/x64 构建和离线控制器测试已完成；司机车内射击、巡游路点和驾驶流畅性仍待游戏验收，详见 [实现与验收](docs/bodyguard-driving.md) 和 [本次验证记录](validation/bodyguard-driving-report.json)。`dist/` 中原有 rc2 安装包及 `validation/build-report.json` 保留为历史记录，不包含本次功能。
 
 ## 当前产物
 
 | 内容 | 位置与状态 |
 |---|---|
-| 安装用翻译表 | [`localization/translation.ini`](localization/translation.ini)，2148个键 |
+| 安装用翻译表 | [`localization/translation.ini`](localization/translation.ini)，2172个键，须与本次 ASI 配套 |
 | 源码接入补丁 | [`patches/menu-localization.patch`](patches/menu-localization.patch)，应用于固定上游提交 |
 | 每处上下文的处理记录 | [`localization/context-bindings.json`](localization/context-bindings.json) |
 | 构建和验证记录 | [`docs/实现与验证.md`](docs/实现与验证.md) |
-| 本次构建哈希与测试回执 | [`validation/build-report.json`](validation/build-report.json) |
+| 本次构建哈希与测试回执 | [`validation/bodyguard-driving-report.json`](validation/bodyguard-driving-report.json)；原 `build-report.json` 是历史 rc2 |
 | 安装及回退说明 | [`docs/安装与实机验收.md`](docs/安装与实机验收.md) |
 | 本地安装包与对应源码包 | 执行打包后位于 `dist/`；二进制不混入 Git 源码历史 |
 
-981个旧键全部保留，应用其中125条修订。新增1167个有效键，按菜单调用位置、选项表或已有室内自定义命名空间区分；同一英文在不同功能里可以有不同译文。
+981个旧键全部保留，应用其中125条修订。汉化接入新增1167个有效键，本次保镖驾驶另新增24个 `BodyguardDrive.*` 键，共新增1191个；同一英文在不同功能里可以有不同译文。
 
 1536条审阅上下文中，1410条连接到显示时的翻译读取，87条属于程序标识，39条属于已无显示调用的旧武器色调表。后一类的现行菜单使用游戏 GXT 译名。这些是**固定审阅目录的处理统计**，不是对全部菜单的游戏内覆盖率测量。
 
@@ -32,7 +32,10 @@
 
 ```powershell
 .\scripts\build.ps1
-python scripts/package.py
+python scripts/verify_bodyguard_reproducibility.py
+python scripts/record_bodyguard_validation.py
+# 需要出包时另行执行，必须使用明确的新版本名：
+# python scripts/package.py --version ENT-58.0-zh-CN-bodyguard-drive-rc1
 ```
 
 脚本取得并核验上游 `d1356bcbb96c61ea39e775bd286e51c8adb01ae2`，在 `build/source/` 生成独立源码，输出 ASI，运行检查及实际 C++ 翻译读取器测试。`upstream-ent/` 保持为只读参照；`build/source/` 是可再生构建目录，不应放入手工修改。
@@ -44,8 +47,9 @@ python scripts/package.py
 - 原有审阅完整性检查通过；125条修订逐键核对。
 - 新键的格式占位符和 GTA 控制标记校核通过。
 - 275个静态数据表保持原值；显示与游戏资源标识分开处理。
-- 实际生产 C++ 读取器对全部2148个键逐一核验，并测试 UTF-8、BOM、CRLF、空值回退、缺文件回退、空格保存及列表存储期。
-- Release/x64 编译通过；安装包记录 ASI、翻译表及源码 SHA-256。
+- 实际生产 C++ 读取器对全部2172个键逐一核验，并测试 UTF-8、BOM、CRLF、空值回退、缺文件回退、空格保存及列表存储期。
+- Release/x64 编译通过；本次独立验证记录包含 ASI、翻译表及源码 SHA-256，未新建安装包。
+- 保镖驾驶使用真实控制器源码进行模拟 native 测试，并校验重复生成、干净上游补丁回放和新源文件收录。
 - **游戏内测试未完成**，实机检查表见安装说明。
 
 ## 译文来源与后续修改

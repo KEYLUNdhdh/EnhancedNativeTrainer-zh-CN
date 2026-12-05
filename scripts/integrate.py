@@ -10,6 +10,7 @@ import collections
 import json
 import re
 import subprocess
+from integrate_bodyguard_drive import apply as apply_bodyguard_drive, write_project_files
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = 'd1356bcbb96c61ea39e775bd286e51c8adb01ae2'
@@ -278,9 +279,11 @@ def main():
     # Explicit source overlays contain the portable translation helpers/parser fix.
     for name in ('translation.h','translation.cpp'):
         files['io/'+name] = (ROOT / 'localization/runtime' / name).read_text(encoding='utf-8')
+    apply_bodyguard_drive(files, replace, add)
+    write_project_files(args.upstream, args.output)
     changed_files = []
     for fn,text in files.items():
-        original = (source/fn).read_text(encoding='utf-8-sig')
+        original = (source/fn).read_text(encoding='utf-8-sig') if (source/fn).is_file() else None
         if text == original:
             # This directory is generated. Restore files changed by an earlier
             # generator run if their current recipe now leaves them unchanged.
@@ -295,7 +298,7 @@ def main():
         text = '\n'.join(line.rstrip(' \t') if 'tr("MenuText.' in line else line for line in text.split('\n'))
         (target/fn).parent.mkdir(parents=True, exist_ok=True)
         content = text.encode('utf-8')
-        if (target/fn).read_bytes() != content:
+        if not (target/fn).is_file() or (target/fn).read_bytes() != content:
             (target/fn).write_bytes(content)
         changed_files.append(fn)
 

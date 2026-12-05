@@ -2,7 +2,7 @@
   "source_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
   "existing_keys": 981,
   "revised_existing_keys": 125,
-  "total_keys": 2148,
+  "total_keys": 2172,
   "modes": {
     "caption_list_at_display": 342,
     "direct_tr": 363,
@@ -24,6 +24,8 @@
     "features/anims.cpp",
     "features/area_effect.cpp",
     "features/bodyguards.cpp",
+    "features/drive_to_marker.cpp",
+    "features/drive_to_marker.h",
     "features/fuel.cpp",
     "features/misc.cpp",
     "features/neonlightsmenu.cpp",
@@ -45,7 +47,11 @@
     "io/translation.cpp",
     "io/translation.h",
     "ui_support/menu_functions.cpp",
-    "ui_support/menu_functions.h"
+    "ui_support/menu_functions.h",
+    "features/bodyguard_drive.cpp",
+    "features/bodyguard_drive.h",
+    "features/bodyguard_drive_policy.h",
+    "features/bodyguard_drive_points.h"
   ],
   "caption_scopes": {
     "AIMBOT_TARGETS": "Options.AIMBOT_TARGETS",
@@ -19097,6 +19103,30 @@
     "MenuText.N0339.C01": "Maximum health modified",
     "MenuText.N0335.C01": "Current armor modified",
     "MenuText.N0338.C01": "Maximum armor modified",
-    "MenuText.N0341.C01": "Whoops, nothing to see here"
+    "MenuText.N0341.C01": "Whoops, nothing to see here",
+    "BodyguardDrive.Destination": "To Destination",
+    "BodyguardDrive.Wander": "Free Cruise",
+    "BodyguardDrive.Tour": "Map Tour",
+    "BodyguardDrive.Label": "Bodyguard Driving",
+    "BodyguardDrive.Stop": "Stop Bodyguard Driving",
+    "BodyguardDrive.NotSeated": "Sit in a passenger seat first.",
+    "BodyguardDrive.PlayerDriving": "You are in the driver seat.",
+    "BodyguardDrive.NotGuard": "The driver must be an ENT bodyguard.",
+    "BodyguardDrive.InvalidDriver": "The driver must be a living human bodyguard.",
+    "BodyguardDrive.InvalidCar": "A driveable road car is required.",
+    "BodyguardDrive.FollowStopped": "Enable bodyguard following first.",
+    "BodyguardDrive.ChauffeurBusy": "End the current chauffeur service first.",
+    "BodyguardDrive.BodyguardBusy": "Stop bodyguard driving first.",
+    "BodyguardDrive.NoWaypoint": "Please mark a destination on the map first.",
+    "BodyguardDrive.Started": "Bodyguard driving started: ",
+    "BodyguardDrive.Arrived": "Destination reached.",
+    "BodyguardDrive.Stopped": "Bodyguard driving stopped.",
+    "BodyguardDrive.StopTimeout": "Driving cancelled; smooth stop could not be confirmed.",
+    "BodyguardDrive.Invalidated": "Bodyguard driving ended: driver, passenger or vehicle changed.",
+    "BodyguardDrive.NodesLoading": "Road nodes did not load. Try again when the area is available.",
+    "BodyguardDrive.AmbiguousRoad": "Road elevation is ambiguous. Mark a clear ground-level road.",
+    "BodyguardDrive.NoRoad": "No suitable paved road was found near the destination.",
+    "BodyguardDrive.NoRoutes": "No usable tour routes remain. Check the driving log.",
+    "BodyguardDrive.Interrupted": "Driving could not be restored. Stopping."
   }
 }

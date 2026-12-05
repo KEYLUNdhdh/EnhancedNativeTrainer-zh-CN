@@ -1,0 +1,324 @@
+// Tests execute the production controller against a deterministic fake native
+// host. They verify decisions/ownership, not GTA physics or engine compatibility.
+#include <array>
+#include <cstdint>
+#include <cstdlib>
+#include <iostream>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
+using Ped=int;
+using Vehicle=int;
+using Player=int;
+using Entity=int;
+using Blip=int;
+using Hash=std::uint32_t;
+constexpr bool TRUE=true, FALSE=false;
+constexpr int INPUT_FRONTEND_ACCEPT=201;
+struct Vector3 { float x=0,y=0,z=0; };
+template<class T> struct MenuItem {
+    T value{};
+    std::string caption;
+    virtual ~MenuItem()=default;
+    virtual bool onConfirm(){return false;}
+    virtual bool isAbsorbingLeftAndRightEvents(){return false;}
+    virtual void handleLeftPress(){}
+    virtual void handleRightPress(){}
+};
+#include "bodyguard_drive_policy.h"
+using namespace bodyguard_drive;
+namespace fake {
+struct Actor {
+    bool exists=true, dead=false, human=true, armed=true;
+    Hash model=123;
+    Vehicle car=10;
+    int seat=-1;
+    int task=3;
+    Hash taskHash=0;
+    bool attached=false;
+    Ped combatTarget=0;
+    int relation=5;
+    Hash group=1;
+    std::map<int,bool> flags;
+    Vector3 position{0,0,30};
+};
+std::map<int,Actor> actors;
+Tick time=0;
+bool waypointActive=true, held=false, driveable=true, carModel=true, legacyBusy=false;
+bool nodesLoaded=true, nodeFound=true, ambiguous=false, shotKnocksOut=false, attachWorks=true;
+int nodeFlags=0;
+float nodeHeightOffset=0, speed=10, cruiseSpeed=0;
+Vector3 marker{1000,1000,30};
+Vector3 queried;
+int player=1, navCalls=0, wanderCalls=0, stops=0, shots=0, clears=0, styleChanges=0;
+unsigned random=0;
+std::vector<Vector3> targets;
+std::vector<std::string> logs, messages;
+Actor& a(int p){return actors[p];}
+bool exists(int p){return p && actors.count(p) && actors.at(p).exists;}
+}
+std::vector<Ped> spawnedENTBodyguards;
+bool stop_b=false, c_armed=true, featureAddRemoveWeapon=false, requireRefreshOfBodyguardMainMenu=false;
+int TelChauffeur_speed_IndexN=1;
+const std::vector<int> TEL_CHAUFFEUR_SPEED_VALUES{20,40,70,100,120,150,200};
+std::string tr(const char*,const char* fallback){return fallback;}
+void set_status_text(const std::string& s){fake::messages.push_back(s);}
+void write_text_to_log_file(const std::string& s){fake::logs.push_back(s);}
+bool chauffeur_conflicts_with_bodyguard_drive(Ped,Vehicle){return fake::legacyBusy;}
+namespace MISC {
+int GET_GAME_TIMER(){return static_cast<int>(fake::time);}
+int GET_RANDOM_INT_IN_RANGE(int low,int high){return low+static_cast<int>(fake::random++%static_cast<unsigned>(high-low));}
+Hash GET_HASH_KEY(const char*){return 999;}
+bool GET_GROUND_Z_FOR_3D_COORD(float,float,float,float*,bool,bool){return false;}
+}
+namespace ENTITY {
+bool DOES_ENTITY_EXIST(Entity p){return fake::exists(p);}
+Hash GET_ENTITY_MODEL(Entity p){return fake::a(p).model;}
+Vector3 GET_ENTITY_COORDS(Entity p,bool){return fake::a(p).position;}
+bool IS_ENTITY_A_PED(Entity p){return p!=10 && fake::exists(p);}
+float GET_ENTITY_SPEED(Entity){return fake::speed;}
+}
+namespace PED {
+bool IS_PED_DEAD_OR_DYING(Ped p,bool){return fake::a(p).dead;}
+bool IS_PED_HUMAN(Ped p){return fake::a(p).human;}
+bool IS_PED_SITTING_IN_VEHICLE(Ped p,Vehicle v){return fake::a(p).car==v;}
+bool IS_PED_SITTING_IN_ANY_VEHICLE(Ped p){return fake::a(p).car!=0;}
+Vehicle GET_VEHICLE_PED_IS_IN(Ped p,bool){return fake::a(p).car;}
+bool GET_PED_CONFIG_FLAG(Ped p,int f,bool){return fake::a(p).flags[f];}
+void SET_PED_CONFIG_FLAG(Ped p,int f,bool v){fake::a(p).flags[f]=v;}
+Hash GET_PED_RELATIONSHIP_GROUP_HASH(Ped p){return fake::a(p).group;}
+bool IS_PED_GROUP_MEMBER(Ped p,int group){return fake::a(p).group==static_cast<Hash>(group);}
+int GET_RELATIONSHIP_BETWEEN_PEDS(Ped p,Ped){return fake::a(p).relation;}
+bool IS_PED_IN_COMBAT(Ped p,Ped target){return fake::a(p).combatTarget==target;}
+Entity GET_PED_TARGET_FROM_COMBAT_PED(Ped p,int){return fake::a(p).combatTarget;}
+bool IS_PED_DOING_DRIVEBY(Ped p){return fake::a(p).attached || fake::a(p).taskHash==DriveByTask;}
+bool IS_PED_SHOOTING(Ped){return false;}
+int GET_PED_ACCURACY(Ped){return 60;}
+}
+namespace VEHICLE {
+Ped GET_PED_IN_VEHICLE_SEAT(Vehicle v,int seat,bool){
+    for(const auto& p:fake::actors) if(p.first!=10 && p.second.exists && p.second.car==v && p.second.seat==seat) return p.first;
+    return 0;
+}
+bool IS_VEHICLE_DRIVEABLE(Vehicle,bool){return fake::driveable;}
+bool IS_THIS_MODEL_A_CAR(Hash){return fake::carModel;}
+int GET_VEHICLE_MAX_NUMBER_OF_PASSENGERS(Vehicle){return 3;}
+}
+namespace PLAYER {
+Ped PLAYER_PED_ID(){return fake::player;}
+Player PLAYER_ID(){return 0;}
+int GET_PLAYER_GROUP(Player){return 1;}
+}
+namespace HUD {
+bool IS_WAYPOINT_ACTIVE(){return fake::waypointActive;}
+int GET_WAYPOINT_BLIP_ENUM_ID(){return 8;}
+Blip GET_FIRST_BLIP_INFO_ID(int){return fake::waypointActive?1:0;}
+bool DOES_BLIP_EXIST(Blip b){return b!=0;}
+int GET_BLIP_INFO_ID_TYPE(Blip){return 4;}
+Vector3 GET_BLIP_INFO_ID_COORD(Blip){return fake::marker;}
+}
+namespace PATH {
+bool REQUEST_PATH_NODES_IN_AREA_THIS_FRAME(float,float,float,float){return fake::nodesLoaded;}
+bool ARE_NODES_LOADED_FOR_AREA(float,float,float,float){return fake::nodesLoaded;}
+int GET_NTH_CLOSEST_VEHICLE_NODE_ID(float x,float y,float z,int n,int,float,float){
+    fake::queried={x,y,z};
+    return fake::nodeFound && (n==1 || (fake::ambiguous && n==2))?n:0;
+}
+bool IS_VEHICLE_NODE_ID_VALID(int n){return n!=0;}
+bool GET_VEHICLE_NODE_IS_GPS_ALLOWED(int){return true;}
+bool GET_VEHICLE_NODE_IS_SWITCHED_OFF(int){return false;}
+void GET_VEHICLE_NODE_POSITION(int id,Vector3* p){*p=fake::queried;p->z+=fake::nodeHeightOffset+(id==2?10.0f:0.0f);}
+bool GET_VEHICLE_NODE_PROPERTIES(float,float,float,int* density,int* flags){*density=5;*flags=fake::nodeFlags;return true;}
+}
+namespace STREAMING { void REQUEST_COLLISION_AT_COORD(float,float,float){} }
+namespace WEAPON { bool IS_PED_ARMED(Ped p,int){return fake::a(p).armed;} }
+namespace PAD { bool IS_DISABLED_CONTROL_PRESSED(int,int){return fake::held;} }
+namespace TASK {
+int GET_SCRIPT_TASK_STATUS(Ped p,Hash hash){
+    const auto& a=fake::a(p);
+    if(hash==AnyTask) return a.task;
+    return hash==a.taskHash?a.task:7;
+}
+void CLEAR_PED_TASKS(Ped p){++fake::clears;fake::a(p).task=3;fake::a(p).taskHash=0;}
+bool IS_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(Ped p){return fake::a(p).attached;}
+void CLEAR_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(Ped p){fake::a(p).attached=false;}
+void TASK_VEHICLE_MISSION(Ped p,Vehicle,Vehicle,int mission,float,int,float,float,bool){
+    if(mission!=5) throw std::runtime_error("Unexpected mission");
+    ++fake::stops;fake::a(p).taskHash=0xB41F1A34;fake::a(p).task=1;
+}
+void TASK_VEHICLE_DRIVE_WANDER(Ped p,Vehicle,float speed,int){
+    ++fake::navCalls;++fake::wanderCalls;fake::cruiseSpeed=speed;fake::a(p).taskHash=WanderTask;fake::a(p).task=1;
+}
+void TASK_VEHICLE_DRIVE_TO_COORD_LONGRANGE(Ped p,Vehicle,float x,float y,float z,float speed,int,float){
+    ++fake::navCalls;fake::cruiseSpeed=speed;fake::targets.push_back({x,y,z});fake::a(p).taskHash=LongRangeTask;fake::a(p).task=1;
+}
+void SET_DRIVE_TASK_DRIVING_STYLE(Ped,int){++fake::styleChanges;}
+void SET_DRIVEBY_TASK_TARGET(Ped,Ped,Vehicle,float,float,float){}
+void TASK_DRIVE_BY(Ped p,Ped,Vehicle,float,float,float,float,int,bool underneath,Hash){
+    if(!underneath) throw std::runtime_error("Expected under-driving request");
+    ++fake::shots;
+    if(fake::a(p).seat==-1 && !fake::shotKnocksOut) fake::a(p).attached=fake::attachWorks;
+    else {fake::a(p).taskHash=DriveByTask;fake::a(p).task=1;}
+}
+}
+#include "bodyguard_drive_under_test.cpp"
+
+int checks=0;
+#define CHECK(x) do { ++checks; if(!(x)) throw std::runtime_error(std::string(__func__)+":"+std::to_string(__LINE__)+": " #x); } while(false)
+void setup(Mode mode=Mode::Destination) {
+    session=Session{}; selected=mode; selectionInitialized=false; confirmLatched=false;
+    fake::actors.clear(); fake::a(1).seat=0; fake::a(2).seat=-1;
+    fake::a(3).seat=1; fake::a(10).car=0; fake::a(10).human=false;
+    fake::player=1; fake::time=100; fake::waypointActive=true; fake::held=false;
+    fake::driveable=true;fake::carModel=true;fake::legacyBusy=false;fake::nodesLoaded=true;
+    fake::nodeFound=true;fake::ambiguous=false;fake::shotKnocksOut=false;fake::attachWorks=true;
+    fake::nodeFlags=0;fake::nodeHeightOffset=0;fake::speed=10;fake::random=0;
+    fake::marker={1000,1000,30};fake::queried={};
+    fake::navCalls=fake::wanderCalls=fake::stops=fake::shots=fake::clears=fake::styleChanges=0;
+    fake::targets.clear();fake::logs.clear();fake::messages.clear();
+    spawnedENTBodyguards={2,3};stop_b=false;c_armed=true;featureAddRemoveWeapon=false;TelChauffeur_speed_IndexN=1;
+}
+void tick(Tick delta=400){fake::time+=delta;maintain_bodyguard_drive();}
+void begin(Mode mode=Mode::Destination){setup(mode);start();tick();CHECK(session.phase==Phase::Driving);}
+bool same(Vector3 a,Vector3 b){return a.x==b.x && a.y==b.y && a.z==b.z;}
+void threat() {
+    fake::a(8).car=0;fake::a(8).group=2;fake::a(8).position=fake::a(10).position;
+    fake::a(8).combatTarget=1;fake::a(1).combatTarget=8;
+}
+void rejectionTests(){
+    setup();fake::a(1).car=0;start();CHECK(session.phase==Phase::Idle);
+    setup();fake::a(1).seat=-1;fake::a(2).seat=0;start();CHECK(session.phase==Phase::Idle);
+    setup();spawnedENTBodyguards={3};start();CHECK(session.phase==Phase::Idle);
+    setup();fake::a(2).dead=true;start();CHECK(session.phase==Phase::Idle);
+    setup();fake::a(2).human=false;start();CHECK(session.phase==Phase::Idle);
+    setup();fake::driveable=false;start();CHECK(session.phase==Phase::Idle);
+    setup();fake::carModel=false;start();CHECK(session.phase==Phase::Idle);
+    setup();stop_b=true;start();CHECK(session.phase==Phase::Idle);
+    setup();fake::legacyBusy=true;start();CHECK(session.phase==Phase::Idle);
+    setup();fake::waypointActive=false;start();CHECK(session.phase==Phase::Idle);CHECK(fake::navCalls==0);
+    CHECK(fake::a(2).flags.empty());CHECK(fake::clears==0);
+}
+void routeAndRecoveryTests(){
+    begin();Vector3 original=session.target;
+    fake::marker={-500,-500,0};fake::waypointActive=false;
+    fake::speed=0;
+    for(int i=0;i<150;i++)tick();
+    CHECK(fake::navCalls==1);CHECK(same(session.target,original)); // traffic lights
+    fake::a(2).task=7;tick();CHECK(fake::navCalls==1);
+    fake::a(2).task=1;tick();CHECK(fake::navCalls==1); // one missing sample
+    for(int retry=0;retry<3;retry++){
+        fake::a(2).task=7;tick(3000);tick();tick();
+        CHECK(fake::navCalls==retry+2);CHECK(same(fake::targets.back(),original));
+    }
+    fake::a(2).task=7;tick(3000);tick();tick();
+    CHECK(session.phase==Phase::Stopping);CHECK(fake::stops==1);
+    tick();tick();CHECK(session.phase==Phase::Idle);tick(10000);CHECK(fake::navCalls==4);
+    begin();fake::a(2).task=2;for(int i=0;i<20;i++)tick();CHECK(fake::navCalls==1); // dormant
+    begin();fake::a(2).task=7;tick();tick();CHECK(fake::navCalls==1); // launch grace
+    setup();TelChauffeur_speed_IndexN=-10;start();tick();CHECK(fake::cruiseSpeed==40);
+    setup();TelChauffeur_speed_IndexN=999;start();tick();CHECK(fake::cruiseSpeed==40);
+    setup();TelChauffeur_speed_IndexN=2;start();tick();CHECK(fake::cruiseSpeed==70);
+}
+void stoppingAndOwnershipTests(){
+    begin();fake::a(10).position=session.target;tick();CHECK(session.phase==Phase::Stopping);CHECK(fake::stops==1);
+    tick();CHECK(session.phase==Phase::Stopping); // moving: no arrival notification yet
+    fake::speed=0;tick();tick();CHECK(session.phase==Phase::Idle);
+    CHECK(fake::messages.back()=="Destination reached.");auto messages=fake::messages.size();tick();CHECK(fake::messages.size()==messages);
+    begin();beginStop(false);beginStop(false);CHECK(fake::stops==1);
+    tick(9000);CHECK(session.phase==Phase::Idle);tick(10000);CHECK(fake::navCalls==1);
+    begin();fake::a(1).seat=-1;fake::a(2).seat=0;tick();CHECK(session.phase==Phase::Idle);CHECK(fake::stops==0);CHECK(fake::clears==0);
+    begin();fake::a(2).seat=2;fake::a(4).seat=-1;tick();CHECK(fake::stops==0);CHECK(session.phase==Phase::Idle);
+    begin();fake::a(2).car=11;tick();CHECK(fake::stops==0);CHECK(session.phase==Phase::Idle);
+    begin();fake::a(2).model=456;tick();CHECK(fake::stops==0);CHECK(session.phase==Phase::Idle);
+    begin();fake::a(10).model=456;tick();CHECK(fake::stops==0);CHECK(session.phase==Phase::Idle);
+    begin();fake::a(2).dead=true;tick();CHECK(fake::stops==0);CHECK(session.phase==Phase::Idle);
+    begin();fake::driveable=false;tick();CHECK(fake::stops==0);CHECK(session.phase==Phase::Idle);
+    begin();fake::a(1).car=0;tick();CHECK(session.phase==Phase::Idle);CHECK(fake::stops==1);tick(9000);CHECK(fake::navCalls==1);
+    begin();stop_b=true;tick();CHECK(session.phase==Phase::Idle);CHECK(fake::stops==1);
+    begin();bodyguard_drive_before_dismiss(2);CHECK(session.phase==Phase::Idle);CHECK(fake::stops==1);
+    begin();cancel_bodyguard_drive("script-reset");cancel_bodyguard_drive("script-reset");CHECK(fake::stops==1);tick(9000);CHECK(fake::navCalls==1);
+    setup();fake::nodesLoaded=false;start();cancel_bodyguard_drive("stop-pending");CHECK(fake::stops==0);CHECK(fake::a(2).flags.empty());
+    begin();CHECK(bodyguard_drive_conflicts(0,10));CHECK(bodyguard_drive_conflicts(2,11));CHECK(!bodyguard_drive_conflicts(3,11));
+    setup();fake::nodesLoaded=false;start();CHECK(bodyguard_drive_conflicts(2,10));CHECK(!bodyguard_drive_controls(2));
+    setup();fake::a(2).flags[17]=true;start();tick();CHECK(fake::a(2).flags[12]);cancel_bodyguard_drive("reset");
+    CHECK(fake::a(2).flags[17]);CHECK(!fake::a(2).flags[12]);
+}
+void nodeAndTourTests(){
+    setup();fake::nodesLoaded=false;start();tick();CHECK(fake::navCalls==0);CHECK(session.phase==Phase::Resolving);
+    tick(12000);CHECK(session.phase==Phase::Idle);CHECK(fake::navCalls==0);CHECK(fake::messages.back().find("did not load")!=std::string::npos);
+    setup();fake::nodeFound=false;start();tick();tick();tick();CHECK(session.phase==Phase::Idle);CHECK(fake::navCalls==0);
+    setup();fake::nodeFlags=1024;start();tick();tick();tick();CHECK(fake::navCalls==0);CHECK(session.phase==Phase::Idle);
+    setup();fake::nodeHeightOffset=50;start();tick();tick();tick();CHECK(fake::navCalls==0);
+    setup();fake::marker.z=0;fake::ambiguous=true;start();tick();tick();tick();CHECK(session.phase==Phase::Idle);CHECK(fake::messages.back().find("ambiguous")!=std::string::npos);
+    begin(Mode::Tour);Vector3 first=session.target;
+    fake::a(10).position=first;fake::a(10).position.x+=400;tick();
+    CHECK(session.next.ready);CHECK(session.tour.visited==0);CHECK(fake::navCalls==1);
+    fake::a(10).position=first;tick();CHECK(session.phase==Phase::Driving);CHECK(fake::navCalls==2);
+    begin(Mode::Tour);tick(301000);CHECK(session.phase==Phase::Resolving);CHECK(session.tour.visited==0);
+    begin(Mode::Tour);Vector3 marker=fake::marker;unsigned seen=0,previousRound=1;int previousRegion=-1;
+    for(int i=0;i<12;i++){
+        int r=session.tour.region;
+        CHECK(previousRegion!=r);CHECK(!(seen&(1u<<r)));seen|=1u<<r;
+        fake::a(10).position=session.target;fake::a(10).position.z+=20;tick();CHECK(session.tour.visited!=(seen));
+        fake::a(10).position=session.target;tick();
+        if(session.phase==Phase::Resolving)tick();
+        CHECK(session.phase==Phase::Driving);
+        if(session.tour.round!=previousRound){CHECK(seen==63);seen=0;previousRound=session.tour.round;}
+        previousRegion=r;
+    }
+    CHECK(session.tour.round==3);CHECK(same(fake::marker,marker));CHECK(fake::stops==0);
+    begin(Mode::Tour);int region=session.tour.region,point=session.tour.point;
+    failedLeg("injected");CHECK(session.tour.region==region);CHECK(session.tour.point!=point);CHECK(session.tour.visited==0);
+    failedLeg("injected");CHECK(session.tour.region!=region);CHECK(session.tour.visited==0);
+    int failures=0;
+    while(session.phase!=Phase::Idle && session.phase!=Phase::Stopping && failures++<30) failedLeg("injected");
+    CHECK(failures<30);CHECK(session.tour.visited==0);CHECK(session.phase==Phase::Stopping);
+    begin(Mode::Tour);fake::nodesLoaded=false;failedLeg("injected");tick(12000);
+    CHECK(session.tour.visited==0);CHECK(session.phase==Phase::Stopping); // not falsely complete
+    setup(Mode::Wander);fake::waypointActive=false;start();tick();CHECK(fake::wanderCalls==1);CHECK(session.phase==Phase::Driving);
+    tick(600000);CHECK(fake::wanderCalls==1); // cruise has no distance watchdog
+}
+void combatTests(){
+    begin();threat();tick(3000);CHECK(session.combat);CHECK(fake::shots==2);CHECK(fake::navCalls==1);
+    Vector3 target=session.target;fake::a(8).position={200,200,30};tick();CHECK(!session.combat);CHECK(fake::styleChanges==2);
+    CHECK(same(session.target,target));CHECK(fake::navCalls==1);CHECK(!fake::a(2).attached);CHECK(fake::clears==1);
+    begin();threat();fake::a(8).relation=1;tick(3000);CHECK(fake::shots==0);
+    begin();threat();fake::a(8).combatTarget=0;tick(3000);CHECK(fake::shots==0); // not enough: player's target
+    begin();threat();spawnedENTBodyguards.push_back(8);tick(3000);CHECK(fake::shots==0);
+    begin();threat();featureAddRemoveWeapon=true;c_armed=false;tick(3000);CHECK(fake::shots==0);CHECK(fake::navCalls==1);
+    begin();threat();fake::a(2).armed=false;tick(3000);CHECK(fake::shots==1);CHECK(!session.driver.shotOwned);
+    begin();threat();fake::a(3).task=1;fake::a(3).taskHash=55;tick(3000);CHECK(fake::shots==1);
+    cancel_bodyguard_drive("reset");CHECK(fake::a(3).taskHash==55);CHECK(fake::clears==0);
+    begin();threat();fake::a(2).attached=true;tick(3000);CHECK(!session.driver.shotOwned);
+    cancel_bodyguard_drive("reset");CHECK(fake::a(2).attached); // did not clear foreign attachment
+    begin();threat();fake::shotKnocksOut=true;tick(3000);tick(3000);tick();tick();
+    CHECK(fake::navCalls==2);CHECK(session.driver.shotDisabled);CHECK(same(fake::targets[0],fake::targets[1]));
+    int shots=fake::shots;tick(6000);CHECK(fake::shots==shots);CHECK(fake::navCalls==2);
+    begin();threat();tick(3000);bodyguard_drive_before_dismiss(3);CHECK(session.phase==Phase::Driving);CHECK(fake::a(3).task==3);
+    CHECK(!fake::a(3).flags[17]);CHECK(fake::a(2).attached);
+}
+void menuTests(){
+    setup();fake::waypointActive=false;auto* item=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);
+    fake::waypointActive=true;auto* again=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);delete again;
+    item->handleRightPress();CHECK(selected==Mode::Destination);CHECK(item->isAbsorbingLeftAndRightEvents());
+    fake::held=true;CHECK(item->onConfirm());CHECK(session.phase==Phase::Resolving);
+    CHECK(item->onConfirm());tick();CHECK(session.phase==Phase::Driving);CHECK(fake::navCalls==1);
+    item->handleRightPress();CHECK(selected==Mode::Destination);CHECK(item->onConfirm());CHECK(session.phase==Phase::Driving);
+    fake::held=false;tick();fake::held=true;CHECK(item->onConfirm());CHECK(session.phase==Phase::Stopping);
+    fake::speed=0;tick();tick();CHECK(session.phase==Phase::Idle);CHECK(item->onConfirm());CHECK(session.phase==Phase::Idle);
+    delete item;
+    setup();auto* first=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Destination);delete first;
+}
+void rolloverTests(){
+    TaskWatch watch;watch.sent(0xfffffff0u);
+    CHECK(watch.observe(100,7)==Recovery::None);
+    CHECK(watch.observe(4000,7)==Recovery::None);CHECK(watch.observe(4400,7)==Recovery::None);
+    CHECK(watch.observe(4800,7)==Recovery::Reissue);
+}
+int main(){
+    try {
+        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();menuTests();rolloverTests();
+        std::cout<<"PASS: production bodyguard controller, "<<checks<<" assertions; mocked natives, no in-game validation\n";
+    } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
+}
