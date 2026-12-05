@@ -20,10 +20,12 @@ using namespace bodyguard_drive;
 enum class Mode { Destination, Wander, Tour };
 enum class Phase { Idle, Resolving, Driving, Stopping };
 enum class RoadResult { Ready, Loading, NoRoad, Ambiguous };
-// Stop for cars/peds/lights, steer around obstacles, change lanes. No off-road,
-// wrong-way, reverse, shortcut or straight-line flag. Combat only relaxes lights.
+// Native flags: no off-road, wrong-way, chase, reverse or force-straight-line.
 constexpr int DailyStyle = 1 | 2 | 4 | 8 | 16 | 32 | 128 | 524288;
-constexpr int CombatStyle = DailyStyle & ~128;
+constexpr int StopForCars=1, StopAtLights=128, SwerveCars=4, SteerStationaryCars=8;
+constexpr int StringPullingAtJunctions=33554432;
+constexpr int CombatStyle = (DailyStyle & ~StopAtLights) | StringPullingAtJunctions;
+constexpr int BreakthroughStyle = CombatStyle & ~(StopForCars | SwerveCars | SteerStationaryCars);
 constexpr int ConfigFlags[] = {12, 17, 184, 251};
 constexpr float ArrivalRadius = 18.0f;
 constexpr float PassRadius = 80.0f;
@@ -66,6 +68,11 @@ struct Session {
     bool knownHeight = false;
     bool navigationOwned = false;
     bool combat = false;
+    Risk risk;
+    bool attributesOwned=false;
+    int appliedStyle=-1;
+    Hash actualTask=0;
+    unsigned taskGeneration=0;
     bool arrivalStop = false;
     float speed = 40.0f;
     Tick checked = 0;
@@ -85,6 +92,7 @@ Mode selected = Mode::Destination;
 bool selectionInitialized = false;
 bool confirmLatched = false;
 
+Hash navigationHash() { return session.actualTask; }
 Tick now() { return static_cast<Tick>(MISC::GET_GAME_TIMER()); }
 bool live(Ped p) { return p && ENTITY::DOES_ENTITY_EXIST(p) && !PED::IS_PED_DEAD_OR_DYING(p, true); }
 bool registered(Ped p) {
@@ -151,6 +159,39 @@ bool waypoint(Vector3& result) {
     result = HUD::GET_BLIP_INFO_ID_COORD(b);
     return finite(result);
 }
+bool actualCombat() {
+    auto fighting=[](Ped p) {
+        if (!live(p)) return false;
+        Ped target=static_cast<Ped>(PED::GET_PED_TARGET_FROM_COMBAT_PED(p,0));
+        return target && ENTITY::DOES_ENTITY_EXIST(target) && ENTITY::IS_ENTITY_A_PED(target) &&
+            PED::IS_PED_IN_COMBAT(p,target);
+    };
+    if (fighting(session.player)) return true;
+    for (Ped p : spawnedENTBodyguards) if (fighting(p)) return true;
+    return false;
+}
+void updateRisk() {
+    bool wanted=PLAYER::GET_PLAYER_WANTED_LEVEL(PLAYER::PLAYER_ID())>0;
+    bool fighting=actualCombat();
+    bool before=session.risk.aggressive;
+    session.risk.update(now(),wanted || fighting);
+    if (before!=session.risk.aggressive) {
+        logEvent(session.risk.aggressive ? (wanted ? "risk-enter-wanted" : "risk-enter-combat") : "risk-exit-10sec");
+    }
+}
+int desiredStyle() { return session.risk.aggressive ? CombatStyle : DailyStyle; }
+bool activeTask(Ped p, Hash hash);
+void applyDrivingProperties() {
+    if (!ownsDriver() || !session.navigationOwned) return;
+    int style=desiredStyle();
+    if (!session.attributesOwned || style!=session.appliedStyle) {
+        PED::SET_DRIVER_ABILITY(session.driver.ped,1.0f);
+        PED::SET_DRIVER_AGGRESSIVENESS(session.driver.ped,session.risk.aggressive ? 1.0f : 0.1f);
+        if (activeTask(session.driver.ped,navigationHash()))
+            TASK::SET_DRIVE_TASK_DRIVING_STYLE(session.driver.ped,style);
+        session.attributesOwned=true; session.appliedStyle=style;
+    }
+}
 void acquireFlags(Guard& g) {
     if (g.flagsOwned || !inSeat(g)) return;
     for (int i=0; i<4; ++i) {
@@ -191,6 +232,11 @@ void clearShot(Guard& g) {
     g.shotSeen = false;
 }
 void release() {
+    if (session.attributesOwned && sameGuard(session.driver) && session.driver.ped!=PLAYER::PLAYER_PED_ID()) {
+        // User-approved deterministic fallback; the fixed SDK has no getters.
+        PED::SET_DRIVER_ABILITY(session.driver.ped,0.9f);
+        PED::SET_DRIVER_AGGRESSIVENESS(session.driver.ped,0.1f);
+    }
     clearShot(session.driver);
     restoreFlags(session.driver);
     for (auto& g : session.passengers) { clearShot(g); restoreFlags(g); }
@@ -342,13 +388,17 @@ void failedLeg(const char* reason) {
 bool issueDrive(bool newLeg) {
     if (!validSession()) return false;
     acquireFlags(session.driver);
-    int style = session.combat ? CombatStyle : DailyStyle;
+    updateRisk();
+    int style = desiredStyle();
+    session.actualTask=session.mode==Mode::Wander ? WanderTask : LongRangeTask;
+    ++session.taskGeneration;
     if (session.mode == Mode::Wander)
         TASK::TASK_VEHICLE_DRIVE_WANDER(session.driver.ped,session.vehicle,session.speed,style);
     else
         TASK::TASK_VEHICLE_DRIVE_TO_COORD_LONGRANGE(session.driver.ped,session.vehicle,
             session.target.x,session.target.y,session.target.z,session.speed,style,8.0f);
     session.navigationOwned = true;
+    applyDrivingProperties();
     session.phase = Phase::Driving;
     session.watch.sent(now());
     if (newLeg) {
@@ -395,7 +445,7 @@ void updateShot(Guard& g, Ped target) {
     // navigation is actually performing. Passengers have independent tasks.
     if (g.seat == -1 && session.phase == Phase::Resolving &&
         (!session.navigationOwned || TASK::GET_SCRIPT_TASK_STATUS(g.ped,
-            session.mode == Mode::Wander ? WanderTask : LongRangeTask) != 1)) {
+            navigationHash()) != 1)) {
         clearShot(g);
         return;
     }
@@ -405,7 +455,7 @@ void updateShot(Guard& g, Ped target) {
         if (!g.fireObserved && PED::IS_PED_SHOOTING(g.ped)) {
             // Diagnostics distinguish an issued task from a native shooting
             // observation. Human review still checks visible fire and motion.
-            bool navigating=activeTask(session.driver.ped,session.mode==Mode::Wander ? WanderTask : LongRangeTask);
+            bool navigating=activeTask(session.driver.ped,navigationHash());
             std::ostringstream out;
             out << "[bodyguard-drive] t=" << now() << " event=fire-observed actor=" << g.ped
                 << " seat=" << g.seat << " target=" << g.target << " navigation=" << navigating
@@ -418,10 +468,10 @@ void updateShot(Guard& g, Ped target) {
         // Strong conflict evidence: our just-issued shot is now the primary
         // task in place of the previously verified navigation task. Task loss
         // alone is not enough to attribute an interruption to shooting.
-        if (g.seat == -1 && activeTask(g.ped,session.mode==Mode::Wander ? WanderTask : LongRangeTask))
+        if (g.seat == -1 && activeTask(g.ped,navigationHash()))
             g.shotConflict=false;
         if (g.seat == -1 && elapsed(now(),g.shotAt)<=5000 &&
-            !activeTask(g.ped,session.mode==Mode::Wander ? WanderTask : LongRangeTask) &&
+            !activeTask(g.ped,navigationHash()) &&
             activeTask(g.ped,DriveByTask)) g.shotConflict=true;
         if (!present && elapsed(now(),g.shotAt) >= IssueInterval) {
             if (g.shotConflict) return; // navigation recovery owns this case
@@ -442,7 +492,7 @@ void updateShot(Guard& g, Ped target) {
     // Do not overwrite someone else's drive-by or a passenger's scripted task.
     if (TASK::IS_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(g.ped) || PED::IS_PED_DOING_DRIVEBY(g.ped) ||
         (g.seat != -1 && activeTask(g.ped,AnyTask))) return;
-    if (g.seat == -1 && (!activeTask(g.ped,session.mode == Mode::Wander ? WanderTask : LongRangeTask) ||
+    if (g.seat == -1 && (!activeTask(g.ped,navigationHash()) ||
         elapsed(now(),session.watch.issued) < IssueInterval)) return;
     acquireFlags(g);
     TASK::TASK_DRIVE_BY(g.ped,target,0,0,0,0,100.0f,PED::GET_PED_ACCURACY(g.ped),TRUE,
@@ -458,9 +508,6 @@ void combatTick() {
     bool combat = threat != 0;
     if (combat != session.combat) {
         session.combat = combat;
-        if (session.navigationOwned && activeTask(session.driver.ped,
-            session.mode == Mode::Wander ? WanderTask : LongRangeTask))
-            TASK::SET_DRIVE_TASK_DRIVING_STYLE(session.driver.ped,combat ? CombatStyle : DailyStyle);
         logEvent(combat ? "combat-enter" : "combat-exit");
     }
     updateShot(session.driver,threat);
@@ -612,6 +659,8 @@ void maintain_bodyguard_drive() {
         }
         return;
     }
+    updateRisk();
+    applyDrivingProperties();
     if (session.phase == Phase::Resolving) {
         // Keep combat cleanup and passenger retaliation on the same 400ms
         // cadence during streamed-route retries. Initial resolution has not
@@ -682,7 +731,7 @@ void maintain_bodyguard_drive() {
         // failed leg, not a single zero-speed observation at a traffic light.
         if (elapsed(time,session.progressAt)>300000) { failedLeg("no-progress-5min"); return; }
     }
-    Hash hash=session.mode==Mode::Wander ? WanderTask : LongRangeTask;
+    Hash hash=navigationHash();
     Recovery recovery=session.watch.observe(time,TASK::GET_SCRIPT_TASK_STATUS(session.driver.ped,hash));
     if (recovery!=Recovery::None && session.driver.shotOwned) {
         clearShot(session.driver);

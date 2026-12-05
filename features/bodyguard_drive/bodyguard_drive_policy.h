@@ -16,6 +16,18 @@ constexpr Tick IssueInterval = 3000;
 constexpr Tick ResolveTimeout = 12000;
 constexpr int MaxRetries = 3;
 
+// Pure risk hysteresis, using unsigned game-time differences across rollover.
+struct Risk {
+    bool aggressive=false, cooling=false;
+    Tick calmAt=0;
+    void update(Tick time, bool danger) {
+        if (danger) { aggressive=true; cooling=false; return; }
+        if (!aggressive) return;
+        if (!cooling) { cooling=true; calmAt=time; }
+        if (elapsed(time,calmAt)>=10000) { aggressive=false; cooling=false; }
+    }
+};
+
 enum class Recovery { None, Reissue, Exhausted };
 struct TaskWatch {
     Tick issued = 0;

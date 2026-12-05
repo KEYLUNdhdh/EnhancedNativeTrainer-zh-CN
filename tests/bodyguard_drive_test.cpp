@@ -31,6 +31,7 @@ using namespace bodyguard_drive;
 namespace fake {
 struct Actor {
     bool exists=true, dead=false, human=true, armed=true;
+    float ability=0.25f, aggression=0.3f;
     Hash model=123;
     Vehicle car=10;
     int seat=-1;
@@ -48,6 +49,7 @@ Tick time=0;
 bool waypointActive=true, held=false, driveable=true, carModel=true, legacyBusy=false;
 bool onRoad=true;
 bool nodesLoaded=true, nodeFound=true, ambiguous=false, shotKnocksOut=false, attachWorks=true;
+int wanted=0;
 int nodeFlags=0;
 float nodeHeightOffset=0, speed=10, cruiseSpeed=0;
 Vector3 marker{1000,1000,30};
@@ -81,6 +83,8 @@ bool IS_ENTITY_A_PED(Entity p){return p!=10 && fake::exists(p);}
 float GET_ENTITY_SPEED(Entity){return fake::speed;}
 }
 namespace PED {
+void SET_DRIVER_ABILITY(Ped p,float v){fake::a(p).ability=v;}
+void SET_DRIVER_AGGRESSIVENESS(Ped p,float v){fake::a(p).aggression=v;}
 bool IS_PED_DEAD_OR_DYING(Ped p,bool){return fake::a(p).dead;}
 bool IS_PED_HUMAN(Ped p){return fake::a(p).human;}
 bool IS_PED_SITTING_IN_VEHICLE(Ped p,Vehicle v){return fake::a(p).car==v;}
@@ -107,6 +111,7 @@ bool IS_THIS_MODEL_A_CAR(Hash){return fake::carModel;}
 int GET_VEHICLE_MAX_NUMBER_OF_PASSENGERS(Vehicle){return 3;}
 }
 namespace PLAYER {
+int GET_PLAYER_WANTED_LEVEL(Player){return fake::wanted;}
 Ped PLAYER_PED_ID(){return fake::player;}
 Player PLAYER_ID(){return 0;}
 int GET_PLAYER_GROUP(Player){return 1;}
@@ -175,7 +180,7 @@ void setup(Mode mode=Mode::Destination) {
     fake::player=1; fake::time=100; fake::waypointActive=true; fake::held=false;
     fake::driveable=true;fake::carModel=true;fake::legacyBusy=false;fake::nodesLoaded=true;
     fake::nodeFound=true;fake::ambiguous=false;fake::shotKnocksOut=false;fake::attachWorks=true;
-    fake::onRoad=true;fake::nodeFlags=0;fake::nodeHeightOffset=0;fake::speed=10;fake::random=0;
+    fake::wanted=0;fake::onRoad=true;fake::nodeFlags=0;fake::nodeHeightOffset=0;fake::speed=10;fake::random=0;
     fake::marker={1000,1000,30};fake::queried={};
     fake::navCalls=fake::wanderCalls=fake::stops=fake::shots=fake::clears=fake::styleChanges=0;
     fake::targets.clear();fake::logs.clear();fake::messages.clear();
@@ -283,7 +288,7 @@ void nodeAndTourTests(){
 }
 void combatTests(){
     begin();threat();tick(3000);CHECK(session.combat);CHECK(fake::shots==2);CHECK(fake::navCalls==1);
-    Vector3 target=session.target;fake::a(8).position={200,200,30};tick();CHECK(!session.combat);CHECK(fake::styleChanges==2);
+    Vector3 target=session.target;fake::a(8).position={200,200,30};tick();CHECK(!session.combat);CHECK(session.risk.aggressive);fake::a(1).combatTarget=0;fake::a(8).combatTarget=0;tick();tick(10000);CHECK(!session.risk.aggressive);
     CHECK(same(session.target,target));CHECK(fake::navCalls==1);CHECK(!fake::a(2).attached);CHECK(fake::clears==1);
     begin();threat();fake::a(8).relation=1;tick(3000);CHECK(fake::shots==0);
     begin();threat();fake::a(8).combatTarget=0;tick(3000);CHECK(fake::shots==0); // not enough: player's target
@@ -394,6 +399,16 @@ void resolvingCombatAndWeaponTests(){
     featureAddRemoveWeapon=true;tick();CHECK(!session.driver.shotOwned);CHECK(!session.passengers[0].shotOwned);
     c_armed=true;tick();CHECK(session.driver.shotOwned);CHECK(session.passengers[0].shotOwned);
 }
+void riskTests(){
+    setup(Mode::Wander);fake::wanted=2;start();CHECK(session.risk.aggressive);
+    CHECK(fake::a(2).ability==1.0f);CHECK(fake::a(2).aggression==1.0f);tick(4000);CHECK(fake::shots==0);
+    fake::wanted=0;tick();tick(9600);CHECK(session.risk.aggressive);fake::wanted=1;tick();
+    fake::wanted=0;tick();tick(10000);CHECK(!session.risk.aggressive);CHECK(fake::a(2).aggression==0.1f);
+    cancel_bodyguard_drive("risk-test");CHECK(fake::a(2).ability==0.9f);CHECK(fake::a(2).aggression==0.1f);
+    begin();threat();tick();CHECK(session.risk.aggressive);CHECK(fake::a(2).ability==1.0f);
+    Risk r;r.update(0xfffffff0u,true);r.update(0xfffffff1u,false);r.update(10000,false);CHECK(!r.aggressive);
+    setup();fake::wanted=1;fake::nodesLoaded=false;start();tick();CHECK(fake::a(2).ability==0.25f);
+}
 void menuTests(){
     setup();fake::waypointActive=false;auto* item=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);
     fake::waypointActive=true;auto* again=make_bodyguard_drive_menu_item();CHECK(selected==Mode::Tour);delete again;
@@ -414,7 +429,7 @@ void rolloverTests(){
 }
 int main(){
     try {
-        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();menuTests();rolloverTests();
+        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();menuTests();rolloverTests();
         std::cout<<"PASS: production bodyguard controller, "<<checks<<" assertions; mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }
