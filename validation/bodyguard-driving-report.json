@@ -1,13 +1,14 @@
 {
   "feature": "ENT vehicle teleport gun with P11 and seat exchange integration",
-  "revision_base": "f6692a85b9897405b61a7caf85859b0dcf9b3040",
+  "revision_base": "fb140afb1cea2feb3690185fbde4675bfa112199",
   "fixed_issues": [
-    "vehicle-teleport-gun"
+    "vehicle-teleport-gun",
+    "vehicle-teleport-gun-rollback-sitting-confirmation"
   ],
   "status": "offline_verified_in_game_pending",
-  "implementation_start": "eb30b3a",
+  "initial_implementation_start": "eb30b3a",
   "delivery": "source_only_no_asi_no_packaging_no_install",
-  "recorded_at": "2026-12-06T00:33:22.844023+08:00",
+  "recorded_at": "2026-12-06T13:21:36.423623+08:00",
   "branch": "codex/bodyguard-driving",
   "localization_base": "d590d305933c7d68698c5cdb6827193428780919",
   "upstream_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
@@ -18,20 +19,23 @@
     "platform": "x64"
   },
   "sdk_syntax_check": {
+    "output": "bodyguard_drive.cpp\nvehicle_seats.cpp\nvehicle_teleport_gun.cpp\nweapons.cpp\nvehicles.cpp\nbodyguards.cpp\ndrive_to_marker.cpp\nscript.cpp",
     "files": {
-      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "6f97eb7734544b6af7636ec5388fc7f22c4f3ecdd9c7b6b44a2ffaab146d8fe4",
       "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "948584c859094445050037917978bd2995a5a865ddf0f5fef047872da7828370",
+      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "680a8dad47f4c1fba9dc441b7d27f229da06c369b87495a81919b6cedeb472b4",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
+      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "11b2fd17b71d5e396dd66a7d5bc659e2c9406f3b51350dcaeb609ba8eb436348",
       "build/source/EnhancedNativeTrainer/src/features/weapons.cpp": "774e8282a98d9405b96c845dc49e005492af420f07eb22149d9b86141a599644",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
-      "build/source/EnhancedNativeTrainer/src/features/vehicles.cpp": "faa971639d118143394089877325707c7f5fb9cf31976861630baee68953b383",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "6f97eb7734544b6af7636ec5388fc7f22c4f3ecdd9c7b6b44a2ffaab146d8fe4",
       "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
       "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
-      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
-      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "680a8dad47f4c1fba9dc441b7d27f229da06c369b87495a81919b6cedeb472b4",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f"
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
+      "build/source/EnhancedNativeTrainer/src/features/vehicles.cpp": "faa971639d118143394089877325707c7f5fb9cf31976861630baee68953b383"
     },
     "source_sha256": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
+    "status": "passed",
+    "kind": "MSVC x64 syntax only, no linking or ASI",
     "units": [
       "bodyguard_drive.cpp",
       "vehicle_seats.cpp",
@@ -41,10 +45,7 @@
       "bodyguards.cpp",
       "drive_to_marker.cpp",
       "script.cpp"
-    ],
-    "kind": "MSVC x64 syntax only, no linking or ASI",
-    "status": "passed",
-    "output": "bodyguard_drive.cpp\nvehicle_seats.cpp\nvehicle_teleport_gun.cpp\nweapons.cpp\nvehicles.cpp\nbodyguards.cpp\ndrive_to_marker.cpp\nscript.cpp"
+    ]
   },
   "static_validation": {
     "status": "passed",
@@ -65,50 +66,50 @@
     "in_game_validation": "not_run"
   },
   "translation_test": {
+    "status": "passed",
     "files": {
-      "localization/translation.ini": "d9c9e7486d32155840a3cda6900d7fafcbd0360cb4a704eabb66e3b480be207d",
       "build/source/EnhancedNativeTrainer/src/io/translation.cpp": "cebeef1cf73195f0be3f6cf52055e56bd0255f06232d816cd02512a056e4eb49",
       "build/source/EnhancedNativeTrainer/src/io/translation.h": "778e557977d2b426b4ce147f76db6d73a1b0d549daa1133699fad2df21570e58",
+      "localization/translation.ini": "d9c9e7486d32155840a3cda6900d7fafcbd0360cb4a704eabb66e3b480be207d",
       "tests/translation_test.cpp": "f18b703a44211686970fa4f0282ae29a3376e9737c9ea88b295f2ef1579299eb"
-    },
-    "status": "passed"
+    }
   },
   "bodyguard_controller_test": {
     "status": "passed",
-    "result": "PASS: production bodyguard + seat + teleport controllers, 1090 assertions (709 P11 regression + 146 seat + 235 teleport); mocked natives, no in-game validation",
     "game_validation": "not_run",
+    "result": "PASS: production bodyguard + seat + teleport controllers, 1289 assertions (709 P11 regression + 146 seat + 434 teleport); mocked natives, no in-game validation",
     "files": {
-      "features/bodyguard_drive/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
       "scripts/integrate.py": "e6cad983b6319561f1a1668e146299add02c8c286ac73491cf689b96dd3710cc",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "6f97eb7734544b6af7636ec5388fc7f22c4f3ecdd9c7b6b44a2ffaab146d8fe4",
+      "features/bodyguard_drive/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
+      "features/vehicle_teleport_gun/vehicle_teleport_gun.cpp": "11b2fd17b71d5e396dd66a7d5bc659e2c9406f3b51350dcaeb609ba8eb436348",
+      "scripts/integrate_vehicle_seats.py": "f3b814009c308cde5f62efedb2e574c58039073fbe49492afcc5fdbccbed98d2",
       "build/source/EnhancedNativeTrainer/src/features/vehicles.cpp": "faa971639d118143394089877325707c7f5fb9cf31976861630baee68953b383",
-      "scripts/test_bodyguard_drive.ps1": "622ebfcef91f5bbb5d89e2c2055df247f7c3d1aafc1b50b6d3ec2c1e2e3c5db8",
+      "tests/vehicle_teleport_gun_cases.h": "3796db721298598e43d0b7867c0f2a82eec27e98ab64e4f9d60f524f30e0cbb4",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
+      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "680a8dad47f4c1fba9dc441b7d27f229da06c369b87495a81919b6cedeb472b4",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "11b2fd17b71d5e396dd66a7d5bc659e2c9406f3b51350dcaeb609ba8eb436348",
       "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_points.h": "66010def1de8528ff527e7d983489571b603c5a8a15169e5c4192838516ed9cd",
       "scripts/check_bodyguard_drive.py": "9dbe4d0f1524df62addac9fe74ab8288883e86dfddbd527376ba73a23caa478f",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "948584c859094445050037917978bd2995a5a865ddf0f5fef047872da7828370",
-      "scripts/integrate_bodyguard_drive.py": "c9c765ac5e957a0f22fc05f6b286838fdca3691dfcd71833d346ae37b915c437",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
-      "tests/vehicle_teleport_gun_cases.h": "1f4692d26759a467d5f82441732f21be42ec54169f9442b3d01590aff5d27d21",
-      "build/source/EnhancedNativeTrainer/src/features/teleportation.cpp": "31b508e81e8942ff97601e136b46e64ac9cb0c78a9b326b2dd8e6990561a0f25",
-      "features/vehicle_teleport_gun/vehicle_teleport_gun.cpp": "948584c859094445050037917978bd2995a5a865ddf0f5fef047872da7828370",
-      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
-      "scripts/check_vehicle_teleport_gun.py": "aae3687ae1dfe9882d04b6bf0900a9e6e1177f1d32e12c1a867b518239567116",
-      "features/vehicle_seats/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
-      "scripts/integrate_vehicle_seats.py": "f3b814009c308cde5f62efedb2e574c58039073fbe49492afcc5fdbccbed98d2",
-      "features/bodyguard_drive/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
-      "features/bodyguard_drive/tour_points.json": "a95329a0b3c5bbbcd45f72b020adfcbb5db64b64f0a0c094352a2e15d9140416",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
       "build/source/EnhancedNativeTrainer/src/features/weapons.cpp": "774e8282a98d9405b96c845dc49e005492af420f07eb22149d9b86141a599644",
+      "scripts/test_bodyguard_drive.ps1": "622ebfcef91f5bbb5d89e2c2055df247f7c3d1aafc1b50b6d3ec2c1e2e3c5db8",
+      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "6f97eb7734544b6af7636ec5388fc7f22c4f3ecdd9c7b6b44a2ffaab146d8fe4",
       "features/vehicle_teleport_gun/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
+      "scripts/check_vehicle_teleport_gun.py": "aae3687ae1dfe9882d04b6bf0900a9e6e1177f1d32e12c1a867b518239567116",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
       "features/vehicle_seats/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
-      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "680a8dad47f4c1fba9dc441b7d27f229da06c369b87495a81919b6cedeb472b4",
-      "features/bodyguard_drive/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
+      "tests/bodyguard_drive_test.cpp": "3d3094aa5716d90a2447d6a61e649f6c6956eaa990875d18a99957564a22c507",
+      "features/bodyguard_drive/tour_points.json": "a95329a0b3c5bbbcd45f72b020adfcbb5db64b64f0a0c094352a2e15d9140416",
+      "features/bodyguard_drive/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
+      "features/vehicle_seats/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
+      "build/source/EnhancedNativeTrainer/src/features/teleportation.cpp": "31b508e81e8942ff97601e136b46e64ac9cb0c78a9b326b2dd8e6990561a0f25",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
       "scripts/integrate_vehicle_teleport_gun.py": "ff0d024757dce9574e604e2f9b3cf45494892a708455e72025acbd001f6f6b1f",
-      "tests/bodyguard_drive_test.cpp": "f202e8138ea5e0ba1ab5eefb5b35c13e3a2593ad22c0dfea300040e3ff8fe34f"
+      "scripts/integrate_bodyguard_drive.py": "c9c765ac5e957a0f22fc05f6b286838fdca3691dfcd71833d346ae37b915c437",
+      "features/bodyguard_drive/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2"
     }
   },
   "reproducibility": {
@@ -119,7 +120,7 @@
     "patch_replay_byte_identical": true,
     "clean_pin_generation_byte_identical": true,
     "real_index_preserved": true,
-    "patch_sha256": "81e5a09ef7c86c5d4c5dca9b93be1eaae3e8c207dde31cbf556cca3f7bedd60a",
+    "patch_sha256": "e52fbe21914d95115e2e084dbb7f0c6d1c34edbe9d4a872713bb847721a739d2",
     "files": {
       "EnhancedNativeTrainer/src/features/aimbot_esp.cpp": "01955a031d2eb3a09873cb0b19c0c44dec25a599e469821fe9b97feb1ad33934",
       "EnhancedNativeTrainer/src/features/airbrake.cpp": "e42f794a6f165914beab740754fe1dd3eef31dd7f25cf0334d9f50860776209e",
@@ -156,12 +157,12 @@
       "EnhancedNativeTrainer/src/features/bodyguard_drive_points.h": "66010def1de8528ff527e7d983489571b603c5a8a15169e5c4192838516ed9cd",
       "EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
       "EnhancedNativeTrainer/src/features/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
-      "EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "948584c859094445050037917978bd2995a5a865ddf0f5fef047872da7828370",
+      "EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "11b2fd17b71d5e396dd66a7d5bc659e2c9406f3b51350dcaeb609ba8eb436348",
       "EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
       "EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj": "d020884766d398b0a722e2052bbb0a7ff563f0424641737dd032cbfc5e8fcca3",
       "EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters": "f20f4aac0096c89b372ce60f289592ce7998f853cc44a31fdf184d22b849e445"
     },
-    "verification_tree": "build\\patch-verification-3ce31959630d4350a03f7aaba8a99ad7"
+    "verification_tree": "build\\patch-verification-5ebf5d0995464532ba1c8b8b3b903b3b"
   },
   "translation_keys": 2179,
   "bodyguard_translation_keys": 24,
@@ -173,6 +174,46 @@
     "normal_timeout_ms": 1000,
     "rollback_timeout_ms": 1000,
     "restored_conflict_winner": "teleport_gun"
+  },
+  "rollback_player_confirmation": {
+    "required": [
+      "original_vehicle",
+      "original_seat_occupancy",
+      "IS_PED_SITTING_IN_VEHICLE"
+    ],
+    "pending_ownership": "retain_original_transaction_and_existing_P11_tolerance",
+    "timeout_ms": 1000,
+    "production_test": "tests/vehicle_teleport_gun_cases.h::gunRollbackSittingTests",
+    "coverage": [
+      "immediate_and_delayed_restore_with_and_without_displaced_NPC",
+      "wait_at_999ms_and_confirm_before_deadline",
+      "sitting_in_target_does_not_confirm_original_vehicle",
+      "timeout_at_1000ms_across_timer_wrap",
+      "no_duplicate_restore_or_deadline_reset",
+      "source_seat_taken_preserves_original_conflict_exit",
+      "P11_invalidation_and_external_moves_remain_effective"
+    ],
+    "changed_generated_files_from_baseline": [
+      "EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp"
+    ],
+    "baseline_failure_evidence": {
+      "baseline": "fb140afb1cea2feb3690185fbde4675bfa112199",
+      "baseline_production_matches": true,
+      "baseline_source_sha256": "948584c859094445050037917978bd2995a5a865ddf0f5fef047872da7828370",
+      "command": "build/tests/bodyguard_drive_test.exe",
+      "reproductions": [
+        {
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "gunRollbackSittingTests:16: vehicle_teleport_gun_busy()"
+        },
+        {
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "gunRollbackSittingTests:16: vehicle_teleport_gun_busy()"
+        }
+      ]
+    }
   },
   "game_validation": "not_run",
   "tour_points_in_game_verified": 0,

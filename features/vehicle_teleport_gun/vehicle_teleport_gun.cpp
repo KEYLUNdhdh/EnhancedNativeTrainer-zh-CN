@@ -117,6 +117,10 @@ void recover(){
             if(!atSource())return;
         }
     }
+    // Original-seat occupancy can settle before sitting state. Keep this
+    // transaction and its existing P11 tolerance until both agree or time out.
+    if(tx.restorePlayerSent && player() && atSource() &&
+       !PED::IS_PED_SITTING_IN_VEHICLE(tx.player,tx.source))return;
     if(car(tx.target,tx.targetModel) && recoverableNpc() && empty(tx.target,tx.seat)) {
         if(!tx.restoreNpcSent){tx.restoreNpcSent=true;PED::SET_PED_INTO_VEHICLE(tx.npc,tx.target,tx.seat);}
         if(!at(tx.npc,tx.target,tx.seat))return;

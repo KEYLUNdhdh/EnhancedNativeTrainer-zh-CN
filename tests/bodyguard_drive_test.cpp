@@ -801,7 +801,7 @@ void rolloverTests(){
 int main(){
     try {
         rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();int seatStart=checks;seatTests();int seatChecks=checks-seatStart;menuTests();rolloverTests();
-        int gunStartChecks=checks;gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();int gunChecks=checks-gunStartChecks;
+        int gunStartChecks=checks;gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();int gunChecks=checks-gunStartChecks;
         std::cout<<"PASS: production bodyguard + seat + teleport controllers, "<<checks<<" assertions ("<<(gunStartChecks-seatChecks)<<" P11 regression + "<<seatChecks<<" seat + "<<gunChecks<<" teleport); mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }

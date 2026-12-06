@@ -3927,10 +3927,10 @@ index 0000000000000000000000000000000000000000..380beee85d5103b64d941fc51ff9f687
 +int vehicle_seat_occupant_index(Ped ped, Vehicle vehicle);
 diff --git a/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp b/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..6ce7e9ad3ef1c5e3930a578309eaa7680e9c0faa
+index 0000000000000000000000000000000000000000..d7281bfa3517309bc3bf7219b0bf08baaa499d06
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp
-@@ -0,0 +1,280 @@
+@@ -0,0 +1,284 @@
 +#include "vehicle_teleport_gun.h"
 +#include "vehicle_seats.h"
 +#include <vector>
@@ -4050,6 +4050,10 @@ index 0000000000000000000000000000000000000000..6ce7e9ad3ef1c5e3930a578309eaa768
 +            if(!atSource())return;
 +        }
 +    }
++    // Original-seat occupancy can settle before sitting state. Keep this
++    // transaction and its existing P11 tolerance until both agree or time out.
++    if(tx.restorePlayerSent && player() && atSource() &&
++       !PED::IS_PED_SITTING_IN_VEHICLE(tx.player,tx.source))return;
 +    if(car(tx.target,tx.targetModel) && recoverableNpc() && empty(tx.target,tx.seat)) {
 +        if(!tx.restoreNpcSent){tx.restoreNpcSent=true;PED::SET_PED_INTO_VEHICLE(tx.npc,tx.target,tx.seat);}
 +        if(!at(tx.npc,tx.target,tx.seat))return;

@@ -8,6 +8,71 @@ void gunPress(){int c=gunControl();fake::attack[c]=true;fake::justPressed[c]=tru
 void gunStart(){set_vehicle_teleport_gun(true);gunRelease();gunPress();}
 void gunFrame(Tick delta=100){fake::time+=delta;seatEngineFrame();update_vehicle_teleport_gun();maintain_vehicle_seat_change();maintain_bodyguard_drive();}
 
+void gunRollbackSittingTests(){
+    // Both immediate/delayed restoration can report occupancy before sitting.
+    // Test a free destination and an NPC displacement through the actual gun/P11 loop.
+    for(int restoreDelay:{0,1})for(bool full:{false,true}) {
+        begin();gunTarget();if(full)gunFull();fake::enterDelay=1;gunStart();fake::a(1).sitting=false;
+        gunFrame();fake::enterDelay=restoreDelay;gunFrame(1000);
+        Tick deadlineStart=vehicle_teleport_local::tx.rollbackAt;
+        auto requestId=vehicle_teleport_local::tx.id;
+        unsigned generation=session.taskGeneration;int nav=fake::navCalls;
+        if(restoreDelay)gunFrame();
+        CHECK(fake::a(1).car==10);CHECK(fake::a(1).seat==0);CHECK(!fake::a(1).sitting);
+        CHECK(vehicle_teleport_gun_busy());CHECK(vehicle_seat_change_keeps_passenger(1,10));
+        CHECK(session.phase==Phase::Driving);CHECK(fake::stops==0);
+        int calls=static_cast<int>(fake::seatCalls.size());
+        cancel_vehicle_teleport_gun("repeat-cancel-during-restore");
+        gunFrame(999-(fake::time-deadlineStart));
+        CHECK(vehicle_teleport_local::tx.id==requestId);CHECK(vehicle_teleport_local::tx.rollbackAt==deadlineStart);
+        CHECK(vehicle_teleport_gun_busy());CHECK(vehicle_seat_change_keeps_passenger(1,10));
+        CHECK(!vehicle_seat_change_keeps_passenger(1,20));CHECK(!vehicle_seat_change_keeps_passenger(3,10));
+        CHECK(session.phase==Phase::Driving);CHECK(fake::stops==0);CHECK(fake::navCalls==nav);CHECK(session.taskGeneration==generation);
+        CHECK(static_cast<int>(fake::seatCalls.size())==calls);if(full)CHECK(fake::a(6).car==0);
+        fake::enterDelay=0;fake::a(1).sitting=true;gunFrame(0);
+        CHECK(!vehicle_teleport_gun_busy());CHECK(!vehicle_seat_change_keeps_passenger(1,10));
+        CHECK(session.phase==Phase::Driving);CHECK(fake::stops==0);CHECK(fake::navCalls==nav);CHECK(session.taskGeneration==generation);
+        CHECK(fake::a(1).car==10);CHECK(fake::a(1).seat==0);CHECK(fake::a(1).sitting);
+        CHECK(static_cast<int>(fake::seatCalls.size())==calls+(full ? 1 : 0));
+        if(full){CHECK(fake::a(6).car==20);CHECK(fake::a(6).seat==0);}
+    }
+    // A sitting flag alone in the target car must not finish pending recovery.
+    begin();gunTarget();fake::enterDelay=1;gunStart();fake::a(1).sitting=false;gunFrame();
+    fake::enterDelay=3;gunFrame(1000);fake::a(1).sitting=true;
+    for(int i=0;i<2;++i){gunFrame(10);CHECK(fake::a(1).car==20);CHECK(vehicle_teleport_gun_busy());CHECK(session.phase==Phase::Driving);}
+    gunFrame(10);CHECK(fake::a(1).car==10);CHECK(fake::a(1).seat==0);CHECK(!vehicle_teleport_gun_busy());CHECK(session.phase==Phase::Driving);
+    CHECK(fake::seatCalls.size()==2);CHECK(fake::stops==0);
+    // Keep the original conflict exit if a third party takes the source seat
+    // while the one-shot restore is still pending; never extend that ownership.
+    begin();gunTarget();fake::enterDelay=1;gunStart();fake::a(1).sitting=false;gunFrame();
+    fake::enterDelay=3;gunFrame(1000);fake::a(9).car=10;fake::a(9).seat=0;gunFrame(10);
+    CHECK(!vehicle_teleport_gun_busy());CHECK(!vehicle_seat_change_keeps_passenger(1,10));CHECK(session.phase==Phase::Idle);
+    CHECK(fake::a(9).seat==0);CHECK(fake::a(1).car==20);CHECK(fake::seatCalls.size()==2);
+    gunFrame();gunFrame();CHECK(!vehicle_teleport_gun_busy());CHECK(fake::a(9).car==10);CHECK(fake::a(9).seat==0);CHECK(fake::seatCalls.size()==2);
+    // Waiting for sitting never extends the 1000ms rollback window, even across timer wrap.
+    setup();fake::time=0xfffff900u;start();tick();CHECK(session.phase==Phase::Driving);
+    gunTarget();fake::enterDelay=1;gunStart();fake::a(1).sitting=false;
+    gunFrame();fake::enterDelay=0;gunFrame(1000);Tick deadlineStart=vehicle_teleport_local::tx.rollbackAt;
+    gunFrame(999);CHECK(vehicle_teleport_gun_busy());CHECK(session.phase==Phase::Driving);CHECK(fake::stops==0);
+    CHECK(fake::a(1).car==10);CHECK(fake::a(1).seat==0);CHECK(!fake::a(1).sitting);
+    gunFrame(1);CHECK(fake::time-deadlineStart==1000);CHECK(!vehicle_teleport_gun_busy());CHECK(!vehicle_seat_change_keeps_passenger(1,10));
+    CHECK(session.phase==Phase::Idle);CHECK(fake::stops==1);CHECK(fake::seatCalls.size()==2);
+    fake::a(1).sitting=true;gunFrame();CHECK(!vehicle_teleport_gun_busy());CHECK(session.phase==Phase::Idle);CHECK(fake::seatCalls.size()==2);
+    // The retained transaction cannot hide invalid P11 ownership or real external moves.
+    for(int fault=0;fault<6;++fault) {
+        begin();gunTarget();fake::enterDelay=1;gunStart();fake::a(1).sitting=false;gunFrame();fake::enterDelay=0;gunFrame(1000);
+        CHECK(vehicle_teleport_gun_busy());CHECK(session.phase==Phase::Driving);
+        if(fault==0)fake::a(2).dead=true;
+        if(fault==1)stop_b=true;
+        if(fault==2)cancel_bodyguard_drive("manual-during-rollback");
+        if(fault==3){gunTarget(21);fake::a(1).car=21;fake::a(1).seat=0;}
+        if(fault==4)fake::player=9;
+        if(fault==5)fake::a(10).exists=false;
+        gunFrame();CHECK(session.phase==Phase::Idle);CHECK(fake::seatCalls.size()==2);
+        if(fault>=3){CHECK(!vehicle_teleport_gun_busy());CHECK(!vehicle_seat_change_keeps_passenger(1,10));}
+    }
+}
+
 void gunInputTests(){
     gunSetup();gunPress();CHECK(fake::seatCalls.empty());CHECK(fake::suppressed==0);
     gunSetup();set_vehicle_teleport_gun(true);fake::weapon=44;gunRelease();gunPress();CHECK(fake::seatCalls.empty());CHECK(fake::suppressed==0);
@@ -78,7 +143,8 @@ void gunTransactionTests(){
     gunSetup(true);gunFull();fake::playerEnterFails=true;gunStart();gunFrame(1000);CHECK(fake::a(1).car==10);CHECK(fake::a(6).car==20);CHECK(!vehicle_teleport_gun_busy());
     gunSetup();gunFull();fake::playerEnterFails=true;gunStart();gunFrame(1000);CHECK(fake::a(1).car==0);CHECK(fake::a(6).car==20);
     gunSetup(true);gunFull();fake::enterDelay=1;gunStart();fake::a(1).sitting=false;gunFrame();gunFrame(1000);
-    CHECK(vehicle_teleport_gun_busy());gunFrame();gunFrame();CHECK(fake::a(1).car==10);CHECK(fake::a(6).car==20);CHECK(!vehicle_teleport_gun_busy());
+    CHECK(vehicle_teleport_gun_busy());gunFrame();CHECK(vehicle_teleport_gun_busy());
+    fake::a(1).sitting=true;gunFrame();gunFrame();CHECK(fake::a(1).car==10);CHECK(fake::a(6).car==20);CHECK(!vehicle_teleport_gun_busy());
     // A third party takes the destination before the leave result is consumed.
     gunSetup();gunFull();fake::leaveDelay=1;gunStart();seatEngineFrame();fake::a(9).car=20;fake::a(9).seat=0;gunFrame();
     CHECK(fake::a(9).seat==0);CHECK(fake::a(1).car==0);CHECK(fake::seatCalls.size()==1);CHECK(!vehicle_teleport_gun_busy());
