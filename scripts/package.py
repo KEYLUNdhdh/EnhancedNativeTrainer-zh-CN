@@ -35,7 +35,8 @@ def main():
     assert machine == 0x8664 and flags & 0x2000, 'Expected an x64 DLL/ASI'
     assert b'MenuText.N0007' in data, 'Binary does not contain the new menu keys'
     for marker in (b'BodyguardDrive.Label', b'VehicleSeats.Failed', b'[vehicle-seats]', b'[bodyguard-drive]',
-                   b'VehicleTeleportGun.Label', b'[vehicle-teleport-gun]', b'RopeGun.Label', b'RopeGun.Busy', b'[rope-gun]'):
+                   b'VehicleTeleportGun.Label', b'[vehicle-teleport-gun]', b'RopeGun.Label', b'RopeGun.Busy', b'[rope-gun]',
+                   b'event=ray-start', b'target-resolved', b'query-timeout', b'event=input held='):
         assert marker in data, 'Binary is missing a current feature: '+repr(marker)
     for path in (SOURCE/'EnhancedNativeTrainer').rglob('*'):
         if path.suffix in ('.cpp','.h','.c','.hpp') and 'tmp' not in path.parts:
@@ -52,6 +53,9 @@ def main():
     rope = json.loads((ROOT/'build/rope-test.json').read_text(encoding='utf-8-sig'))
     sdk = json.loads((ROOT/'build/bodyguard-sdk.json').read_text(encoding='utf-8-sig'))
     repro = json.loads((ROOT/'build/bodyguard-reproducibility.json').read_text(encoding='utf-8'))
+    source_validation = json.loads((ROOT/'validation/bodyguard-driving-report.json').read_text(encoding='utf-8'))
+    camera_targeting = source_validation['teleport_camera_targeting']
+    assert camera_targeting['ray_range_m']==2000 and source_validation['rope_gun_policy']['ray_range_m']==500
     for checked in (rope,sdk,repro): assert checked['status']=='passed'
     for checked in (rope,sdk):
         for p,h in checked['files'].items():assert sha((ROOT/p).read_bytes())==h, 'Feature validation is stale: '+p
@@ -91,7 +95,9 @@ This source includes the menu localization changes. Upstream commit:
 d1356bcbb96c61ea39e775bd286e51c8adb01ae2 (GPL v2; see source/LICENSE.md).
 
 Includes the driver-seat spawn fix, P11 bodyguard driving, vehicle seat swaps,
-the vehicle teleport gun and the rope gun with R-A/R-B/R-C logic regressions.
+the vehicle teleport gun with press-time 2000m asynchronous camera rays, input
+retry and diagnostic logging, and the rope gun with R-A/R-B/R-C regressions.
+The rope gun's ray range remains 500m.
 Install BOTH the ASI and its matching translation.ini. The runtime archive's
 INSTALL-zh-CN.md and manifest.json describe this compiled candidate. Some source
 documents retain the earlier source-only delivery status as historical context.
@@ -129,7 +135,7 @@ Status: compiled and offline-tested; game validation is still pending.
         z.writestr('source-sha256.json',json.dumps(source_hashes,indent=2)+'\n')
     install_note = f'''# {NAME}
 
-这是包含 P11 保镖战斗驾驶、座位交换、载具传送枪和绳索枪的候选构建，包含绳索枪 R-A/R-B/R-C 修订。已通过 Release/x64 编译及离线测试，尚未游戏实测。
+这是包含 P11 保镖战斗驾驶、座位交换、载具传送枪和绳索枪的候选构建，包含传送枪相机射线修复及绳索枪 R-A/R-B/R-C 修订。已通过 Release/x64 编译及离线测试，尚未游戏实测。
 
 1. 退出 GTA V，备份原来的 ASI 和翻译表。
 2. 将 EnhancedNativeTrainer.asi 复制到游戏根目录。
@@ -152,6 +158,10 @@ Status: compiled and offline-tested; game validation is still pending.
 键位可通过原 ENT XML 配置及热键菜单修改。保留个人配置，不需要覆盖 ent-config.xml；缺省专用键由 ASI 初始化。
 在途射线期间连接自身会被拒绝；满额仍可取消同一挂点；同车换座后需松开相关按键再操作。
 载具传送枪使用电击枪，与原重力枪互斥；剧情任务中可用，具体脚本兼容性未测。
+本包已包含 f151f61 的目标识别修复：按下时保存相机位置和方向，发起最大 2000 米异步射线；命中车身或已入座乘员时解析为对应载具，障碍遮挡时拒绝。
+识别失败后松开左键再按即可重试；切枪、角色/源车/座位变化会撤销未完成请求。座位优先级、回滚、P11 及绳索枪 500 米范围保持不变。
+诊断日志位于 ASI 同目录的 Enhanced Native Trainer/ent - log.txt，搜索 [vehicle-teleport-gun] 可查看 input、ray-start、ray-status、target-resolved 和拒绝 reason。
+2000 米是射线请求上限，实际实体流送、碰撞识别和车内视角仍待实机验证。
 出现异常时退出游戏并恢复两份备份。本包未执行自动安装。
 
 验证状态、文件 SHA-256 和对应源码包信息见 manifest.json。游戏内绳索物理、强度校准、驾驶、传送及剧情脚本兼容性均待实测。
@@ -175,6 +185,7 @@ Status: compiled and offline-tested; game validation is still pending.
                     controller_assertions={label:int(re.search(r'(\d+) assertions',checked['result']).group(1))
                                            for label,checked in (('bodyguard_seat_teleport',driving),('rope',rope))},
                     gameplay_commit=subprocess.check_output(['git','-C',str(ROOT),'log','-1','--format=%H','--','features/'],text=True).strip(),
+                    teleport_camera_targeting=camera_targeting,rope_ray_range_m=source_validation['rope_gun_policy']['ray_range_m'],
                     source_patch_sha256=sha(patch),
                     source_archive=dict(filename=source_zip.name,sha256=sha(source_zip.read_bytes())),
                     source_files=source_hashes,

@@ -1,6 +1,6 @@
 # Enhanced Native Trainer 简体中文菜单补丁
 
-**最新源码修复（尚未构建 ASI）：** 根据实机反馈，载具传送枪改用按下时相机快照的 2000 米异步射线，新增查询取消、松键重试与诊断回归；座位/回滚/P11 和绳索枪 500 米范围保持不变。说明与验证见[传送枪文档](docs/vehicle-teleport-gun.md)及[当前源码验证记录](validation/bodyguard-driving-report.json)。本轮未生成 ASI、未打包、未安装；下面已有候选包不含此次目标识别修复。
+**最新候选 `ENT-58.0-zh-CN-teleport-ray-rc1`：** 本次用户已授权构建 ASI 与配套 INI，包含 `f151f61` 的传送枪识别修复：按下时相机快照、2000 米异步射线、查询取消、松键重试与诊断日志。座位/回滚/P11 和绳索枪 500 米范围保持不变。提供 Release/x64 ASI 与 2215 键 INI，未自动安装，真实游戏效果待验。构建哈希见 [build-report](validation/build-report.json)，逻辑和日志说明见[传送枪文档](docs/vehicle-teleport-gun.md)。
 
 **已有候选 `ENT-58.0-zh-CN-rope-gun-rc1`：** 此前已获用户授权构建和打包，包含截至 `3369b86` 的绳索枪 R-A/R-B/R-C 修订、旧目标识别版传送枪、座位交换及 P11。提供 Release/x64 ASI 与配套的 2215 键 `translation.ini`。该包构建记录保留，未自动安装，游戏实测待完成。
 
@@ -22,13 +22,13 @@
 
 | 内容 | 位置与状态 |
 |---|---|
-| 安装用 ASI 与翻译表 | `dist/ENT-58.0-zh-CN-rope-gun-rc1.zip`，包含最新 ASI 和配套 2215 键 INI |
+| 安装用 ASI 与翻译表 | `dist/ENT-58.0-zh-CN-teleport-ray-rc1.zip`，包含相机射线修复版 ASI 和配套 2215 键 INI |
 | 源码接入补丁 | [`patches/menu-localization.patch`](patches/menu-localization.patch)，应用于固定上游提交 |
 | 每处上下文的处理记录 | [`localization/context-bindings.json`](localization/context-bindings.json) |
 | 构建和验证记录 | [`docs/实现与验证.md`](docs/实现与验证.md) |
 | 本次构建哈希与测试回执 | [`validation/build-report.json`](validation/build-report.json)；[上一轮源码验证](validation/bodyguard-driving-report.json)保留 R-A/R-B/R-C 基线失败与修订通过证明 |
 | 安装及回退说明 | [`docs/安装与实机验收.md`](docs/安装与实机验收.md) |
-| 本地安装包与对应源码包 | `dist/ENT-58.0-zh-CN-rope-gun-rc1.zip` 与同名 `-source.zip`；二进制不混入 Git 源码历史 |
+| 本地安装包与对应源码包 | `dist/ENT-58.0-zh-CN-teleport-ray-rc1.zip` 与同名 `-source.zip`；二进制不混入 Git 源码历史 |
 
 981个旧键全部保留，应用其中125条修订。汉化接入新增1167个有效键，本次保镖驾驶另新增24个 `BodyguardDrive.*` 键，座位交换再新增3个、载具传送枪新增4个、绳索枪新增36个，共新增1234个；同一英文在不同功能里可以有不同译文。
 
@@ -44,7 +44,7 @@ python scripts/verify_bodyguard_reproducibility.py
 .\scripts\build.ps1
 .\scripts\check_bodyguard_sdk.ps1
 # 需要出包时另行执行，必须使用明确的新版本名：
-# python scripts/package.py --version ENT-58.0-zh-CN-rope-gun-rc1
+# python scripts/package.py --version ENT-58.0-zh-CN-teleport-ray-rc1
 ```
 
 脚本取得并核验上游 `d1356bcbb96c61ea39e775bd286e51c8adb01ae2`，在 `build/source/` 生成独立源码，输出 ASI，运行检查及实际 C++ 翻译读取器测试。`upstream-ent/` 保持为只读参照；`build/source/` 是可再生构建目录，不应放入手工修改。
@@ -57,7 +57,7 @@ python scripts/verify_bodyguard_reproducibility.py
 - 新键的格式占位符和 GTA 控制标记校核通过。
 - 274 个静态数据表保持原值，1 个热键表仅尾部追加；显示与游戏资源标识分开处理。
 - 实际生产 C++ 读取器对全部2215个键逐一核验，并测试 UTF-8、BOM、CRLF、空值回退、缺文件回退、空格保存及列表存储期。
-- 当前候选通过 Release/x64 完整编译、1871 条生产控制器断言、14 单元 SDK 语法检查与 46 文件补丁回放；其中绳索回归 582 条。
+- 当前候选通过 Release/x64 完整编译、2174 条生产控制器断言、14 单元 SDK 语法检查与 46 文件补丁回放；其中传送枪 737 条、绳索枪 582 条。
 - 保镖驾驶使用真实控制器源码进行模拟 native 测试，并校验重复生成、干净上游补丁回放和新源文件收录。
 - **游戏内测试未完成**，实机检查表见安装说明。
 
