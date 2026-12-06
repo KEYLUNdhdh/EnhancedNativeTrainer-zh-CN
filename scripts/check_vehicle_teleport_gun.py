@@ -11,7 +11,8 @@ def check_and_prepare(source, out, bindings, ini):
     code = (source/'features/vehicle_teleport_gun.cpp').read_text(encoding='utf-8')
     for forbidden in ('GET_MISSION_FLAG', 'IS_THIS_MODEL_A_CAR', 'IS_PED_SHOOTING', 'WAIT(',
                       'CREATE_PED(', 'DELETE_PED(', 'SET_ENTITY_COORDS', 'SET_ENTITY_AS_MISSION_ENTITY',
-                      'SET_ENTITY_HEALTH', 'SET_ENTITY_INVINCIBLE', 'SET_PED_RELATIONSHIP', 'GIVE_WEAPON'):
+                      'SET_ENTITY_HEALTH', 'SET_ENTITY_INVINCIBLE', 'SET_PED_RELATIONSHIP', 'GIVE_WEAPON',
+                      'GET_ENTITY_PLAYER_IS_FREE_AIMING_AT'):
         assert forbidden not in code, forbidden
     for header in ('vehicle_teleport_gun.h', 'vehicle_seats.h', 'bodyguards.h', 'bodyguard_drive.h',
                    'drive_to_marker.h', '../io/translation.h', '../debug/debuglog.h'):

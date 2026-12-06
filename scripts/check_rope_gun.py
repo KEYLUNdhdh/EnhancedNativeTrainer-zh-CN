@@ -45,8 +45,13 @@ def main():
     baseline=(ROOT/'upstream-ent/EnhancedNativeTrainer/src/io/config_io.cpp').read_text(encoding='utf-8-sig')
     assert len(set(defaults))==8 and all('new KeyConfig('+key+')' not in baseline for key in defaults)
     # The protected controllers themselves remain byte-identical to the reviewed base.
-    for path in ('features/bodyguard_drive/bodyguard_drive.cpp','features/bodyguard_drive/bodyguard_drive_policy.h','features/vehicle_seats/vehicle_seats.cpp','features/vehicle_teleport_gun/vehicle_teleport_gun.cpp'):
+    for path in ('features/bodyguard_drive/bodyguard_drive.cpp','features/bodyguard_drive/bodyguard_drive_policy.h','features/vehicle_seats/vehicle_seats.cpp'):
         expected=subprocess.check_output(['git','-C',str(ROOT),'show','174d8d0:'+path])
+        assert (ROOT/path).read_bytes().replace(b'\r\n',b'\n')==expected.replace(b'\r\n',b'\n'),path
+    # This revision changes only teleport targeting; freeze every rope implementation file.
+    for name in ('rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp','rope_gun.h','rope_gun_policy.h'):
+        path='features/rope_gun/'+name
+        expected=subprocess.check_output(['git','-C',str(ROOT),'show','eff3a40:'+path])
         assert (ROOT/path).read_bytes().replace(b'\r\n',b'\n')==expected.replace(b'\r\n',b'\n'),path
     for name in ('rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp','rope_gun.h','rope_gun_policy.h'):
         for suffix in ('','.filters'):

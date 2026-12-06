@@ -53,7 +53,7 @@ def main():
                    asi=str(asi.relative_to(ROOT)).replace('\\','/'),bytes=len(payload),sha256=sha(asi),
                    log_sha256=sha(ROOT/'build/localized-build.log'))
     report = dict(
-        feature='ENT rope gun with protected P11, seat and teleport integration', revision_base='afe947336c487003429890cc5bdfaf74b002c903', fixed_issues=['vehicle-teleport-gun', 'vehicle-teleport-gun-rollback-sitting-confirmation', 'rope-gun', 'rope-self-query-ownership', 'rope-capacity-endpoint-cancellation', 'rope-actual-seat-input-context'], status='offline_verified_in_game_pending',
+        feature='Vehicle teleport gun asynchronous camera targeting with protected rope and seat controllers', revision_base='eff3a4006c74908e7416edfa29747a306a662dcd', fixed_issues=['vehicle-teleport-gun', 'vehicle-teleport-gun-rollback-sitting-confirmation', 'rope-gun', 'rope-self-query-ownership', 'rope-capacity-endpoint-cancellation', 'rope-actual-seat-input-context', 'vehicle-teleport-camera-ray-targeting'], status='offline_verified_in_game_pending',
         initial_implementation_start='eb30b3a', delivery='source_only_no_asi_no_packaging_no_install',
         recorded_at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),
         branch=subprocess.check_output(['git','-C',str(ROOT),'branch','--show-current'],text=True).strip(),
@@ -71,33 +71,39 @@ def main():
                       'P11_invalidation_and_external_moves_remain_effective']),
         game_validation='not_run',tour_points_in_game_verified=0,tour_points_total=12,
         game_installation_modified=False,release_package_created=False,remote_pushed=False,
-        pending=['rope native attach physics, static anchor collision compatibility, hanging and towing in Enhanced', 'rope force calibration, keyboard/controller rebindings, 20/64 performance and story scripts', 'rope unbreakable applies to new ropes only; shared textures intentionally remain resident', 'teleport gun keyboard/controller input, in-car current stun gun and native aim coverage', 'teleport gun story-script compatibility during missions; no mission-flag restriction', 'teleport gun special vehicles, moving vehicles, delayed seat effects and recovery G01-G11', 'seat swaps on Enhanced, animations, delayed native effects and best-effort rollback S01-S11', 'P11 masks, obstacle geometry, physical escape, local road candidates and driver property fallback in game', 'P09 attachment versus execution versus visible fire; deferred to game testing', 'P02 native combat perception, including a lone driver and unreturned attacks', 'P05 complex loop detection deferred', 'in-game road reachability for all 12 points','two complete observed tour rounds',
+        pending=['rope native attach physics, static anchor collision compatibility, hanging and towing in Enhanced', 'rope force calibration, keyboard/controller rebindings, 20/64 performance and story scripts', 'rope unbreakable applies to new ropes only; shared textures intentionally remain resident', 'teleport gun camera rays, 2000m request versus actual engine collision/streaming range, in-car viewpoints and physical input', 'teleport gun story-script compatibility during missions; no mission-flag restriction', 'teleport gun special vehicles, moving vehicles, delayed seat effects and recovery G01-G11', 'seat swaps on Enhanced, animations, delayed native effects and best-effort rollback S01-S11', 'P11 masks, obstacle geometry, physical escape, local road candidates and driver property fallback in game', 'P09 attachment versus execution versus visible fire; deferred to game testing', 'P02 native combat perception, including a lone driver and unreturned attacks', 'P05 complex loop detection deferred', 'in-game road reachability for all 12 points','two complete observed tour rounds',
                  'driver and passenger firing compatibility','smooth stopping and continuous leg transitions',
                  'real keyboard/controller/menu behavior','in-game invalidation and both chauffeur conflict orders'])
     baseline_report = json.loads(subprocess.check_output(['git','-C',str(ROOT),'show',report['revision_base']+':validation/bodyguard-driving-report.json']))
     changed_generated = sorted(name for name, digest in repro['files'].items()
         if baseline_report['reproducibility']['files'].get(name) != digest)
     report['changed_generated_files_from_baseline'] = changed_generated
-    assert changed_generated == ['EnhancedNativeTrainer/src/features/rope_gun.cpp'], 'Rope logic revision exceeded its generated-source scope'
-    red = (read('build/rope-regression-red.json') if (ROOT/'build/rope-regression-red.json').is_file()
-           else read('validation/bodyguard-driving-report.json')['rope_logic_revision']['baseline_regression'])
+    assert changed_generated == ['EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp'], 'Teleport targeting revision exceeded its generated-source scope'
+    red = (read('build/teleport-ray-red.json') if (ROOT/'build/teleport-ray-red.json').is_file()
+           else read('validation/bodyguard-driving-report.json')['teleport_camera_targeting']['baseline_regression'])
     assert red['baseline'] == report['revision_base']
-    baseline_source = subprocess.check_output(['git','-C',str(ROOT),'show',report['revision_base']+':features/rope_gun/rope_gun.cpp'])
+    baseline_source = subprocess.check_output(['git','-C',str(ROOT),'show',report['revision_base']+':features/vehicle_teleport_gun/vehicle_teleport_gun.cpp'])
     assert red['source_sha256'] == hashlib.sha256(baseline_source).hexdigest(), 'Red tests did not use the requested baseline controller'
-    assert red['tests_sha256'] == sha(ROOT/'tests/rope_gun_test.cpp'), 'Red and green regression tests differ'
-    assert {r['suite']:r['exit_code'] for r in red['results']} == {'R-A':1,'R-B':1,'R-C':1}
-    report['rope_logic_revision'] = dict(
-        baseline_regression={**red,'status':'three_failures_reproduced'},
-        current_regression=dict(status='passed',receipt='rope_controller_test',production_tests={
-            'R-A':'tests/rope_gun_test.cpp::selfQueryRegressionTests',
-            'R-B':'tests/rope_gun_test.cpp::capacityCancellationRegressionTests',
-            'R-C':'tests/rope_gun_test.cpp::seatContextRegressionTests'}),
-        coverage={'R-A':['first_shot_second_shot_selection_queries','held_self_press_consumed','menu_invalidated_query','expired_query_retained_until_terminal_status','self_allowed_after_drain'],
-                  'R-B':['full_1_20_64_capacity','world_point_and_moving_rotating_entity_local_point','different_point_or_entity_still_rejected','existing_resources_and_creation_ownership_preserved'],
-                  'R-C':['passenger_to_passenger_driver_to_passenger_passenger_to_driver','stale_second_shot_discarded','attack_alias_release_gate','discrete_self_press_consumed','tighten_loosen_release_gate','active_ropes_preserved']},
-        input_context=['player_identity','alive','enabled','blocked','bindings','weapon','vehicle','actual_seat','offline'],
-        unchanged=['physics_model','strength_parameters','hotkey_configuration','rope_capacity','resource_management','P11','vehicle_seats','vehicle_teleport_gun'],
+    assert red['exit_code']==1
+    report['rope_logic_revision']=baseline_report['rope_logic_revision']
+    report['teleport_camera_targeting']=dict(baseline_regression=red,ray_range_m=2000,query_timeout_ms=2000,
+        trace_flags=511,option_flags=0,ignored_entity='press_time_player',snapshot=['camera_origin','camera_direction','player_identity','source_vehicle_identity','actual_source_seat'],
+        query_budget=1,release_handle='only_on_native_status_0_or_2',pending_outputs='never_read',
+        query_reserves_seats=False,transaction_and_rollback_timeout_ms=1000,rope_ray_range_m=500,
+        production_tests='tests/vehicle_teleport_ray_cases.h::gunRayAllTests',
+        diagnostics=['input_edges_and_release_gate','camera_snapshot','ray_status_changes','hit_entity','vehicle_resolution','rejection_and_cancellation_reasons'],
         game_validation='not_run')
+    baseline_code=baseline_source.decode('utf-8').replace('\r\n','\n')
+    current_code=(ROOT/'features/vehicle_teleport_gun/vehicle_teleport_gun.cpp').read_text(encoding='utf-8')
+    unchanged_sections={}
+    for name,start,end in [('transaction_core','void stopLeave()','void request('),
+                           ('seat_reservations','bool vehicle_teleport_gun_busy()','void cancel_vehicle_teleport_gun('),
+                           ('shooting_suppression','bool vehicle_teleport_gun_suppresses_fire()','void update_vehicle_teleport_gun()')]:
+        old=baseline_code[baseline_code.index(start):baseline_code.index(end,baseline_code.index(start))]
+        new=current_code[current_code.index(start):current_code.index(end,current_code.index(start))]
+        assert old==new, 'Protected teleport section changed: '+name
+        unchanged_sections[name]=hashlib.sha256(new.encode('utf-8')).hexdigest()
+    report['teleport_camera_targeting']['protected_production_sections']=unchanged_sections
     counts={name:int(re.search(r'(\d+) assertions',receipt['result']).group(1)) for name,receipt in [('existing',driving),('rope',rope)]}
     report['controller_assertions']={**counts,'total':sum(counts.values())}
     report['rope_stages']={name:'offline_verified_in_game_pending' for name in ['surface_endpoints_and_native_resources','multi_rope_controls_and_rebindable_input','enhanced_pull_and_lifecycle']}
@@ -107,7 +113,7 @@ def main():
         spring_k=4800,damping_c=720,per_rope_cap=36000,per_entity_cap=72000,force_type=2,mass_scaling=False,
         velocity_model='entity_linear_velocity_approximation',shared_textures='never_unload_without_global_ownership_proof',
         force_calibration='not_run',endpoints_persisted=False,game_validation='not_run')
-    protected = ROOT/'build/rope-protected-before.json'
+    protected = ROOT/'build/teleport-ray-protected-before.json'
     if args.source_only and protected.is_file():
         prior = json.loads(protected.read_text(encoding='utf-8'))
         for name, expected in prior.items():

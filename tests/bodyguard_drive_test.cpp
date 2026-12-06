@@ -35,6 +35,7 @@ using namespace bodyguard_drive;
 namespace fake {
 struct Actor {
     bool vehicle=false;
+    bool ped=true;
     bool exists=true, dead=false, human=true, armed=true, otherPlayer=false, sitting=true;
     float ability=0.25f, aggression=0.3f;
     Hash model=123;
@@ -66,6 +67,11 @@ int player=1, navCalls=0, wanderCalls=0, stops=0, shots=0, clears=0, styleChange
 unsigned random=0;
 int abilityWrites=0, aggressionWrites=0, probeStarts=0, probePolls=0;
 std::map<int,bool> pendingProbes;
+struct RayJob { int pending=0,status=2;bool hit=true;Entity entity=0;Vector3 position{0,100,30}; };
+std::map<int,RayJob> rayJobs;
+int rayStarts=0,rayPolls=0,rayPending=0,rayStatus=2,rayFlags=0,rayOptions=-1,rayExcluded=0;
+bool rayHit=true,rayStartFails=false;
+Vector3 camera{0,-10,30},cameraRotation{},rayOrigin{},rayEnd{},rayPosition{0,100,30};
 struct SeatOp { Ped ped; Vehicle car; int seat; int remaining; bool leave; };
 std::vector<SeatOp> seatQueue, seatCalls;
 int leaveDelay=0, enterDelay=0, seats=4, leaveCalls=0;
@@ -109,7 +115,7 @@ Vector3 GET_ENTITY_FORWARD_VECTOR(Entity){return {0,1,0};}
 bool DOES_ENTITY_EXIST(Entity p){return fake::exists(p);}
 Hash GET_ENTITY_MODEL(Entity p){return fake::a(p).model;}
 Vector3 GET_ENTITY_COORDS(Entity p,bool){return fake::a(p).position;}
-bool IS_ENTITY_A_PED(Entity p){return fake::exists(p) && !fake::a(p).vehicle;}
+bool IS_ENTITY_A_PED(Entity p){return fake::exists(p) && !fake::a(p).vehicle && fake::a(p).ped;}
 bool IS_ENTITY_A_VEHICLE(Entity p){return fake::exists(p) && fake::a(p).vehicle;}
 float GET_ENTITY_SPEED(Entity){return fake::speed;}
 }
@@ -186,11 +192,24 @@ void GET_VEHICLE_NODE_POSITION(int id,Vector3* p){*p=fake::queried;p->z+=fake::n
 bool GET_VEHICLE_NODE_PROPERTIES(float,float,float,int* density,int* flags){*density=5;*flags=fake::nodeFlags;return true;}
 }
 namespace SHAPETEST {
+int START_SHAPE_TEST_LOS_PROBE(float x,float y,float z,float ex,float ey,float ez,int flags,Entity excluded,int options){
+    if(!fake::rayJobs.empty())throw std::runtime_error("Overlapping teleport rays");
+    ++fake::rayStarts;fake::rayOrigin={x,y,z};fake::rayEnd={ex,ey,ez};fake::rayFlags=flags;fake::rayExcluded=excluded;fake::rayOptions=options;
+    if(fake::rayStartFails)return 0;
+    int id=10000+fake::rayStarts;fake::rayJobs[id]={fake::rayPending,fake::rayStatus,fake::rayHit,fake::aim,fake::rayPosition};return id;
+}
 int START_SHAPE_TEST_CAPSULE(float,float,float,float,float,float,float,int,Entity,int){
     if(!fake::pendingProbes.empty()) throw std::runtime_error("Overlapping engine probes");
     int id=++fake::probeStarts;fake::pendingProbes[id]=true;return id;
 }
 int GET_SHAPE_TEST_RESULT(int id,BOOL* hit,Vector3* end,Vector3* normal,Entity* entity){
+    auto ray=fake::rayJobs.find(id);
+    if(ray!=fake::rayJobs.end()){
+        ++fake::rayPolls;auto& job=ray->second;
+        if(job.pending>0){--job.pending;*hit=true;*end={NAN,NAN,NAN};*entity=9999;return 1;}
+        int status=job.status;*hit=job.hit;*end=job.position;*normal={1,0,0};*entity=job.entity;
+        if(status==0 || status==2)fake::rayJobs.erase(ray);return status;
+    }
     ++fake::probePolls;
     if(!fake::pendingProbes.count(id)) throw std::runtime_error("Polling a released probe");
     int result=fake::shapePending ? 1 : fake::shapeStatus;
@@ -199,6 +218,7 @@ int GET_SHAPE_TEST_RESULT(int id,BOOL* hit,Vector3* end,Vector3* normal,Entity* 
     return result;
 }
 }
+namespace CAMERA {Vector3 GET_GAMEPLAY_CAM_COORD(){return fake::camera;}Vector3 GET_GAMEPLAY_CAM_ROT(int order){if(order!=2)throw std::runtime_error("Unexpected camera rotation order");return fake::cameraRotation;}}
 namespace STREAMING { void REQUEST_COLLISION_AT_COORD(float,float,float){} }
 namespace WEAPON {
 bool IS_PED_ARMED(Ped p,int){return fake::a(p).armed;}
@@ -270,6 +290,9 @@ int checks=0;
 #define CHECK(x) do { ++checks; if(!(x)) throw std::runtime_error(std::string(__func__)+":"+std::to_string(__LINE__)+": " #x); } while(false)
 void setup(Mode mode=Mode::Destination) {
     vehicle_teleport_local::tx=vehicle_teleport_local::Transaction{};
+    vehicle_teleport_local::aimQuery=vehicle_teleport_local::TargetQuery{};
+    vehicle_teleport_local::lastHeld=vehicle_teleport_local::lastPressed=false;
+    vehicle_teleport_local::lastPlayerModel=vehicle_teleport_local::lastCarModel=vehicle_teleport_local::lastWeapon=0;
     vehicle_teleport_local::triggerArmed=vehicle_teleport_local::lastActive=vehicle_teleport_local::lastMenu=false;
     vehicle_teleport_local::lastPlayer=vehicle_teleport_local::lastCar=0;vehicle_teleport_local::lastSeat=-2;
     featureVehicleTeleportGun=featureGravityGun=grav_target_locked=shown_gravitygun_message=false;grav_entity=0;
@@ -280,6 +303,8 @@ void setup(Mode mode=Mode::Destination) {
     fake::seats=4;fake::leaveFails=fake::playerEnterFails=fake::invalidateNpcOnPlayerMove=false;fake::npcFailureSeat=-99;
     probe=ProbeManager{};sessionSerial=0;probeEpoch=0;
     fake::pendingProbes.clear();fake::probeStarts=fake::probePolls=fake::abilityWrites=fake::aggressionWrites=0;
+    fake::rayJobs.clear();fake::rayStarts=fake::rayPolls=fake::rayPending=0;fake::rayStatus=2;fake::rayHit=true;fake::rayStartFails=false;
+    fake::camera={0,-10,30};fake::cameraRotation={};fake::rayPosition={0,100,30};fake::rayOrigin=fake::rayEnd={};
     session=Session{}; selected=mode; selectionInitialized=false; confirmLatched=false;
     fake::actors.clear(); fake::a(1).seat=0; fake::a(2).seat=-1;
     fake::a(3).seat=1; fake::a(10).car=0; fake::a(10).human=false;fake::a(10).vehicle=true;
@@ -798,10 +823,12 @@ void rolloverTests(){
     CHECK(watch.observe(4800,7)==Recovery::Reissue);
 }
 #include "vehicle_teleport_gun_cases.h"
-int main(){
+#include "vehicle_teleport_ray_cases.h"
+int main(int argc,char** argv){
     try {
+        if(argc>1 && std::string(argv[1])=="ray") {gunRayAllTests();std::cout<<"PASS: teleport ray acquisition and lifecycle, "<<checks<<" assertions\n";return 0;}
         rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();int seatStart=checks;seatTests();int seatChecks=checks-seatStart;menuTests();rolloverTests();
-        int gunStartChecks=checks;gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();int gunChecks=checks-gunStartChecks;
+        int gunStartChecks=checks;gunRayAllTests();gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();int gunChecks=checks-gunStartChecks;
         std::cout<<"PASS: production bodyguard + seat + teleport controllers, "<<checks<<" assertions ("<<(gunStartChecks-seatChecks)<<" P11 regression + "<<seatChecks<<" seat + "<<gunChecks<<" teleport); mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }

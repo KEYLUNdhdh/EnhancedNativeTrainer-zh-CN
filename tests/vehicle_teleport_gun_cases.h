@@ -4,7 +4,7 @@ void gunSetup(bool inCar=false){setup();gunTarget();if(!inCar){fake::a(1).car=0;
 void gunFull(){for(int i=-1;i<3;++i){fake::a(i+6).car=20;fake::a(i+6).seat=i;}}
 int gunControl(){Vehicle v=fake::a(1).car;return !v ? INPUT_ATTACK : (fake::a(1).seat==-1 ? INPUT_VEH_ATTACK : INPUT_VEH_PASSENGER_ATTACK);}
 void gunRelease(){fake::attack.clear();fake::justPressed.clear();update_vehicle_teleport_gun();update_vehicle_teleport_gun();}
-void gunPress(){int c=gunControl();fake::attack[c]=true;fake::justPressed[c]=true;update_vehicle_teleport_gun();fake::justPressed.clear();}
+void gunPress(){int c=gunControl(),before=fake::rayStarts;fake::attack[c]=true;fake::justPressed[c]=true;update_vehicle_teleport_gun();fake::justPressed.clear();if(fake::rayStarts!=before)update_vehicle_teleport_gun();}
 void gunStart(){set_vehicle_teleport_gun(true);gunRelease();gunPress();}
 void gunFrame(Tick delta=100){fake::time+=delta;seatEngineFrame();update_vehicle_teleport_gun();maintain_vehicle_seat_change();maintain_bodyguard_drive();}
 
@@ -77,9 +77,9 @@ void gunInputTests(){
     gunSetup();gunPress();CHECK(fake::seatCalls.empty());CHECK(fake::suppressed==0);
     gunSetup();set_vehicle_teleport_gun(true);fake::weapon=44;gunRelease();gunPress();CHECK(fake::seatCalls.empty());CHECK(fake::suppressed==0);
     gunSetup();set_vehicle_teleport_gun(true);fake::weaponAvailable=false;gunRelease();gunPress();CHECK(fake::seatCalls.empty());CHECK(fake::suppressed==0);
-    gunSetup();fake::aimSuccess=false;gunStart();CHECK(fake::seatCalls.empty());CHECK(fake::suppressed==3);CHECK(fake::aimReads==1);
+    gunSetup();fake::aimSuccess=false;fake::rayHit=false;gunStart();CHECK(fake::seatCalls.empty());CHECK(fake::suppressed==4);CHECK(fake::aimReads==0);
     for(int group=0;group<=2;++group)for(int c:{24,257,69,70,92,114,331,121})CHECK(fake::disabled[std::make_pair(group,c)]);
-    fake::disabled[{0,331}]=false;suppress_vehicle_teleport_gun_fire();CHECK(fake::disabled[std::make_pair(0,331)]);CHECK(fake::aimReads==1);
+    fake::disabled[{0,331}]=false;suppress_vehicle_teleport_gun_fire();CHECK(fake::disabled[std::make_pair(0,331)]);CHECK(fake::aimReads==0);
     int messages=static_cast<int>(fake::messages.size());for(int i=0;i<6;++i)gunFrame();CHECK(static_cast<int>(fake::messages.size())==messages);
     set_vehicle_teleport_gun(false);int suppressed=fake::suppressed;gunFrame();CHECK(fake::suppressed==suppressed);
     gunSetup();fake::attack[24]=fake::justPressed[24]=true;set_vehicle_teleport_gun(true);update_vehicle_teleport_gun();
@@ -95,9 +95,9 @@ void gunInputTests(){
     fake::attack[24]=fake::justPressed[24]=true;update_vehicle_teleport_gun();CHECK(fake::seatCalls.empty()); // RT alias is not driver attack
     gunRelease();gunPress();CHECK(fake::a(1).car==20);
     // Both attack aliases work on foot; busy presses are discarded, including the completion frame.
-    gunSetup();set_vehicle_teleport_gun(true);gunRelease();fake::attack[257]=fake::justPressed[257]=true;update_vehicle_teleport_gun();CHECK(fake::a(1).car==20);
+    gunSetup();set_vehicle_teleport_gun(true);gunRelease();fake::attack[257]=fake::justPressed[257]=true;update_vehicle_teleport_gun();fake::justPressed.clear();update_vehicle_teleport_gun();CHECK(fake::a(1).car==20);
     gunSetup();fake::enterDelay=4;gunStart();gunRelease();gunTarget(21);fake::aim=21;gunPress();
-    for(int i=0;i<6;++i)gunFrame();CHECK(fake::seatCalls.size()==1);CHECK(fake::a(1).car==20);CHECK(fake::aimReads==1);
+    for(int i=0;i<6;++i)gunFrame();CHECK(fake::seatCalls.size()==1);CHECK(fake::a(1).car==20);CHECK(fake::aimReads==0);
 }
 
 void gunTargetAndSeatTests(){
