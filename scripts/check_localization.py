@@ -76,6 +76,7 @@ def main():
     # No translation during static table initialization. These complete source
     # tables, including engine values and indices, must remain byte-for-byte text.
     arrays_checked = 0
+    appended_tables = 0
     for path in original.rglob('*'):
         if path.suffix not in ('.cpp','.h') or 'vendor' in path.parts:
             continue
@@ -89,8 +90,17 @@ def main():
                 depth += (clean[end]=='{')-(clean[end]=='}')
                 end += 1
             chunk = text[m.start():end]
-            assert chunk in (src/path.relative_to(original)).read_text(encoding='utf-8-sig'), ('Static table changed',path.name,chunk[:90])
-            arrays_checked += 1
+            generated=(src/path.relative_to(original)).read_text(encoding='utf-8-sig')
+            if path.name=='hotkeys.h' and 'HOTKEY_AVAILABLE_FUNCS' in chunk:
+                # Authorized append-only rope action IDs. Preserve the entire
+                # old table prefix, including captions, values and row order.
+                from integrate_rope_gun import ACTIONS
+                additions='\n'.join(f'\t{{ "{en}", HKEY_ROPE_{name.upper()} }},' for name,en,_ in ACTIONS)+'\n'
+                assert chunk[:-1]+additions+'}' in generated, 'Hotkey rows reordered or changed'
+                appended_tables += 1
+            else:
+                assert chunk in generated, ('Static table changed',path.name,chunk[:90])
+                arrays_checked += 1
 
     # Test source is the production loader, with only the two game-dependent
     # includes replaced by path/log stubs. No alternate parser is tested.
@@ -108,6 +118,7 @@ def main():
                   preserved_identifier_contexts=sum(x['mode']=='preserve_identifier' for x in ledger['contexts']),
                   inactive_legacy_caption_contexts=sum(x['mode']=='inactive_legacy_caption' for x in ledger['contexts']),
                   unchanged_static_tables=arrays_checked,
+                  append_only_extended_tables=appended_tables,
                   header_rendering=dict(title_font=0, page_font=4, check='native_font_selection', in_game_glyphs_verified=False),
                   inherited_token_mismatches=inherited_token_mismatches,
                   in_game_validation='not_run')

@@ -30,9 +30,9 @@ def check_and_prepare(source, out, bindings, ini):
     assert 'FeatureEnabledLocalDefinition{"featureVehicleTeleportGun", &featureVehicleTeleportGun}' in weapon
     assert 'void reset_weapon_globals(){\n\tset_vehicle_teleport_gun(false);\n\tclear_vehicle_gravity_gun_target();' in weapon
     assert 'clear_vehicle_gravity_gun_target();  // Release stale lock' in weapon
-    assert 'if (!vehicle_teleport_gun_suppresses_fire() && WORLD_GRAVITY_LEVEL_VALUES[WeaponsFireModeIndex] > 0)' in weapon
-    assert 'if (featureRapidFire && !vehicle_teleport_gun_suppresses_fire())' in weapon
-    assert 'if (!vehicle_teleport_gun_suppresses_fire() && VehCurrWeaponIndex > 0 &&' in weapon
+    assert 'if (!vehicle_teleport_gun_suppresses_fire() && !rope_gun_suppresses_fire() && WORLD_GRAVITY_LEVEL_VALUES[WeaponsFireModeIndex] > 0)' in weapon
+    assert 'if (featureRapidFire && !vehicle_teleport_gun_suppresses_fire() && !rope_gun_suppresses_fire())' in weapon
+    assert 'if (!vehicle_teleport_gun_suppresses_fire() && !rope_gun_suppresses_fire() && VehCurrWeaponIndex > 0 &&' in weapon
     script = (source/'features/script.cpp').read_text(encoding='utf-8')
     assert script.count('update_vehicle_teleport_gun();') == 1
     assert script.index('update_vehicle_teleport_gun();') < script.index('maintain_vehicle_seat_change();') < script.index('maintain_bodyguards();')

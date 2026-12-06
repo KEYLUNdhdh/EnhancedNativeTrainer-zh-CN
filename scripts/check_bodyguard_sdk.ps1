@@ -7,7 +7,7 @@ $testDir = Join-Path $taskRoot 'build\tests'
 New-Item -ItemType Directory -Force -Path $testDir | Out-Null
 $vcvars = Join-Path $vsPath 'VC\Auxiliary\Build\vcvars64.bat'
 $source = Join-Path $taskRoot 'build\source\EnhancedNativeTrainer\src\features\bodyguard_drive.cpp'
-$units = @('bodyguard_drive.cpp','vehicle_seats.cpp','vehicle_teleport_gun.cpp','weapons.cpp','vehicles.cpp','bodyguards.cpp','drive_to_marker.cpp','script.cpp')
+$units = @('bodyguard_drive.cpp','vehicle_seats.cpp','vehicle_teleport_gun.cpp','rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp','weapons.cpp','vehicles.cpp','bodyguards.cpp','drive_to_marker.cpp','script.cpp','hotkeys.cpp','misc.cpp','../io/config_io.cpp')
 $commands = foreach ($unit in $units) {
     $unitPath = Join-Path $taskRoot ('build\source\EnhancedNativeTrainer\src\features\' + $unit)
     'cl /nologo /Zs /std:c++17 /EHsc /W3 /wd4996 /wd4267 /DWIN32 /DNDEBUG /D_WINDOWS /D_USRDLL /DNativeTrainer_EXPORTS "' + $unitPath + '"'
@@ -19,6 +19,7 @@ $commandFile = Join-Path $testDir 'syntax-driving.cmd'
 @echo off
 call "$vcvars" >nul
 if errorlevel 1 exit /b 1
+cd /d "$testDir"
 $checks
 "@ | Set-Content -LiteralPath $commandFile -Encoding ascii
 $output = & $env:ComSpec /d /c $commandFile 2>&1
