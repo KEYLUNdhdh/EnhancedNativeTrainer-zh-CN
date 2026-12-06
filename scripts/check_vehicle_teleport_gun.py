@@ -9,6 +9,10 @@ def check_and_prepare(source, out, bindings, ini):
     for name in ('vehicle_teleport_gun.cpp', 'vehicle_teleport_gun.h'):
         assert (source/'features'/name).read_bytes() == (ROOT/'features/vehicle_teleport_gun'/name).read_bytes()
     code = (source/'features/vehicle_teleport_gun.cpp').read_text(encoding='utf-8')
+    # Raw vehicle access belongs to the one ride resolver, not its callers.
+    assert code.count('PED::GET_VEHICLE_PED_IS_IN(') == 1
+    for native in ('IS_PED_IN_ANY_VEHICLE', 'IS_PED_SITTING_IN_ANY_VEHICLE', 'IS_PED_GETTING_INTO_A_VEHICLE'):
+        assert 'PED::'+native+'(' in code
     for forbidden in ('GET_MISSION_FLAG', 'IS_THIS_MODEL_A_CAR', 'IS_PED_SHOOTING', 'WAIT(',
                       'CREATE_PED(', 'DELETE_PED(', 'SET_ENTITY_COORDS', 'SET_ENTITY_AS_MISSION_ENTITY',
                       'SET_ENTITY_HEALTH', 'SET_ENTITY_INVINCIBLE', 'SET_PED_RELATIONSHIP', 'GIVE_WEAPON',

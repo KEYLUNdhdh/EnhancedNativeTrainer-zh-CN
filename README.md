@@ -1,5 +1,7 @@
 # Enhanced Native Trainer 简体中文菜单补丁
 
+**最新源码修订（尚未构建）：** 已修复传送枪把非零车辆 getter 误当作当前乘车的问题。统一区分步行、确认入座与上下车/状态矛盾，补充玩家及 NPC 原始状态日志，完成 2497 条生产控制器断言及源码验证。本轮不生成 ASI、不打包、不安装；下述现有相机射线候选不含此修复。见[乘车状态与验证说明](docs/vehicle-teleport-gun.md)和[源码验证记录](validation/bodyguard-driving-report.json)。
+
 **最新候选 `ENT-58.0-zh-CN-teleport-ray-rc1`：** 本次用户已授权构建 ASI 与配套 INI，包含 `f151f61` 的传送枪识别修复：按下时相机快照、2000 米异步射线、查询取消、松键重试与诊断日志。座位/回滚/P11 和绳索枪 500 米范围保持不变。提供 Release/x64 ASI 与 2215 键 INI，未自动安装，真实游戏效果待验。构建哈希见 [build-report](validation/build-report.json)，逻辑和日志说明见[传送枪文档](docs/vehicle-teleport-gun.md)。
 
 **已有候选 `ENT-58.0-zh-CN-rope-gun-rc1`：** 此前已获用户授权构建和打包，包含截至 `3369b86` 的绳索枪 R-A/R-B/R-C 修订、旧目标识别版传送枪、座位交换及 P11。提供 Release/x64 ASI 与配套的 2215 键 `translation.ini`。该包构建记录保留，未自动安装，游戏实测待完成。
@@ -26,7 +28,7 @@
 | 源码接入补丁 | [`patches/menu-localization.patch`](patches/menu-localization.patch)，应用于固定上游提交 |
 | 每处上下文的处理记录 | [`localization/context-bindings.json`](localization/context-bindings.json) |
 | 构建和验证记录 | [`docs/实现与验证.md`](docs/实现与验证.md) |
-| 本次构建哈希与测试回执 | [`validation/build-report.json`](validation/build-report.json)；[上一轮源码验证](validation/bodyguard-driving-report.json)保留 R-A/R-B/R-C 基线失败与修订通过证明 |
+| 构建哈希与源码测试回执 | [`validation/build-report.json`](validation/build-report.json)保留现有候选构建；[当前源码验证](validation/bodyguard-driving-report.json)记录乘车状态基线失败、修复回归及历史功能证据 |
 | 安装及回退说明 | [`docs/安装与实机验收.md`](docs/安装与实机验收.md) |
 | 本地安装包与对应源码包 | `dist/ENT-58.0-zh-CN-teleport-ray-rc1.zip` 与同名 `-source.zip`；二进制不混入 Git 源码历史 |
 

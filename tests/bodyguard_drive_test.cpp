@@ -40,6 +40,10 @@ struct Actor {
     float ability=0.25f, aggression=0.3f;
     Hash model=123;
     Vehicle car=10;
+    // Keep reported natives independent of authoritative seat occupancy.
+    Vehicle reportedCar=-1;
+    int inVehicle=-1,sittingAny=-1;
+    bool gettingIn=false;
     int seat=-1;
     int task=3;
     Hash taskHash=0;
@@ -127,7 +131,7 @@ void SET_PED_INTO_VEHICLE(Ped p,Vehicle car,int seat){
     fake::seatCalls.push_back({p,car,seat,fake::enterDelay,false});
     if((p==fake::player && fake::playerEnterFails) || (p!=fake::player && seat==fake::npcFailureSeat))return;
     if(fake::enterDelay){fake::seatQueue.push_back({p,car,seat,fake::enterDelay,false});return;}
-    fake::a(p).car=car;fake::a(p).seat=seat;
+    fake::a(p).car=car;fake::a(p).seat=seat;fake::a(p).reportedCar=-1;
     if(p==fake::player && fake::invalidateNpcOnPlayerMove)fake::a(3).dead=true;
 }
 
@@ -136,8 +140,10 @@ void SET_DRIVER_AGGRESSIVENESS(Ped p,float v){++fake::aggressionWrites;fake::a(p
 bool IS_PED_DEAD_OR_DYING(Ped p,bool){return fake::a(p).dead;}
 bool IS_PED_HUMAN(Ped p){return fake::a(p).human;}
 bool IS_PED_SITTING_IN_VEHICLE(Ped p,Vehicle v){return fake::a(p).car==v && fake::a(p).sitting;}
-bool IS_PED_SITTING_IN_ANY_VEHICLE(Ped p){return fake::a(p).car!=0;}
-Vehicle GET_VEHICLE_PED_IS_IN(Ped p,bool){return fake::a(p).car;}
+bool IS_PED_IN_ANY_VEHICLE(Ped p,bool){const auto& a=fake::a(p);return a.inVehicle<0 ? a.car!=0 : a.inVehicle!=0;}
+bool IS_PED_SITTING_IN_ANY_VEHICLE(Ped p){const auto& a=fake::a(p);return a.sittingAny<0 ? a.car!=0 && a.sitting : a.sittingAny!=0;}
+bool IS_PED_GETTING_INTO_A_VEHICLE(Ped p){return fake::a(p).gettingIn;}
+Vehicle GET_VEHICLE_PED_IS_IN(Ped p,bool){const auto& a=fake::a(p);return a.reportedCar<0 ? a.car : a.reportedCar;}
 bool GET_PED_CONFIG_FLAG(Ped p,int f,bool){return fake::a(p).flags[f];}
 void SET_PED_CONFIG_FLAG(Ped p,int f,bool v){fake::a(p).flags[f]=v;}
 Hash GET_PED_RELATIONSHIP_GROUP_HASH(Ped p){return fake::a(p).group;}
@@ -295,6 +301,7 @@ void setup(Mode mode=Mode::Destination) {
     vehicle_teleport_local::lastPlayerModel=vehicle_teleport_local::lastCarModel=vehicle_teleport_local::lastWeapon=0;
     vehicle_teleport_local::triggerArmed=vehicle_teleport_local::lastActive=vehicle_teleport_local::lastMenu=false;
     vehicle_teleport_local::lastPlayer=vehicle_teleport_local::lastCar=0;vehicle_teleport_local::lastSeat=-2;
+    vehicle_teleport_local::lastRide=vehicle_teleport_local::RideContext{};
     featureVehicleTeleportGun=featureGravityGun=grav_target_locked=shown_gravitygun_message=false;grav_entity=0;
     fake::weapon=999;fake::weaponAvailable=fake::aimSuccess=true;fake::menu=fake::mission=false;fake::aim=20;
     fake::suppressed=fake::aimReads=0;fake::attack.clear();fake::justPressed.clear();fake::disabled.clear();fake::entering.clear();
@@ -705,7 +712,7 @@ void seatEngineFrame(){
         if(!fake::exists(op.ped) || !fake::exists(op.car))continue;
         if(op.leave){fake::a(op.ped).car=0;fake::a(op.ped).seat=-2;}
         else if(VEHICLE::IS_VEHICLE_SEAT_FREE(op.car,op.seat,FALSE)){
-            fake::a(op.ped).car=op.car;fake::a(op.ped).seat=op.seat;
+            fake::a(op.ped).car=op.car;fake::a(op.ped).seat=op.seat;fake::a(op.ped).reportedCar=-1;
         }
     }
 }
@@ -824,11 +831,14 @@ void rolloverTests(){
 }
 #include "vehicle_teleport_gun_cases.h"
 #include "vehicle_teleport_ray_cases.h"
+#include "vehicle_teleport_occupancy_cases.h"
 int main(int argc,char** argv){
     try {
+        if(argc>1 && std::string(argv[1])=="occupancy-source") {gunOccupancyRequestReproTest(argc>2 ? std::stoi(argv[2]) : 20);std::cout<<"PASS: teleport source occupancy, "<<checks<<" assertions\n";return 0;}
+        if(argc>1 && std::string(argv[1])=="occupancy") {gunOccupancyAllTests();std::cout<<"PASS: teleport occupancy, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="ray") {gunRayAllTests();std::cout<<"PASS: teleport ray acquisition and lifecycle, "<<checks<<" assertions\n";return 0;}
         rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();int seatStart=checks;seatTests();int seatChecks=checks-seatStart;menuTests();rolloverTests();
-        int gunStartChecks=checks;gunRayAllTests();gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();int gunChecks=checks-gunStartChecks;
+        int gunStartChecks=checks;gunOccupancyAllTests();gunRayAllTests();gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();int gunChecks=checks-gunStartChecks;
         std::cout<<"PASS: production bodyguard + seat + teleport controllers, "<<checks<<" assertions ("<<(gunStartChecks-seatChecks)<<" P11 regression + "<<seatChecks<<" seat + "<<gunChecks<<" teleport); mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }
