@@ -34,7 +34,8 @@ def main():
     flags = struct.unpack_from('<H',data,pe+22)[0]
     assert machine == 0x8664 and flags & 0x2000, 'Expected an x64 DLL/ASI'
     assert b'MenuText.N0007' in data, 'Binary does not contain the new menu keys'
-    for marker in (b'BodyguardDrive.Label', b'VehicleSeats.Failed', b'[vehicle-seats]', b'[bodyguard-drive]'):
+    for marker in (b'BodyguardDrive.Label', b'VehicleSeats.Failed', b'[vehicle-seats]', b'[bodyguard-drive]',
+                   b'VehicleTeleportGun.Label', b'[vehicle-teleport-gun]', b'RopeGun.Label', b'RopeGun.Busy', b'[rope-gun]'):
         assert marker in data, 'Binary is missing a current feature: '+repr(marker)
     for path in (SOURCE/'EnhancedNativeTrainer').rglob('*'):
         if path.suffix in ('.cpp','.h','.c','.hpp') and 'tmp' not in path.parts:
@@ -48,6 +49,13 @@ def main():
     assert driving['status']=='passed'
     for p,h in driving['files'].items():
         assert sha((ROOT/p).read_bytes())==h, 'Driving tests are stale: '+p
+    rope = json.loads((ROOT/'build/rope-test.json').read_text(encoding='utf-8-sig'))
+    sdk = json.loads((ROOT/'build/bodyguard-sdk.json').read_text(encoding='utf-8-sig'))
+    repro = json.loads((ROOT/'build/bodyguard-reproducibility.json').read_text(encoding='utf-8'))
+    for checked in (rope,sdk,repro): assert checked['status']=='passed'
+    for checked in (rope,sdk):
+        for p,h in checked['files'].items():assert sha((ROOT/p).read_bytes())==h, 'Feature validation is stale: '+p
+    for p,h in repro['files'].items():assert sha((SOURCE/p).read_bytes())==h, 'Generated source is stale: '+p
     receipt = json.loads((ROOT/'build/runtime-test.json').read_text(encoding='utf-8-sig'))
     assert receipt['status'] == 'passed'
     for p,h in receipt['files'].items():
@@ -60,6 +68,7 @@ def main():
     toolchain = dict(p.split('=',1) for p in state_files[0].read_text(encoding='utf-8-sig').splitlines()[0].split(':') if '=' in p)
     patch = export_patch()
     assert patch
+    assert sha(patch)==repro['patch_sha256'], 'Package patch differs from verified replay'
     (ROOT/'patches/menu-localization.patch').write_bytes(patch)
     subprocess.run(['git','-C',str(ROOT/'upstream-ent'),'apply','--check',str(ROOT/'patches/menu-localization.patch')],check=True)
     dist = ROOT/'dist'
@@ -81,7 +90,8 @@ def main():
 This source includes the menu localization changes. Upstream commit:
 d1356bcbb96c61ea39e775bd286e51c8adb01ae2 (GPL v2; see source/LICENSE.md).
 
-Includes the driver-seat spawn fix, P11 bodyguard driving and vehicle seat swaps.
+Includes the driver-seat spawn fix, P11 bodyguard driving, vehicle seat swaps,
+the vehicle teleport gun and the rope gun with R-A/R-B/R-C logic regressions.
 Install BOTH the ASI and its matching translation.ini. The runtime archive's
 INSTALL-zh-CN.md and manifest.json describe this compiled candidate. Some source
 documents retain the earlier source-only delivery status as historical context.
@@ -119,7 +129,7 @@ Status: compiled and offline-tested; game validation is still pending.
         z.writestr('source-sha256.json',json.dumps(source_hashes,indent=2)+'\n')
     install_note = f'''# {NAME}
 
-这是包含 P11 保镖战斗驾驶和座位交换的候选构建，已通过 Release/x64 编译及离线测试，尚未游戏实测。
+这是包含 P11 保镖战斗驾驶、座位交换、载具传送枪和绳索枪的候选构建，包含绳索枪 R-A/R-B/R-C 修订。已通过 Release/x64 编译及离线测试，尚未游戏实测。
 
 1. 退出 GTA V，备份原来的 ASI 和翻译表。
 2. 将 EnhancedNativeTrainer.asi 复制到游戏根目录。
@@ -128,9 +138,23 @@ Status: compiled and offline-tested; game validation is still pending.
 
 两份文件必须配套。本包 INI 含 {key_count} 个键。旧 ASI 无法仅通过更换 INI 获得新功能。
 保镖菜单末尾的一行用于驾驶模式选择与启停；载具座位菜单和换座快捷键支持有界 NPC 座位交换。
+武器菜单启用「绳索枪」后持信号枪，两次独立射击选择 A、B。默认按 Ctrl+Shift 配合下列主键：
+
+| 主键 | 动作 |
+|---|---|
+| F7 / F8 | 按住收紧 / 放松 |
+| F9 | 单条 / 全部范围 |
+| F10 | 准星选择绳索 |
+| F11 | 将待选 A 连接到玩家自身 |
+| F12 | 解除选中 |
+| PageUp / PageDown | 解除最新 / 全部 |
+
+键位可通过原 ENT XML 配置及热键菜单修改。保留个人配置，不需要覆盖 ent-config.xml；缺省专用键由 ASI 初始化。
+在途射线期间连接自身会被拒绝；满额仍可取消同一挂点；同车换座后需松开相关按键再操作。
+载具传送枪使用电击枪，与原重力枪互斥；剧情任务中可用，具体脚本兼容性未测。
 出现异常时退出游戏并恢复两份备份。本包未执行自动安装。
 
-验证状态、文件 SHA-256 和对应源码包信息见 manifest.json。游戏内驾驶、反击、脱困和特殊车型换座均待实测。
+验证状态、文件 SHA-256 和对应源码包信息见 manifest.json。游戏内绳索物理、强度校准、驾驶、传送及剧情脚本兼容性均待实测。
 '''
     payloads = {
         'EnhancedNativeTrainer.asi':data,
@@ -147,7 +171,11 @@ Status: compiled and offline-tested; game validation is still pending.
                     build=dict(configuration='Release',platform='x64',toolset=toolchain['PlatformToolSet'],
                                msvc_tools_version=toolchain['VCToolsVersion'],windows_sdk=toolchain['TargetPlatformVersion'],errors=0,warnings=0),
                     pe=dict(machine='AMD64',dll=True),validation=validation,
-                    runtime_test=runtime,bodyguard_test=driving,source_patch_sha256=sha(patch),
+                    runtime_test=runtime,bodyguard_test=driving,rope_test=rope,sdk_syntax_check=sdk,reproducibility=repro,
+                    controller_assertions={label:int(re.search(r'(\d+) assertions',checked['result']).group(1))
+                                           for label,checked in (('bodyguard_seat_teleport',driving),('rope',rope))},
+                    gameplay_commit=subprocess.check_output(['git','-C',str(ROOT),'log','-1','--format=%H','--','features/'],text=True).strip(),
+                    source_patch_sha256=sha(patch),
                     source_archive=dict(filename=source_zip.name,sha256=sha(source_zip.read_bytes())),
                     source_files=source_hashes,
                     files={p:dict(bytes=len(b),sha256=sha(b)) for p,b in payloads.items()})
