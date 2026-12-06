@@ -150,6 +150,103 @@ void setup(){
 void shoot(Entity e,Vec p){host::next={0,true,e,p,2};host::controls[24]=true;frame();frame();host::controls[24]=false;frame();}
 void pair(Entity a=2,Entity b=3){shoot(a,a?host::ents[a].position:Vec{0,10,0});shoot(b,b?host::ents[b].position:Vec{0,20,0});}
 void key(int action,bool down){host::physical[rope_keys_local::defaults[action]]=down;frame();}
+void selfQueryRegressionTests(){
+    // A first shot, second shot and selection query must all own the connection window.
+    for(int query:{1,2,0}){
+        setup();if(query)shoot(0,{0,10,0});
+        host::next={3,query!=2,2,{0,20,0},2};
+        if(query==2)key(rope_gun::Select,true);else{host::controls[24]=true;frame();}
+        int handle=rope_gun_local::probe.handle,starts=host::shapeStarts;auto generation=rope_gun_local::epoch;
+        CHECK(handle!=0);CHECK(host::jobs.size()==1);
+        key(rope_gun::Self,true);
+        CHECK(rope_gun_ids().empty());CHECK(!rope_gun_local::creation.active);
+        CHECK(rope_gun_local::hasPending==(query!=0));CHECK(rope_gun_local::probe.handle==handle);CHECK(rope_gun_local::epoch==generation);
+        CHECK(host::anchorsMade==0);CHECK(host::modelRequests==0);CHECK(host::textureRequests==0);
+        CHECK(host::messages.back()=="A rope query or creation is already in progress.");
+        host::controls[24]=false;
+        for(int i=0;i<6;++i)frame();
+        CHECK(host::jobs.empty());CHECK(rope_gun_local::probe.handle==0);CHECK(host::shapeStarts==starts);
+        if(query==1){
+            CHECK(rope_gun_ids().size()==1);CHECK(!rope_gun_local::hasPending);
+            CHECK(rope_gun_local::records[0].a.world);CHECK(rope_gun_local::records[0].b.entity==2);
+        }else{
+            CHECK(rope_gun_ids().empty());CHECK(rope_gun_local::hasPending);
+            CHECK(rope_gun_local::pending.world==(query==2));
+            key(rope_gun::Self,false);key(rope_gun::Self,true);
+            CHECK(rope_gun_ids().size()==1);CHECK(rope_gun_local::records[0].b.player);CHECK(!rope_gun_local::hasPending);
+        }
+    }
+    // Opening the menu invalidates the query but must still wait for its handle to drain.
+    setup();shoot(0,{0,10,0});host::next={3,true,3,{0,20,0},2};host::controls[24]=true;frame();
+    host::menu=true;frame();process_rope_gun_menu();menuItems[8]->onConfirm();
+    CHECK(rope_gun_ids().empty());CHECK(rope_gun_local::hasPending);CHECK(host::anchorsMade==0);
+    CHECK(rope_gun_local::probe.handle!=0);CHECK(host::messages.back()=="A rope query or creation is already in progress.");
+    for(int i=0;i<5;++i)frame();
+    CHECK(host::jobs.empty());CHECK(rope_gun_ids().empty());CHECK(rope_gun_local::hasPending);
+    menuItems[8]->onConfirm();CHECK(rope_gun_ids().size()==1);CHECK(rope_gun_local::records[0].b.player);CHECK(!rope_gun_local::hasPending);
+    // Expiry does not release ownership of the still-pending engine query either.
+    setup();shoot(0,{0,10,0});host::next={3,true,3,{0,20,0},2};host::controls[24]=true;frame();frame(2000);
+    CHECK(rope_gun_local::probe.expired);rope_gun_action(rope_gun::Self);
+    CHECK(rope_gun_ids().empty());CHECK(rope_gun_local::hasPending);CHECK(host::anchorsMade==0);
+    CHECK(host::messages.back()=="A rope query or creation is already in progress.");
+    for(int i=0;i<5;++i)frame();
+    CHECK(host::jobs.empty());CHECK(rope_gun_ids().empty());CHECK(rope_gun_local::hasPending);
+    rope_gun_action(rope_gun::Self);CHECK(rope_gun_ids().size()==1);CHECK(rope_gun_local::records[0].b.player);CHECK(!rope_gun_local::hasPending);
+}
+void capacityCancellationRegressionTests(){
+    for(int capacity:{1,20,64})for(bool world:{true,false}){
+        setup();if(capacity!=20)set_rope_gun_setting(2,capacity);
+        for(int i=0;i<capacity;++i)pair(0,0);
+        auto ids=rope_gun_ids();auto selected=rope_gun_selected();
+        CHECK(static_cast<int>(ids.size())==capacity);
+        int made=host::ropesMade,anchors=host::anchorsMade,models=host::modelRequests,textures=host::textureRequests;
+        shoot(world?0:2,{1,10,0});CHECK(rope_gun_local::hasPending);
+        // A different point, or another entity at that point, still cannot create at capacity.
+        shoot(world?0:3,world?Vec{1.5,10,0}:Vec{1,10,0});
+        CHECK(rope_gun_local::hasPending);CHECK(rope_gun_ids()==ids);CHECK(!rope_gun_local::creation.active);
+        if(!world){host::ents[2].position={5,10,0};host::ents[2].yaw=1.57079632679;frame();}
+        // Entity cancellation compares the original local attachment after it moves/rotates.
+        shoot(world?0:2,world?Vec{1.125,10,0}:Vec{5,11.125,0});
+        CHECK(!rope_gun_local::hasPending);CHECK(!rope_gun_local::creation.active);CHECK(rope_gun_ids()==ids);CHECK(rope_gun_selected()==selected);
+        CHECK(host::ropesMade==made);CHECK(host::anchorsMade==anchors);CHECK(host::modelRequests==models);CHECK(host::textureRequests==textures);
+        CHECK(host::ropesDeleted==0);CHECK(host::anchorsDeleted==0);
+    }
+    // Reordering cancellation must not disturb an already-started creation transaction.
+    setup();host::textures=false;pair(0,0);auto started=rope_gun_local::creation.started;
+    CHECK(rope_gun_local::creation.active);rope_gun_action(rope_gun::Self);
+    CHECK(rope_gun_local::creation.active);CHECK(rope_gun_local::creation.started==started);CHECK(rope_gun_local::hasPending);
+    host::textures=true;frame();CHECK(rope_gun_ids().size()==1);CHECK(!rope_gun_local::hasPending);
+}
+void seatContextRegressionTests(){
+    // Passenger-to-passenger changes share the same attack alias; seat identity must still reset it.
+    for(auto seats:std::array<std::array<int,2>,3>{{{{0,1}},{{-1,0}},{{0,-1}}}}){
+        setup();pair(0,0);auto ids=rope_gun_ids();auto selected=rope_gun_selected();
+        host::ents[1].car=2;host::ents[1].seat=seats[0];frame();frame();
+        int before=seats[0]==-1?69:92,after=seats[1]==-1?69:92;
+        host::next={0,true,0,{1,10,0},2};host::controls[before]=true;frame();frame();host::controls[before]=false;frame();
+        CHECK(rope_gun_local::hasPending);
+        host::next={1,true,3,{0,20,0},2};host::controls[before]=true;frame();int starts=host::shapeStarts;
+        host::ents[1].seat=seats[1];host::controls[69]=host::controls[70]=host::controls[92]=true;frame();frame();
+        CHECK(!rope_gun_local::hasPending);CHECK(!rope_gun_local::creation.active);CHECK(host::jobs.empty());
+        CHECK(rope_gun_ids()==ids);CHECK(rope_gun_selected()==selected);CHECK(host::ropesMade==1);CHECK(host::anchorsMade==2);
+        for(int i=0;i<3;++i)frame();CHECK(host::shapeStarts==starts);CHECK(!rope_gun_local::hasPending);
+        host::controls[69]=host::controls[70]=host::controls[92]=false;frame();
+        host::next={0,true,3,{0,20,0},2};host::controls[after]=true;frame();frame();
+        CHECK(host::shapeStarts==starts+1);CHECK(rope_gun_local::hasPending);CHECK(rope_gun_local::pending.entity==3);
+        CHECK(rope_gun_ids()==ids);CHECK(host::ropesDeleted==0);CHECK(host::anchorsDeleted==0);
+    }
+    // The same context transition consumes discrete presses and gates held continuous controls.
+    setup();pair(0,0);auto ids=rope_gun_ids();host::ents[1].car=2;host::ents[1].seat=0;frame();frame();
+    host::next={0,true,0,{1,10,0},2};host::controls[92]=true;frame();frame();host::controls[92]=false;frame();
+    CHECK(rope_gun_local::hasPending);host::ents[1].seat=1;key(rope_gun::Self,true);
+    CHECK(rope_gun_ids()==ids);CHECK(!rope_gun_local::hasPending);CHECK(host::ropesMade==1);CHECK(host::anchorsMade==2);
+    for(int action:{rope_gun::Tighten,rope_gun::Loosen}){
+        setup();pair(0,0);auto rope=rope_gun_selected();host::ents[1].car=2;host::ents[1].seat=0;frame();frame();
+        key(action,true);double length=rope_gun_length(rope);host::ents[1].seat=1;frame();frame();
+        CHECK(near(rope_gun_length(rope),length));CHECK(rope_gun_selected()==rope);CHECK(host::ropesDeleted==0);
+        key(action,false);key(action,true);CHECK(!near(rope_gun_length(rope),length));
+    }
+}
 void creationTests(){
     setup();shoot(2,{1,10,0});CHECK(rope_gun_local::hasPending);CHECK(rope_gun_ids().empty());CHECK(host::anchorsMade==0);
     shoot(3,{0,20,0});CHECK(rope_gun_ids().size()==1);CHECK(host::ropesMade==1);CHECK(host::attachCalls==1);CHECK(!rope_gun_local::hasPending);
@@ -286,4 +383,13 @@ void selectionAndLifecycleTests(){
     rope_gun_action(rope_gun::DeleteSelected);auto* row=dynamic_cast<rope_menu_local::Choose*>(menuItems[14]);row->refresh();CHECK(!row->enabled);CHECK(row->caption.find("Removed")!=std::string::npos);
     setup();pair();pair();host::camera={0,0,0};host::next={0,false,0,{},2};key(rope_gun::Select,true);frame();CHECK(rope_gun_selected()==rope_gun_ids()[0]);
 }
-int main(){try{creationTests();inputAndProbeTests();registryAndLengthTests();forceTests();selectionAndLifecycleTests();reset_rope_gun();for(auto* i:menuItems)delete i;menuItems.clear();std::cout<<"PASS: production rope controller, keys, menu and math, "<<checks<<" assertions; mocked natives, no in-game validation\n";}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
+int main(int argc,char** argv){try{
+    std::string suite=argc>1?argv[1]:"all";
+    if(suite=="all"||suite=="R-A")selfQueryRegressionTests();
+    if(suite=="all"||suite=="R-B")capacityCancellationRegressionTests();
+    if(suite=="all"||suite=="R-C")seatContextRegressionTests();
+    if(suite=="all"){creationTests();inputAndProbeTests();registryAndLengthTests();forceTests();selectionAndLifecycleTests();}
+    if(suite!="all"&&suite!="R-A"&&suite!="R-B"&&suite!="R-C")throw std::runtime_error("Unknown regression suite");
+    reset_rope_gun();for(auto* i:menuItems)delete i;menuItems.clear();
+    std::cout<<"PASS: production rope controller, keys, menu and math ("<<suite<<"), "<<checks<<" assertions; mocked natives, no in-game validation\n";
+}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

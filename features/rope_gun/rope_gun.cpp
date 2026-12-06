@@ -27,6 +27,7 @@ Endpoint pending;
 bool hasPending=false,lastEnabled=false,lastBlocked=true,lastAlive=false,lastOffline=true;
 Ped owner=0;Hash ownerModel=0,lastWeapon=0;
 Vehicle lastVehicle=0;
+int lastSeat=-2;
 std::uint64_t selected=0,serial=0,epoch=0,lastKeys=0;
 std::array<Edge,ActionCount> edges{};
 std::array<bool,2> continuousReady{{false,false}};
@@ -105,10 +106,11 @@ void advanceCreation(){
 }
 void connect(const Endpoint& b){
     if(!hasPending||!endpointValid(pending)){hasPending=false;message("RopeGun.NoEndpoint","Select the first endpoint with the flare gun first.");return;}
-    if(creation.active||records.size()>=static_cast<std::size_t>(settings[2])){message("RopeGun.Capacity","Rope creation is busy or the rope limit has been reached.");return;}
+    if(creation.active){message("RopeGun.Capacity","Rope creation is busy or the rope limit has been reached.");return;}
     if(!endpointValid(b))return;
     bool same=pending.world==b.world&&(b.world||(pending.entity==b.entity&&pending.model==b.model&&pending.type==b.type));
     if(same&&norm(pending.point-b.point)<=PointTolerance){hasPending=false;event("first-endpoint-cancelled");return;}
+    if(records.size()>=static_cast<std::size_t>(settings[2])){message("RopeGun.Capacity","Rope creation is busy or the rope limit has been reached.");return;}
     double distance=norm(point(pending)-point(b));
     if(!std::isfinite(distance)||distance<MinLength||distance>MaxLength){message("RopeGun.LengthRange","Rope length must be between 0.25 and 200 metres.");return;}
     creation={};creation.active=true;creation.started=now();creation.record.a=pending;creation.record.b=b;creation.record.unbreakable=settings[1]!=0;
@@ -246,7 +248,10 @@ void rope_gun_action(int action){
     if(!featureRopeGun||!livePlayer())return;
     if(action==Scope)settings[5]=!settings[5];
     else if(action==Select)startProbe(true);
-    else if(action==Self){Endpoint e;e.world=false;e.entity=owner;e.model=ownerModel;e.type=1;e.player=true;e.point={0,0,0.35};connect(e);}
+    else if(action==Self){
+        if(probe.handle){message("RopeGun.Busy","A rope query or creation is already in progress.");return;}
+        Endpoint e;e.world=false;e.entity=owner;e.model=ownerModel;e.type=1;e.player=true;e.point={0,0,0.35};connect(e);
+    }
     else if(action==DeleteSelected)remove(selected);
     else if(action==DeleteLatest){if(!records.empty())remove(records.back().id);}
     else if(action==DeleteAll)clear("delete-all");
@@ -267,16 +272,16 @@ void update_rope_gun(bool offline){
     Hash model=alive?ENTITY::GET_ENTITY_MODEL(p):0,weapon=0;if(alive)WEAPON::GET_CURRENT_PED_WEAPON(p,&weapon,TRUE);
     bool blocked=!offline||rope_controls_blocked();std::uint64_t keys=rope_keys_signature();
     Vehicle vehicle=alive?PED::GET_VEHICLE_PED_IS_IN(p,FALSE):0;
+    int seat=-2;if(vehicle&&ENTITY::DOES_ENTITY_EXIST(vehicle))for(int i=-1;i<VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(vehicle))-1;++i)if(VEHICLE::GET_PED_IN_VEHICLE_SEAT(vehicle,i,FALSE)==p){seat=i;break;}
     bool identityChanged=p!=owner||model!=ownerModel||alive!=lastAlive;
-    bool reset=identityChanged||featureRopeGun!=lastEnabled||blocked!=lastBlocked||keys!=lastKeys||weapon!=lastWeapon||vehicle!=lastVehicle||offline!=lastOffline;
+    bool reset=identityChanged||featureRopeGun!=lastEnabled||blocked!=lastBlocked||keys!=lastKeys||weapon!=lastWeapon||vehicle!=lastVehicle||seat!=lastSeat||offline!=lastOffline;
     if(identityChanged||(!offline&&lastOffline)||(!featureRopeGun&&lastEnabled))clear("player-feature-or-session-changed");
-    else if(reset)cancelPending(weapon!=lastWeapon||vehicle!=lastVehicle||featureRopeGun!=lastEnabled);
-    owner=p;ownerModel=model;lastAlive=alive;lastEnabled=featureRopeGun;lastBlocked=blocked;lastKeys=keys;lastWeapon=weapon;lastVehicle=vehicle;lastOffline=offline;
+    else if(reset)cancelPending(weapon!=lastWeapon||vehicle!=lastVehicle||seat!=lastSeat||featureRopeGun!=lastEnabled);
+    owner=p;ownerModel=model;lastAlive=alive;lastEnabled=featureRopeGun;lastBlocked=blocked;lastKeys=keys;lastWeapon=weapon;lastVehicle=vehicle;lastSeat=seat;lastOffline=offline;
     pollProbe(); // stale handles are drained even after cancellation/disable
     if(!featureRopeGun||!alive||!offline)return;
     validate();advanceCreation();suppress_rope_gun_fire();
     bool fire=rope_gun_suppresses_fire(),held=false;
-    int seat=-2;if(vehicle)for(int i=-1;i<VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(vehicle))-1;++i)if(VEHICLE::GET_PED_IN_VEHICLE_SEAT(vehicle,i,FALSE)==p){seat=i;break;}
     for(int g=0;g<=2;++g)for(int c:{!vehicle?INPUT_ATTACK:(seat==-1?INPUT_VEH_ATTACK:INPUT_VEH_PASSENGER_ATTACK),!vehicle?INPUT_ATTACK2:(seat==-1?INPUT_VEH_ATTACK2:INPUT_VEH_PASSENGER_ATTACK)})held=PAD::IS_DISABLED_CONTROL_PRESSED(g,c)||held;
     if(shot.sample(held,reset||blocked||!fire))startProbe(false);
     bool releaseGate=reset||blocked;

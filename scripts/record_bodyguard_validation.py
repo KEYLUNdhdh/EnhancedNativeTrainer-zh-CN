@@ -53,7 +53,7 @@ def main():
                    asi=str(asi.relative_to(ROOT)).replace('\\','/'),bytes=len(payload),sha256=sha(asi),
                    log_sha256=sha(ROOT/'build/localized-build.log'))
     report = dict(
-        feature='ENT rope gun with protected P11, seat and teleport integration', revision_base='174d8d0c9eb66d0fdbe5b0704dfc4445be20251e', fixed_issues=['vehicle-teleport-gun', 'vehicle-teleport-gun-rollback-sitting-confirmation', 'rope-gun'], status='offline_verified_in_game_pending',
+        feature='ENT rope gun with protected P11, seat and teleport integration', revision_base='afe947336c487003429890cc5bdfaf74b002c903', fixed_issues=['vehicle-teleport-gun', 'vehicle-teleport-gun-rollback-sitting-confirmation', 'rope-gun', 'rope-self-query-ownership', 'rope-capacity-endpoint-cancellation', 'rope-actual-seat-input-context'], status='offline_verified_in_game_pending',
         initial_implementation_start='eb30b3a', delivery='source_only_no_asi_no_packaging_no_install',
         recorded_at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),
         branch=subprocess.check_output(['git','-C',str(ROOT),'branch','--show-current'],text=True).strip(),
@@ -78,6 +78,26 @@ def main():
     changed_generated = sorted(name for name, digest in repro['files'].items()
         if baseline_report['reproducibility']['files'].get(name) != digest)
     report['changed_generated_files_from_baseline'] = changed_generated
+    assert changed_generated == ['EnhancedNativeTrainer/src/features/rope_gun.cpp'], 'Rope logic revision exceeded its generated-source scope'
+    red = (read('build/rope-regression-red.json') if (ROOT/'build/rope-regression-red.json').is_file()
+           else read('validation/bodyguard-driving-report.json')['rope_logic_revision']['baseline_regression'])
+    assert red['baseline'] == report['revision_base']
+    baseline_source = subprocess.check_output(['git','-C',str(ROOT),'show',report['revision_base']+':features/rope_gun/rope_gun.cpp'])
+    assert red['source_sha256'] == hashlib.sha256(baseline_source).hexdigest(), 'Red tests did not use the requested baseline controller'
+    assert red['tests_sha256'] == sha(ROOT/'tests/rope_gun_test.cpp'), 'Red and green regression tests differ'
+    assert {r['suite']:r['exit_code'] for r in red['results']} == {'R-A':1,'R-B':1,'R-C':1}
+    report['rope_logic_revision'] = dict(
+        baseline_regression={**red,'status':'three_failures_reproduced'},
+        current_regression=dict(status='passed',receipt='rope_controller_test',production_tests={
+            'R-A':'tests/rope_gun_test.cpp::selfQueryRegressionTests',
+            'R-B':'tests/rope_gun_test.cpp::capacityCancellationRegressionTests',
+            'R-C':'tests/rope_gun_test.cpp::seatContextRegressionTests'}),
+        coverage={'R-A':['first_shot_second_shot_selection_queries','held_self_press_consumed','menu_invalidated_query','expired_query_retained_until_terminal_status','self_allowed_after_drain'],
+                  'R-B':['full_1_20_64_capacity','world_point_and_moving_rotating_entity_local_point','different_point_or_entity_still_rejected','existing_resources_and_creation_ownership_preserved'],
+                  'R-C':['passenger_to_passenger_driver_to_passenger_passenger_to_driver','stale_second_shot_discarded','attack_alias_release_gate','discrete_self_press_consumed','tighten_loosen_release_gate','active_ropes_preserved']},
+        input_context=['player_identity','alive','enabled','blocked','bindings','weapon','vehicle','actual_seat','offline'],
+        unchanged=['physics_model','strength_parameters','hotkey_configuration','rope_capacity','resource_management','P11','vehicle_seats','vehicle_teleport_gun'],
+        game_validation='not_run')
     counts={name:int(re.search(r'(\d+) assertions',receipt['result']).group(1)) for name,receipt in [('existing',driving),('rope',rope)]}
     report['controller_assertions']={**counts,'total':sum(counts.values())}
     report['rope_stages']={name:'offline_verified_in_game_pending' for name in ['surface_endpoints_and_native_resources','multi_rope_controls_and_rebindable_input','enhanced_pull_and_lifecycle']}
