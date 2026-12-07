@@ -1,6 +1,8 @@
 // Included by the common fake host: all actions run production code.
 void gunTarget(int v=20){fake::a(v).vehicle=true;fake::a(v).car=0;fake::a(v).model=456;}
-void gunSetup(bool inCar=false){setup();gunTarget();if(!inCar){fake::a(1).car=0;fake::a(1).seat=-2;}}
+// Legacy passenger-path cases explicitly keep a living driver. New driver
+// priority cases remove it; this keeps those cases testing their original path.
+void gunSetup(bool inCar=false){setup();gunTarget();fake::a(5).car=20;fake::a(5).seat=-1;if(!inCar){fake::a(1).car=0;fake::a(1).seat=-2;}}
 void gunFull(){for(int i=-1;i<3;++i){fake::a(i+6).car=20;fake::a(i+6).seat=i;}}
 int gunControl(){Vehicle v=fake::a(1).car;return !v ? INPUT_ATTACK : (fake::a(1).seat==-1 ? INPUT_VEH_ATTACK : INPUT_VEH_PASSENGER_ATTACK);}
 void gunRelease(){fake::attack.clear();fake::justPressed.clear();update_vehicle_teleport_gun();update_vehicle_teleport_gun();}
@@ -122,7 +124,7 @@ void gunTargetAndSeatTests(){
     gunSetup();gunFull();spawnedENTBodyguards.clear();gunStart();CHECK(fake::a(1).seat==0);CHECK(fake::seatCalls.size()==2);
     gunSetup();gunFull();fake::a(6).otherPlayer=true;fake::a(7).dead=true;gunStart();CHECK(fake::a(1).seat==2);CHECK(fake::a(6).car==20);CHECK(fake::a(7).car==20);
     gunSetup();gunFull();for(int p:{6,7,8})fake::a(p).otherPlayer=true;gunStart();CHECK(fake::seatCalls.empty());
-    gunSetup();fake::seats=1;gunStart();CHECK(fake::a(1).seat==-1);CHECK(fake::leaveCalls==0);
+    gunSetup();fake::a(5).car=0;fake::seats=1;gunStart();CHECK(fake::a(1).seat==-1);CHECK(fake::leaveCalls==0);
     gunSetup();fake::seats=1;fake::a(5).car=20;fake::a(5).seat=-1;gunStart();CHECK(fake::seatCalls.empty());
     gunSetup();fake::seats=0;gunStart();CHECK(fake::seatCalls.empty());
     gunSetup();fake::entering[{20,0}]=true;gunStart();CHECK(fake::a(1).seat==1);
@@ -200,7 +202,7 @@ void gunCoordinationTests(){
     }
     gunSetup();gunFull();spawnedENTBodyguards={6,7,8};fake::leaveDelay=20;gunStart();vehicle_seat_change_before_dismiss(3);CHECK(vehicle_teleport_gun_busy());
     gunSetup(true);gunFull();fake::leaveDelay=20;gunStart();request_vehicle_seat_change(2);cycle_vehicle_seat();CHECK(fake::leaveCalls==1);CHECK(fake::seatCalls.size()==1);
-    gunSetup(true);fake::leaveDelay=20;request_vehicle_seat_change(1);gunStart();CHECK(fake::seatCalls.size()==1);CHECK(!vehicle_teleport_gun_busy());
+    gunSetup(true);fake::leaveDelay=20;fake::forceWarpDelay=20;request_vehicle_seat_change(1);gunStart();CHECK(fake::seatCalls.size()==1);CHECK(!vehicle_teleport_gun_busy());
     gunSetup(true);fake::legacyBusy=true;gunStart();CHECK(fake::seatCalls.empty());
     begin();fake::a(1).car=0;fake::a(1).seat=-2;fake::aim=10;gunStart();CHECK(fake::seatCalls.empty());CHECK(fake::messages.back()=="Stop bodyguard driving first.");
     // P11 survives an unsuccessful request while the player is still in its source seat.

@@ -44,11 +44,16 @@ def main():
     defaults=re.findall(r'VK_[A-Z0-9_]+',key_defaults[key_defaults.index('const int defaults'):key_defaults.index('const char* hotkeys')])
     baseline=(ROOT/'upstream-ent/EnhancedNativeTrainer/src/io/config_io.cpp').read_text(encoding='utf-8-sig')
     assert len(set(defaults))==8 and all('new KeyConfig('+key+')' not in baseline for key in defaults)
-    # The protected controllers themselves remain byte-identical to the reviewed base.
-    for path in ('features/bodyguard_drive/bodyguard_drive.cpp','features/bodyguard_drive/bodyguard_drive_policy.h','features/vehicle_seats/vehicle_seats.cpp'):
+    # P11 remains pinned. The independently authorized forced-seat revision is
+    # covered by the production seat tests; its public coordination API stays
+    # identical to the released ride-state baseline.
+    for path in ('features/bodyguard_drive/bodyguard_drive.cpp','features/bodyguard_drive/bodyguard_drive_policy.h'):
         expected=subprocess.check_output(['git','-C',str(ROOT),'show','174d8d0:'+path])
         assert (ROOT/path).read_bytes().replace(b'\r\n',b'\n')==expected.replace(b'\r\n',b'\n'),path
-    # This revision changes only teleport targeting; freeze every rope implementation file.
+    path='features/vehicle_seats/vehicle_seats.h'
+    expected=subprocess.check_output(['git','-C',str(ROOT),'show','50db993:'+path])
+    assert (ROOT/path).read_bytes().replace(b'\r\n',b'\n')==expected.replace(b'\r\n',b'\n'),path
+    # Freeze every rope implementation file across other controller revisions.
     for name in ('rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp','rope_gun.h','rope_gun_policy.h'):
         path='features/rope_gun/'+name
         expected=subprocess.check_output(['git','-C',str(ROOT),'show','eff3a40:'+path])

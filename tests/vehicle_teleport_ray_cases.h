@@ -118,7 +118,7 @@ void gunRayCoordinationAndLogTests(){
     begin();gunTarget();fake::rayHit=false;fake::rayPending=2;int nav=fake::navCalls;gunRayEnable();gunRayDown();
     CHECK(session.phase==Phase::Driving);CHECK(!vehicle_seat_change_busy());CHECK(!vehicle_seat_change_in_vehicle(20));
     for(int i=0;i<4;++i)gunFrame();CHECK(session.phase==Phase::Driving);CHECK(fake::stops==0);CHECK(fake::navCalls==nav);CHECK(fake::seatCalls.empty());
-    gunSetup(true);gunRayEnable();fake::rayPending=5;gunRayDown();fake::leaveDelay=3;request_vehicle_seat_change(1);
+    gunSetup(true);gunRayEnable();fake::rayPending=5;gunRayDown();fake::leaveDelay=3;fake::forceWarpDelay=3;request_vehicle_seat_change(1);
     CHECK(vehicle_seat_change_busy());update_vehicle_teleport_gun();CHECK(gunHasLog("reason=seat-transaction-busy"));
     for(int i=0;i<8;++i)gunFrame();CHECK(fake::a(1).car==10);CHECK(fake::rayJobs.empty());CHECK(fake::rayStarts==1);
     gunSetup();gunRayEnable();fake::rayPending=2;gunRayDown();for(int i=0;i<6;++i)update_vehicle_teleport_gun();

@@ -45,7 +45,7 @@ def main():
                       'TASK_COMBAT_PED(', 'TASK_VEHICLE_CHASE(', 'SET_VEHICLE_MAX_SPEED('):
         assert forbidden not in code, forbidden
     assert '0x21D33957' in policy and '0xF09B15B3' in policy and '0x158BB33F920D360C' not in code
-    for name in ('bodyguard_drive.cpp','bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h','vehicle_seats.cpp','vehicle_seats.h','vehicle_teleport_gun.cpp','vehicle_teleport_gun.h'):
+    for name in ('bodyguard_drive.cpp','bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h','vehicle_seats.cpp','vehicle_seats.h','vehicle_ride_state.h','vehicle_teleport_gun.cpp','vehicle_teleport_gun.h','vehicle_teleport_geometry.h','vehicle_teleport_targeting.cpp','vehicle_teleport_targeting.h','vehicle_teleport_seat_policy.cpp','vehicle_teleport_seat_policy.h'):
         for suffix in ('','.filters'):
             project = (SOURCE.parent/('EnhancedNativeTrainer.vcxproj'+suffix)).read_text(encoding='utf-8')
             assert project.count('Include="src\\features\\'+name+'"') == 1
@@ -63,6 +63,9 @@ def main():
     (out/'bodyguard_drive_under_test.cpp').write_text(code,encoding='utf-8',newline='\n')
     seat=(SOURCE/'features/vehicle_seats.cpp').read_text(encoding='utf-8')
     assert seat==(ROOT/'features/vehicle_seats/vehicle_seats.cpp').read_text(encoding='utf-8')
+    ride=(SOURCE/'features/vehicle_ride_state.h').read_text(encoding='utf-8')
+    assert ride==(ROOT/'features/vehicle_seats/vehicle_ride_state.h').read_text(encoding='utf-8')
+    (out/'vehicle_ride_state.h').write_text(ride.replace('#include "../../inc/natives.h"',''),encoding='utf-8',newline='\n')
     for header in ('vehicle_seats.h','vehicle_teleport_gun.h','bodyguards.h','bodyguard_drive.h','drive_to_marker.h','../io/translation.h','../debug/debuglog.h'):
         seat=seat.replace('#include "'+header+'"','')
     (out/'vehicle_seats_under_test.cpp').write_text(seat,encoding='utf-8',newline='\n')
@@ -76,8 +79,14 @@ def main():
     assert script.index('maintain_vehicle_seat_change();')<script.index('maintain_bodyguards();')
     assert 'vehicle_seat_change_before_dismiss(spawnedENTBodyguards[b_curr_num]);' in guards
     assert 'vehicle_seat_change_in_vehicle(requestedVehicle)' in legacy
-    for forbidden in ('WAIT(', 'CREATE_PED(', 'DELETE_PED(', 'SET_ENTITY_COORDS(', 'SET_VEHICLE_FORWARD_SPEED(', 'SET_VEHICLE_MAX_SPEED('):
+    for forbidden in ('WAIT(', 'CREATE_PED(', 'DELETE_PED(', 'DELETE_ENTITY(', 'SET_ENTITY_HEALTH(',
+                      'APPLY_FORCE_TO_ENTITY(', 'SET_ENTITY_COORDS(', 'SET_VEHICLE_FORWARD_SPEED(', 'SET_VEHICLE_MAX_SPEED('):
         assert forbidden not in seat, forbidden
+    assert seat.count('TASK::CLEAR_PED_TASKS_IMMEDIATELY(')==seat.count('TASK::CLEAR_PED_TASKS_IMMEDIATELY(tx.npc)')==2
+    assert seat.count('ENTITY::SET_ENTITY_COORDS_NO_OFFSET(')==seat.count('ENTITY::SET_ENTITY_COORDS_NO_OFFSET(tx.npc,')==1
+    assert 'PED::GET_VEHICLE_PED_IS_IN(' not in seat
+    assert 'vehicle_ride::resolve(' in seat
+    assert 'constexpr Tick Limit=1000;' in seat
     from integrate_vehicle_seats import MESSAGES as SEAT_MESSAGES
     for key,(english,chinese) in SEAT_MESSAGES.items():
         assert ini['VehicleSeats.'+key]==chinese and bindings['defaults']['VehicleSeats.'+key]==english

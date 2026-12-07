@@ -36,7 +36,7 @@ namespace fake {
 struct Actor {
     bool vehicle=false;
     bool ped=true;
-    bool exists=true, dead=false, human=true, armed=true, otherPlayer=false, sitting=true;
+    bool exists=true, dead=false, dying=false,ragdoll=false,human=true, armed=true, otherPlayer=false, sitting=true;
     float ability=0.25f, aggression=0.3f;
     Hash model=123;
     Vehicle car=10;
@@ -54,6 +54,7 @@ struct Actor {
     Hash group=1;
     std::map<int,bool> flags;
     Vector3 position{0,0,30};
+    Vector3 forward{0,1,0},right{1,0,0},up{0,0,1};
 };
 std::map<int,Actor> actors;
 Tick time=0;
@@ -88,14 +89,50 @@ int suppressed=0,aimReads=0;
 std::map<int,bool> attack,justPressed;
 std::map<std::pair<int,int>,bool> disabled;
 std::map<std::pair<int,int>,bool> entering;
+std::vector<Vehicle> vehiclePool;
+bool poolSaturated=false,poolInvalid=false;
+bool deadExitInside=false;
+bool deadLeaveFails=false,deadClearFails=false,leaveInactive=false;
+int poolReads=0,dimensionReads=0;
+Tick poolDelay=0;
+std::map<Hash,std::pair<Vector3,Vector3>> modelBoxes;
+struct ForceOp { Ped ped; Vector3 position; int remaining; };
+std::vector<ForceOp> forceQueue,forceCalls;
+std::vector<Ped> immediateClearPeds;
+bool forceWarpFails=false,forceKeepRawVehicle=false,immediateClearVacates=false,intrudeOnPlayerMove=false;
+int forceWarpDelay=0;
+Ped forceSeatIntruder=0;
+int forceIntruderSeat=-99;
 
 
 std::vector<Vector3> targets;
 std::vector<std::string> logs, messages;
 Actor& a(int p){return actors[p];}
 bool exists(int p){return p && actors.count(p) && actors.at(p).exists;}
+void leaveResult(Ped p,Vehicle car){
+    a(p).car=0;a(p).seat=-2;
+    // Fake engine effect of a supported warp-out Native, not a production
+    // coordinate operation. A separate case models an unsafe engine exit.
+    if(a(p).dead&&!deadExitInside){const auto& v=a(car);a(p).position={v.position.x+v.right.x*10,v.position.y+v.right.y*10,v.position.z+v.right.z*10};}
+}
+void forceResult(Ped p,Vector3 position){
+    Vehicle old=a(p).car;
+    a(p).position=position;a(p).car=0;a(p).seat=-2;
+    if(forceKeepRawVehicle)a(p).reportedCar=old;
+}
+}
+int worldGetAllVehicles(int* values,int capacity){
+    fake::time+=fake::poolDelay;
+    ++fake::poolReads;if(fake::poolInvalid)return -1;
+    int count=fake::poolSaturated ? capacity : std::min(capacity,static_cast<int>(fake::vehiclePool.size()));
+    for(int i=0;i<count;++i)values[i]=fake::vehiclePool.empty()?0:fake::vehiclePool[static_cast<std::size_t>(i)%fake::vehiclePool.size()];
+    return count;
 }
 std::vector<Ped> spawnedENTBodyguards;
+std::vector<Hash> spawnedBodyguardsSecWeap;
+bool featureBodyguardDespawn=false;
+int releasedDeadGuards=0;
+void add_body_blip(){}
 bool stop_b=false, c_armed=true, featureAddRemoveWeapon=false, requireRefreshOfBodyguardMainMenu=false;
 bool featureGravityGun=false,grav_target_locked=false,shown_gravitygun_message=false;
 Entity grav_entity=0;
@@ -107,7 +144,7 @@ void set_status_text(const std::string& s){fake::messages.push_back(s);}
 void write_text_to_log_file(const std::string& s){fake::logs.push_back(s);}
 bool chauffeur_conflicts_with_bodyguard_drive(Ped,Vehicle){return fake::legacyBusy;}
 namespace MISC {
-void GET_MODEL_DIMENSIONS(Hash,Vector3* lo,Vector3* hi){*lo={-1,-2,-1};*hi={1,2,1};}
+void GET_MODEL_DIMENSIONS(Hash model,Vector3* lo,Vector3* hi){++fake::dimensionReads;auto found=fake::modelBoxes.find(model);if(found==fake::modelBoxes.end()){*lo={-1,-2,-1};*hi={1,2,1};}else{*lo=found->second.first;*hi=found->second.second;}}
 int GET_GAME_TIMER(){return static_cast<int>(fake::time);}
 int GET_RANDOM_INT_IN_RANGE(int low,int high){return low+static_cast<int>(fake::random++%static_cast<unsigned>(high-low));}
 Hash GET_HASH_KEY(const char*){return 999;}
@@ -122,6 +159,27 @@ Vector3 GET_ENTITY_COORDS(Entity p,bool){return fake::a(p).position;}
 bool IS_ENTITY_A_PED(Entity p){return fake::exists(p) && !fake::a(p).vehicle && fake::a(p).ped;}
 bool IS_ENTITY_A_VEHICLE(Entity p){return fake::exists(p) && fake::a(p).vehicle;}
 float GET_ENTITY_SPEED(Entity){return fake::speed;}
+void SET_PED_AS_NO_LONGER_NEEDED(Ped*){++releasedDeadGuards;}
+void GET_ENTITY_MATRIX(Entity p,Vector3* forward,Vector3* right,Vector3* up,Vector3* position){const auto& a=fake::a(p);*forward=a.forward;*right=a.right;*up=a.up;*position=a.position;}
+Vector3 GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS(Entity p,float x,float y,float z){
+    const auto& a=fake::a(p);Vector3 d{x-a.position.x,y-a.position.y,z-a.position.z};
+    auto project=[&](Vector3 axis){return d.x*axis.x+d.y*axis.y+d.z*axis.z;};
+    return {project(a.right),project(a.forward),project(a.up)};
+}
+Vector3 GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(Entity p,float x,float y,float z){
+    const auto& a=fake::a(p);
+    return {a.position.x+a.right.x*x+a.forward.x*y+a.up.x*z,
+            a.position.y+a.right.y*x+a.forward.y*y+a.up.y*z,
+            a.position.z+a.right.z*x+a.forward.z*y+a.up.z*z};
+}
+void SET_ENTITY_COORDS_NO_OFFSET(Entity p,float x,float y,float z,bool keepTasks,bool keepIK,bool warp){
+    if(p==fake::player || keepTasks || keepIK || !warp)throw std::runtime_error("Unsafe forced exit arguments");
+    fake::forceCalls.push_back({p,{x,y,z},fake::forceWarpDelay});
+    if(fake::forceSeatIntruder){fake::a(fake::forceSeatIntruder).car=fake::a(p).car;fake::a(fake::forceSeatIntruder).seat=fake::forceIntruderSeat;}
+    if(fake::forceWarpFails)return;
+    if(fake::forceWarpDelay){fake::forceQueue.push_back({p,{x,y,z},fake::forceWarpDelay});return;}
+    fake::forceResult(p,{x,y,z});
+}
 }
 namespace PED {
 bool IS_PED_A_PLAYER(Ped p){return p==fake::player || fake::a(p).otherPlayer;}
@@ -132,12 +190,13 @@ void SET_PED_INTO_VEHICLE(Ped p,Vehicle car,int seat){
     if((p==fake::player && fake::playerEnterFails) || (p!=fake::player && seat==fake::npcFailureSeat))return;
     if(fake::enterDelay){fake::seatQueue.push_back({p,car,seat,fake::enterDelay,false});return;}
     fake::a(p).car=car;fake::a(p).seat=seat;fake::a(p).reportedCar=-1;
+    if(p==fake::player && fake::intrudeOnPlayerMove){fake::a(4).car=car;fake::a(4).seat=0;}
     if(p==fake::player && fake::invalidateNpcOnPlayerMove)fake::a(3).dead=true;
 }
 
 void SET_DRIVER_ABILITY(Ped p,float v){++fake::abilityWrites;fake::a(p).ability=v;}
 void SET_DRIVER_AGGRESSIVENESS(Ped p,float v){++fake::aggressionWrites;fake::a(p).aggression=v;}
-bool IS_PED_DEAD_OR_DYING(Ped p,bool){return fake::a(p).dead;}
+bool IS_PED_DEAD_OR_DYING(Ped p,bool){return fake::a(p).dead||fake::a(p).dying;}
 bool IS_PED_HUMAN(Ped p){return fake::a(p).human;}
 bool IS_PED_SITTING_IN_VEHICLE(Ped p,Vehicle v){return fake::a(p).car==v && fake::a(p).sitting;}
 bool IS_PED_IN_ANY_VEHICLE(Ped p,bool){const auto& a=fake::a(p);return a.inVehicle<0 ? a.car!=0 : a.inVehicle!=0;}
@@ -148,6 +207,8 @@ bool GET_PED_CONFIG_FLAG(Ped p,int f,bool){return fake::a(p).flags[f];}
 void SET_PED_CONFIG_FLAG(Ped p,int f,bool v){fake::a(p).flags[f]=v;}
 Hash GET_PED_RELATIONSHIP_GROUP_HASH(Ped p){return fake::a(p).group;}
 bool IS_PED_GROUP_MEMBER(Ped p,int group){return fake::a(p).group==static_cast<Hash>(group);}
+void SET_PED_NEVER_LEAVES_GROUP(Ped,bool){}
+void REMOVE_PED_FROM_GROUP(Ped){}
 int GET_RELATIONSHIP_BETWEEN_PEDS(Ped p,Ped){return fake::a(p).relation;}
 bool IS_PED_IN_COMBAT(Ped p,Ped target){return fake::a(p).combatTarget==target;}
 Entity GET_PED_TARGET_FROM_COMBAT_PED(Ped p,int){return fake::a(p).reportedTarget ? fake::a(p).reportedTarget : fake::a(p).combatTarget;}
@@ -240,9 +301,9 @@ void TASK_LEAVE_VEHICLE(Ped p,Vehicle car,int flags){
     if(flags!=16 || p==fake::player)throw std::runtime_error("Unexpected exit operation");
     ++fake::leaveCalls;fake::seatCalls.push_back({p,car,-2,fake::leaveDelay,true});
     fake::a(p).taskHash=0x1AE73569;fake::a(p).task=1;
-    if(fake::leaveFails)return;
+    if(fake::leaveFails || (fake::a(p).dead&&fake::deadLeaveFails)){if(fake::leaveInactive){fake::a(p).task=3;fake::a(p).taskHash=0;}return;}
     if(fake::leaveDelay){fake::seatQueue.push_back({p,car,-2,fake::leaveDelay,true});return;}
-    fake::a(p).car=0;fake::a(p).seat=-2;
+    fake::leaveResult(p,car);
 }
 
 int GET_SCRIPT_TASK_STATUS(Ped p,Hash hash){
@@ -251,10 +312,22 @@ int GET_SCRIPT_TASK_STATUS(Ped p,Hash hash){
     return hash==a.taskHash?a.task:7;
 }
 void CLEAR_PED_TASKS(Ped p){
+    if(fake::a(p).dead&&fake::deadClearFails){++fake::clears;return;}
     for(auto it=fake::seatQueue.begin();it!=fake::seatQueue.end();) {
         if(it->ped==p && it->leave)it=fake::seatQueue.erase(it);else ++it;
     }
     ++fake::clears;fake::a(p).task=3;fake::a(p).taskHash=0;}
+void CLEAR_PED_TASKS_IMMEDIATELY(Ped p){
+    fake::immediateClearPeds.push_back(p);
+    for(auto it=fake::seatQueue.begin();it!=fake::seatQueue.end();){
+        if(it->ped==p && it->leave)it=fake::seatQueue.erase(it);else ++it;
+    }
+    fake::a(p).task=3;fake::a(p).taskHash=0;
+    if(fake::immediateClearVacates && fake::a(p).car){
+        auto old=fake::a(p).car;fake::leaveResult(p,old);
+        if(fake::forceKeepRawVehicle)fake::a(p).reportedCar=old;
+    }
+}
 bool IS_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(Ped p){return fake::a(p).attached;}
 void CLEAR_DRIVEBY_TASK_UNDERNEATH_DRIVING_TASK(Ped p){fake::a(p).attached=false;}
 void TASK_VEHICLE_MISSION(Ped p,Vehicle,Vehicle,int mission,float,int,float,float,bool){
@@ -290,7 +363,12 @@ bool vehicle_seat_change_keeps_passenger(Ped,Vehicle);
 #include "vehicle_seats_under_test.cpp"
 #include "vehicle_teleport_gun.h"
 #include "vehicle_gun_menu_under_test.cpp"
+#include "vehicle_teleport_targeting.h"
+#include "vehicle_teleport_targeting_under_test.cpp"
+#include "vehicle_teleport_seat_policy.h"
+#include "vehicle_teleport_seat_policy_under_test.cpp"
 #include "vehicle_teleport_gun_under_test.cpp"
+#include "vehicle_teleport_dead_cleanup_under_test.cpp"
 
 int checks=0;
 #define CHECK(x) do { ++checks; if(!(x)) throw std::runtime_error(std::string(__func__)+":"+std::to_string(__LINE__)+": " #x); } while(false)
@@ -307,6 +385,14 @@ void setup(Mode mode=Mode::Destination) {
     fake::suppressed=fake::aimReads=0;fake::attack.clear();fake::justPressed.clear();fake::disabled.clear();fake::entering.clear();
     vehicle_seats_local::tx=vehicle_seats_local::Transaction{};vehicle_seats_local::advancing=false;
     fake::seatQueue.clear();fake::seatCalls.clear();fake::leaveDelay=fake::enterDelay=fake::leaveCalls=0;
+    fake::vehiclePool.clear();fake::modelBoxes.clear();fake::poolSaturated=fake::poolInvalid=false;fake::poolReads=fake::dimensionReads=0;
+    fake::deadExitInside=false;
+    fake::deadLeaveFails=fake::deadClearFails=fake::leaveInactive=false;
+    fake::poolDelay=0;
+    fake::forceQueue.clear();fake::forceCalls.clear();fake::immediateClearPeds.clear();
+    fake::forceWarpFails=fake::forceKeepRawVehicle=fake::immediateClearVacates=fake::intrudeOnPlayerMove=false;fake::forceWarpDelay=0;
+    fake::forceSeatIntruder=0;fake::forceIntruderSeat=-99;
+    vehicle_teleport_targeting::resetModelCache();
     fake::seats=4;fake::leaveFails=fake::playerEnterFails=fake::invalidateNpcOnPlayerMove=false;fake::npcFailureSeat=-99;
     probe=ProbeManager{};sessionSerial=0;probeEpoch=0;
     fake::pendingProbes.clear();fake::probeStarts=fake::probePolls=fake::abilityWrites=fake::aggressionWrites=0;
@@ -323,6 +409,7 @@ void setup(Mode mode=Mode::Destination) {
     fake::navCalls=fake::wanderCalls=fake::stops=fake::shots=fake::clears=fake::styleChanges=0;
     fake::targets.clear();fake::logs.clear();fake::messages.clear();
     spawnedENTBodyguards={2,3};stop_b=false;c_armed=true;featureAddRemoveWeapon=false;TelChauffeur_speed_IndexN=1;
+    spawnedBodyguardsSecWeap={0,0};featureBodyguardDespawn=false;releasedDeadGuards=0;
 }
 void tick(Tick delta=400){fake::time+=delta;maintain_bodyguard_drive();}
 void begin(Mode mode=Mode::Destination){setup(mode);start();tick();CHECK(session.phase==Phase::Driving);}
@@ -706,11 +793,16 @@ void cacheProbeAndRiskTests(){
     fake::wanted=1;tick();CHECK(session.risk.aggressive);CHECK(fake::shots==0);
 }
 void seatEngineFrame(){
+    for(auto it=fake::forceQueue.begin();it!=fake::forceQueue.end();){
+        if(--it->remaining>0){++it;continue;}
+        auto op=*it;it=fake::forceQueue.erase(it);
+        if(fake::exists(op.ped))fake::forceResult(op.ped,op.position);
+    }
     for(auto it=fake::seatQueue.begin();it!=fake::seatQueue.end();) {
         if(--it->remaining>0){++it;continue;}
         auto op=*it;it=fake::seatQueue.erase(it);
         if(!fake::exists(op.ped) || !fake::exists(op.car))continue;
-        if(op.leave){fake::a(op.ped).car=0;fake::a(op.ped).seat=-2;}
+        if(op.leave){fake::leaveResult(op.ped,op.car);}
         else if(VEHICLE::IS_VEHICLE_SEAT_FREE(op.car,op.seat,FALSE)){
             fake::a(op.ped).car=op.car;fake::a(op.ped).seat=op.seat;fake::a(op.ped).reportedCar=-1;
         }
@@ -742,20 +834,20 @@ void seatTests(){
     seatFrame();seatFrame();CHECK(vehicle_seats_local::tx.stage==Stage::MovingNPC);
     fake::a(3).sitting=true;seatFrame();CHECK(vehicle_seats_local::tx.stage==Stage::Idle);seatsAt(1,0);
     // S05: independent failures and bounded rollback.
-    setup();fake::leaveFails=true;request_vehicle_seat_change(1);seatFrame(1000);seatsAt(0,1);
-    CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(fake::leaveCalls==1);CHECK(fake::clears==1);
+    setup();fake::leaveFails=true;fake::forceWarpFails=true;request_vehicle_seat_change(1);seatFrame(1000);seatsAt(0,1);
+    CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(fake::leaveCalls==1);CHECK(fake::immediateClearPeds.size()==2);
     setup();fake::playerEnterFails=true;request_vehicle_seat_change(1);seatFrame(1000);seatsAt(0,1);CHECK(fake::seatCalls.size()==3);
     setup();fake::npcFailureSeat=0;request_vehicle_seat_change(1);seatFrame(1000);seatsAt(0,1);CHECK(fake::seatCalls.size()==5);
     setup();fake::npcFailureSeat=0;request_vehicle_seat_change(1);fake::npcFailureSeat=1;seatFrame(1000);
     CHECK(vehicle_seats_local::tx.stage==Stage::Rollback);seatFrame(1000);CHECK(vehicle_seats_local::tx.stage==Stage::Idle);
     CHECK(fake::a(1).seat==0);CHECK(fake::a(3).car==0);
     // S06: never insert into a third party's seat; identity changes cannot redirect recovery.
-    setup();fake::leaveDelay=1;request_vehicle_seat_change(1);seatEngineFrame();fake::a(4).seat=1;maintain_vehicle_seat_change();
+    setup();fake::leaveDelay=1;fake::forceWarpDelay=1;request_vehicle_seat_change(1);seatEngineFrame();fake::a(4).seat=1;maintain_vehicle_seat_change();
     CHECK(fake::a(4).seat==1);CHECK(fake::a(1).seat==0);CHECK(fake::seatCalls.size()==1);
     setup();fake::enterDelay=1;request_vehicle_seat_change(1);seatEngineFrame();fake::a(4).seat=0;maintain_vehicle_seat_change();
     CHECK(fake::a(4).seat==0);CHECK(fake::seatCalls.size()==2);CHECK(vehicle_seats_local::tx.stage==Stage::Idle);
     for(int fault=0;fault<8;++fault){
-        setup();fake::leaveDelay=20;request_vehicle_seat_change(1);
+        setup();fake::leaveDelay=20;fake::forceWarpDelay=20;request_vehicle_seat_change(1);
         if(fault==0)fake::a(3).model=456;
         if(fault==1)fake::a(3).car=11;
         if(fault==2)fake::a(10).exists=false;
@@ -776,39 +868,39 @@ void seatTests(){
     // S08: P11 driver handoff cancels officially, even if swap later fails.
     begin();request_vehicle_seat_change(-1);CHECK(session.phase==Phase::Idle);CHECK(fake::stops==1);
     CHECK(fake::a(1).seat==-1);CHECK(fake::a(2).seat==0);int nav=fake::navCalls;tick(10000);CHECK(fake::navCalls==nav);
-    begin();fake::leaveFails=true;request_vehicle_seat_change(-1);seatFrame(1000);
+    begin();fake::leaveFails=true;fake::forceWarpFails=true;request_vehicle_seat_change(-1);seatFrame(1000);
     CHECK(session.phase==Phase::Idle);CHECK(fake::a(1).seat==0);CHECK(fake::a(2).seat==-1);CHECK(fake::navCalls==1);
     // S09: passenger swap during detour leaves navigation and unrelated shooting unchanged.
     beginRisk();threeBreakthroughs();tick();fake::a(4).seat=2;spawnedENTBodyguards.push_back(4);threat();frames(8);
     Vector3 target=session.target;Hash native=session.actualTask;unsigned generation=session.taskGeneration;
     int budget=session.escape.breakthroughs,retries=session.watch.retries;nav=fake::navCalls;
-    fake::leaveDelay=2;request_vehicle_seat_change(1);CHECK(!fake::a(3).flags[17]);CHECK(fake::a(2).attached);
+    fake::leaveDelay=2;fake::forceWarpDelay=2;request_vehicle_seat_change(1);CHECK(fake::a(3).flags[17]);CHECK(fake::a(2).attached);
     CHECK(vehicle_seat_change_reserves(3));CHECK(bodyguard_drive_controls(3));
     seatFrame();seatFrame();seatsAt(1,0);CHECK(fake::navCalls==nav);CHECK(session.taskGeneration==generation);
     CHECK(session.actualTask==native);CHECK(same(session.target,target));CHECK(session.escape.breakthroughs==budget);CHECK(session.watch.retries==retries);
     CHECK(fake::a(4).taskHash==DriveByTask);CHECK(fake::a(2).attached);
     begin();fake::a(4).seat=2;nav=fake::navCalls;request_vehicle_seat_change(2);CHECK(fake::navCalls==nav);CHECK(session.phase==Phase::Driving);
     // A transient sitting flag is tolerated only with authoritative passenger-seat ownership.
-    begin();fake::leaveDelay=2;request_vehicle_seat_change(1);fake::a(1).sitting=false;
+    begin();fake::leaveDelay=2;fake::forceWarpDelay=2;request_vehicle_seat_change(1);fake::a(1).sitting=false;
     seatFrame();CHECK(session.phase==Phase::Driving);CHECK(vehicle_seat_change_keeps_passenger(1,10));
     seatFrame();CHECK(session.phase==Phase::Driving);CHECK(vehicle_seats_local::tx.stage!=Stage::Idle);
     fake::a(1).sitting=true;seatFrame();CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(fake::navCalls==1);
     begin();threat();tick(3000);request_vehicle_seat_change(0);CHECK(fake::a(2).attached);CHECK(fake::stops==0);CHECK(fake::seatCalls.empty());
     // S10, S11: cancellation, dismissal, wraparound and late leave cancellation.
-    setup();fake::time=0xffffff00u;fake::leaveDelay=20;request_vehicle_seat_change(1);seatFrame(1000);
+    setup();fake::time=0xffffff00u;fake::leaveDelay=20;fake::forceWarpFails=true;request_vehicle_seat_change(1);seatFrame(1000);
     CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(fake::seatQueue.empty());
     for(int i=0;i<25;++i)seatFrame();seatsAt(0,1);CHECK(fake::leaveCalls==1);
-    setup();fake::leaveDelay=20;request_vehicle_seat_change(1);vehicle_seat_change_before_dismiss(3);
+    setup();fake::leaveDelay=20;fake::forceWarpFails=true;request_vehicle_seat_change(1);vehicle_seat_change_before_dismiss(3);
     CHECK(vehicle_seats_local::tx.stage==Stage::Idle);CHECK(!vehicle_seat_change_reserves(3));CHECK(fake::seatQueue.empty());
-    setup();fake::leaveDelay=20;request_vehicle_seat_change(1);cancel_vehicle_seat_change("reset");cancel_vehicle_seat_change("reset");
-    CHECK(fake::clears==1);CHECK(fake::leaveCalls==1);seatsAt(0,1);
+    setup();fake::leaveDelay=20;fake::forceWarpFails=true;request_vehicle_seat_change(1);cancel_vehicle_seat_change("reset");cancel_vehicle_seat_change("reset");
+    CHECK(fake::immediateClearPeds.size()==2);CHECK(fake::leaveCalls==1);seatsAt(0,1);
     // Direct insertion has no cancellable engine handle. A late result cannot revive our transaction.
     setup();fake::enterDelay=25;request_vehicle_seat_change(1);seatFrame(1000);seatFrame(1000);
     CHECK(vehicle_seats_local::tx.stage==Stage::Idle);int calls=static_cast<int>(fake::seatCalls.size());
     for(int i=0;i<30;++i)seatFrame();CHECK(vehicle_seats_local::tx.stage==Stage::Idle);
     CHECK(static_cast<int>(fake::seatCalls.size())==calls);CHECK(fake::navCalls==0);
     // An external NPC task superseding leave must not be cleared by our rollback.
-    setup();fake::leaveFails=true;request_vehicle_seat_change(1);fake::a(3).taskHash=55;cancel_vehicle_seat_change("reset");
+    setup();fake::leaveFails=true;fake::forceWarpFails=true;request_vehicle_seat_change(1);fake::a(3).taskHash=55;cancel_vehicle_seat_change("reset");
     CHECK(fake::a(3).taskHash==55);CHECK(fake::clears==0);
 }
 void menuTests(){
@@ -832,13 +924,30 @@ void rolloverTests(){
 #include "vehicle_teleport_gun_cases.h"
 #include "vehicle_teleport_ray_cases.h"
 #include "vehicle_teleport_occupancy_cases.h"
+#include "vehicle_teleport_v2_cases.h"
+#include "vehicle_teleport_geometry_cases.h"
+#include "vehicle_teleport_hybrid_cases.h"
+#include "vehicle_teleport_driver_cases.h"
+#include "vehicle_teleport_v2_integration_cases.h"
+#include "vehicle_seat_force_cases.h"
 int main(int argc,char** argv){
     try {
+        if(argc>1 && std::string(argv[1])=="force-repro"){seatForceRefusedExitRepro();std::cout<<"PASS: forced seat exit tracer, "<<checks<<" assertions\n";return 0;}
+        if(argc>1 && std::string(argv[1])=="seat-force"){seatForceAllTests();std::cout<<"PASS: forced seat exchange, "<<checks<<" assertions\n";return 0;}
+        if(argc>1 && std::string(argv[1])=="v2-integration"){gunV2IntegrationTests();std::cout<<"PASS: V2 integration, "<<checks<<" assertions\n";return 0;}
+        if(argc>1 && std::string(argv[1])=="driver"){gunDriverAllTests();std::cout<<"PASS: driver seating, "<<checks<<" assertions\n";return 0;}
+        if(argc>1 && std::string(argv[1])=="dead-driver-repro"){gunDeadDriverReproTest();std::cout<<"PASS: dead driver tracer, "<<checks<<" assertions\n";return 0;}
+        if(argc>1 && std::string(argv[1])=="geometry"){gunGeometryTests();std::cout<<"PASS: geometry, "<<checks<<" assertions\n";return 0;}
+        if(argc>1 && std::string(argv[1])=="hybrid"){gunHybridAllTests();std::cout<<"PASS: hybrid picking, "<<checks<<" assertions\n";return 0;}
+        if(argc>1 && std::string(argv[1])=="hybrid-repro"){gunHybridReproTest();std::cout<<"PASS: hybrid tracer, "<<checks<<" assertions\n";return 0;}
+        if(argc>1 && std::string(argv[1])=="driver-repro"){gunDriverPriorityReproTest();std::cout<<"PASS: driver priority tracer, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="occupancy-source") {gunOccupancyRequestReproTest(argc>2 ? std::stoi(argv[2]) : 20);std::cout<<"PASS: teleport source occupancy, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="occupancy") {gunOccupancyAllTests();std::cout<<"PASS: teleport occupancy, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="ray") {gunRayAllTests();std::cout<<"PASS: teleport ray acquisition and lifecycle, "<<checks<<" assertions\n";return 0;}
         rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();int seatStart=checks;seatTests();int seatChecks=checks-seatStart;menuTests();rolloverTests();
-        int gunStartChecks=checks;gunOccupancyAllTests();gunRayAllTests();gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();int gunChecks=checks-gunStartChecks;
-        std::cout<<"PASS: production bodyguard + seat + teleport controllers, "<<checks<<" assertions ("<<(gunStartChecks-seatChecks)<<" P11 regression + "<<seatChecks<<" seat + "<<gunChecks<<" teleport); mocked natives, no in-game validation\n";
+        int gunStartChecks=checks;gunOccupancyAllTests();gunRayAllTests();gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();
+        int legacyChecks=checks;gunGeometryTests();gunHybridAllTests();gunDriverAllTests();gunV2IntegrationTests();int gunChecks=checks-gunStartChecks;
+        int forceStart=checks;seatForceAllTests();int forceChecks=checks-forceStart;
+        std::cout<<"PASS: production bodyguard + seat + teleport controllers, "<<checks<<" assertions ("<<(gunStartChecks-seatChecks)<<" P11 regression + "<<seatChecks<<" seat + "<<gunChecks<<" teleport + "<<forceChecks<<" forced seat); legacy_total="<<legacyChecks<<"; mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }

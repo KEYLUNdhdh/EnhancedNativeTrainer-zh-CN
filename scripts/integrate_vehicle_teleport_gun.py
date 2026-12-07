@@ -11,9 +11,16 @@ MESSAGES = {
 
 
 def apply(files, replace, add):
+    # A dead driver reserved by this transaction must not be released by ENT's
+    # independent dead-body cleanup before the leave result is observed.
+    replace('features/bodyguards.cpp',
+        '\t\t\tif (PED::IS_PED_DEAD_OR_DYING(spawnedENTBodyguards[i], true)) {',
+        '\t\t\tif (PED::IS_PED_DEAD_OR_DYING(spawnedENTBodyguards[i], true) && !vehicle_seat_change_reserves(spawnedENTBodyguards[i])) {')
     for key, (en, zh) in MESSAGES.items():
         add('VehicleTeleportGun.' + key, en, zh)
-    for name in ('vehicle_teleport_gun.cpp', 'vehicle_teleport_gun.h'):
+    for name in ('vehicle_teleport_gun.cpp', 'vehicle_teleport_gun.h', 'vehicle_teleport_geometry.h',
+                 'vehicle_teleport_targeting.cpp', 'vehicle_teleport_targeting.h',
+                 'vehicle_teleport_seat_policy.cpp','vehicle_teleport_seat_policy.h'):
         files['features/' + name] = (ROOT / 'features/vehicle_teleport_gun' / name).read_text(encoding='utf-8')
     fn = 'features/weapons.cpp'
     files[fn] = '#include "vehicle_teleport_gun.h"\n' + files[fn]

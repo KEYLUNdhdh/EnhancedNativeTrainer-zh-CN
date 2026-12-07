@@ -10,7 +10,7 @@ MESSAGES={
 
 def apply(files,replace,add):
     for key,(en,zh) in MESSAGES.items():add('VehicleSeats.'+key,en,zh)
-    for name in ('vehicle_seats.cpp','vehicle_seats.h'):
+    for name in ('vehicle_seats.cpp','vehicle_seats.h','vehicle_ride_state.h'):
         files['features/'+name]=(ROOT/'features/vehicle_seats'/name).read_text(encoding='utf-8')
     fn='features/vehicles.cpp'
     files[fn]='#include "vehicle_seats.h"\n'+files[fn]

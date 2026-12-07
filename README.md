@@ -1,12 +1,16 @@
 # Enhanced Native Trainer 简体中文菜单补丁
 
+**最新源码 V2（未构建 ASI）：** 在 `8c4e111` / 功能源码 `50db993` 上增加按需 Hybrid Ray-OBB 识别、驾驶座优先及独立尸体腾座阶段，分别验证后集成。保留原生成功目标、乘车三态、输入门槛、1000ms 事务/回滚与 P11 核心；不改绳索枪及 P11 核心策略。本次获后续授权提交并推送联合源码；不生成 ASI、不打包、不安装，也不启动游戏。现有候选包不包含 V2 或强制换座修订。见[完整实现、默认参数、限制和实机验收](docs/vehicle-teleport-gun-v2.md)及[源码验证记录](validation/bodyguard-driving-report.json)。
+
+**本轮独立换座修订（仅源码）：** 普通 NPC、保镖和陌生驾驶员统一强制腾座，增加即时清任务、必要的车外坐标移动、实际腾座确认、临时限制释放及完整回滚诊断；正常/回滚各 1000ms。与传送枪共享原样提取的三态乘车判断，保留两者各自业务策略。现有 ASI 不包含本次修订。见[换座实现与验收](docs/vehicle-seat-exchange.md)和[联合验证记录](validation/bodyguard-driving-report.json)。
+
 **最新候选 `ENT-58.0-zh-CN-teleport-ride-state-rc1`：** 2026-12-07 获授权构建并打包，功能源码固定为 `50db993`。修复传送枪把非零车辆 getter 误当作当前乘车的问题，统一区分步行、确认入座与上下车/状态矛盾，并补充玩家及 NPC 原始状态日志。Release/x64 构建及 2497 条控制器断言、2215 个翻译键测试通过。提供 ASI 与配套 INI，未安装到游戏，新构建仍待实测。见[构建记录](validation/build-report.json)、[乘车状态与验证说明](docs/vehicle-teleport-gun.md)和[源码验证记录](validation/bodyguard-driving-report.json)。
 
 **已有候选 `ENT-58.0-zh-CN-teleport-ray-rc1`：** 包含 `f151f61` 的传送枪相机射线修复：按下时相机快照、2000 米异步射线、查询取消、松键重试与诊断日志。该旧包没有 `50db993` 乘车状态修复，保留作历史候选。
 
 **已有候选 `ENT-58.0-zh-CN-rope-gun-rc1`：** 此前已获用户授权构建和打包，包含截至 `3369b86` 的绳索枪 R-A/R-B/R-C 修订、旧目标识别版传送枪、座位交换及 P11。提供 Release/x64 ASI 与配套的 2215 键 `translation.ini`。该包构建记录保留，未自动安装，游戏实测待完成。
 
-绳索枪使用信号枪两次射击连接挂点，支持地图锚点、多绳收放、ID/准星选择、可重绑快捷键与有界增强牵引；默认 20 条、最多 64 条，参数仍待实机校准，详见[实现与默认键位](docs/rope-gun.md)。传送枪使用电击枪，与重力枪互斥，允许剧情任务中使用；座位选择优先级保持不变，详见[传送枪说明](docs/vehicle-teleport-gun.md)。
+绳索枪使用信号枪两次射击连接挂点，支持地图锚点、多绳收放、ID/准星选择、可重绑快捷键与有界增强牵引；默认 20 条、最多 64 条，参数仍待实机校准，详见[实现与默认键位](docs/rope-gun.md)。传送枪使用电击枪，与重力枪互斥，允许剧情任务中使用；已发布 `50db993` 包仍采用乘客优先，源码 V2 改为驾驶座优先，详见[传送枪说明](docs/vehicle-teleport-gun.md)。
 
 其他已包含功能：[座位交换](docs/vehicle-seat-exchange.md)、[P11 战斗驾驶与局部脱困](docs/bodyguard-driving-p11.md)。这些文档中先前源码交付的状态属于历史记录，当前候选构建以 `validation/build-report.json` 为准。
 
@@ -25,7 +29,7 @@
 | 内容 | 位置与状态 |
 |---|---|
 | 安装用 ASI 与翻译表 | `dist/ENT-58.0-zh-CN-teleport-ride-state-rc1.zip`，包含 `50db993` 乘车状态修复 ASI 和配套 2215 键 INI |
-| 源码接入补丁 | [`patches/menu-localization.patch`](patches/menu-localization.patch)，应用于固定上游提交 |
+| V2 源码接入补丁 | [`patches/menu-localization.patch`](patches/menu-localization.patch)，应用于固定上游提交；未构建为新 ASI |
 | 每处上下文的处理记录 | [`localization/context-bindings.json`](localization/context-bindings.json) |
 | 构建和验证记录 | [`docs/实现与验证.md`](docs/实现与验证.md) |
 | 构建哈希与源码测试回执 | [`validation/build-report.json`](validation/build-report.json)保留现有候选构建；[当前源码验证](validation/bodyguard-driving-report.json)记录乘车状态基线失败、修复回归及历史功能证据 |
@@ -59,7 +63,7 @@ python scripts/verify_bodyguard_reproducibility.py
 - 新键的格式占位符和 GTA 控制标记校核通过。
 - 274 个静态数据表保持原值，1 个热键表仅尾部追加；显示与游戏资源标识分开处理。
 - 实际生产 C++ 读取器对全部2215个键逐一核验，并测试 UTF-8、BOM、CRLF、空值回退、缺文件回退、空格保存及列表存储期。
-- 当前候选通过 Release/x64 完整编译、2497 条生产控制器断言；14 单元 SDK 语法检查与 46 文件补丁回放的源码哈希仍匹配。其中传送枪 1060 条、绳索枪 582 条。
+- 已发布 `50db993` 候选在发布时通过 Release/x64 编译、2497 条控制器断言、14 单元 SDK 语法检查与 46 文件补丁回放。当前 V2 仅做源码验证，当前计数和范围见源码验证记录，不能将旧 ASI 的构建证明套用于 V2。
 - 保镖驾驶使用真实控制器源码进行模拟 native 测试，并校验重复生成、干净上游补丁回放和新源文件收录。
 - **游戏内测试未完成**，实机检查表见安装说明。
 

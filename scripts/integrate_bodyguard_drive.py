@@ -146,8 +146,8 @@ def write_project_files(upstream, output):
         rel = 'EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj' + suffix
         text = (upstream/rel).read_text(encoding='utf-8-sig')
         for tag, baseline, names in (
-            ('ClCompile', 'bodyguards.cpp', ('bodyguard_drive.cpp','vehicle_seats.cpp','vehicle_teleport_gun.cpp','rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp')),
-            ('ClInclude', 'bodyguards.h', ('bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h','vehicle_seats.h','vehicle_teleport_gun.h','rope_gun.h','rope_gun_policy.h'))):
+            ('ClCompile', 'bodyguards.cpp', ('bodyguard_drive.cpp','vehicle_seats.cpp','vehicle_teleport_gun.cpp','vehicle_teleport_targeting.cpp','vehicle_teleport_seat_policy.cpp','rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp')),
+            ('ClInclude', 'bodyguards.h', ('bodyguard_drive.h','bodyguard_drive_policy.h','bodyguard_drive_points.h','vehicle_seats.h','vehicle_ride_state.h','vehicle_teleport_gun.h','vehicle_teleport_geometry.h','vehicle_teleport_targeting.h','vehicle_teleport_seat_policy.h','rope_gun.h','rope_gun_policy.h'))):
             if suffix:
                 import re
                 pattern = r'    <' + tag + r' Include="src\\features\\' + re.escape(baseline) + r'">[\s\S]*?</' + tag + '>'

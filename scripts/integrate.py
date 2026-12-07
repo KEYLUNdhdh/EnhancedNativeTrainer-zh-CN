@@ -296,7 +296,8 @@ def main():
             if (target/fn).read_bytes() != (source/fn).read_bytes():
                 (target/fn).write_bytes((source/fn).read_bytes())
             continue
-        if fn not in ('io/translation.h','io/translation.cpp') and ('tr(' in text or 'tr_caption' in text):
+        # Targeting has no localized UI; ostringstream::str() is not tr().
+        if fn not in ('io/translation.h','io/translation.cpp','features/vehicle_teleport_targeting.cpp') and ('tr(' in text or 'tr_caption' in text):
             # Most files already include this transitively, but a direct dependency
             # is clearer and avoids include-order accidents in standalone headers.
             if fn != 'io/translation.h' and 'translation.h"' not in text:

@@ -1,5 +1,5 @@
 diff --git a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
-index ea1887571f38dc6748054c1640621f73324e914f..5693858aed0749be4a62da8d08b335e4728d489c 100644
+index ea1887571f38dc6748054c1640621f73324e914f..fa2358992f4cf8615d2979aa1618054f80136383 100644
 --- a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
 +++ b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
 @@ -1,4 +1,4 @@
@@ -8,20 +8,22 @@ index ea1887571f38dc6748054c1640621f73324e914f..5693858aed0749be4a62da8d08b335e4
  <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
    <ItemGroup Label="ProjectConfigurations">
      <ProjectConfiguration Include="Debug|x64">
-@@ -16,6 +16,12 @@
+@@ -16,6 +16,14 @@
      <ClCompile Include="src\features\anims.cpp" />
      <ClCompile Include="src\features\area_effect.cpp" />
      <ClCompile Include="src\features\bodyguards.cpp" />
 +    <ClCompile Include="src\features\bodyguard_drive.cpp" />
 +    <ClCompile Include="src\features\vehicle_seats.cpp" />
 +    <ClCompile Include="src\features\vehicle_teleport_gun.cpp" />
++    <ClCompile Include="src\features\vehicle_teleport_targeting.cpp" />
++    <ClCompile Include="src\features\vehicle_teleport_seat_policy.cpp" />
 +    <ClCompile Include="src\features\rope_gun.cpp" />
 +    <ClCompile Include="src\features\rope_gun_keys.cpp" />
 +    <ClCompile Include="src\features\rope_gun_menu.cpp" />
      <ClCompile Include="src\features\drive_to_marker.cpp" />
      <ClCompile Include="src\features\enginedegrade.cpp" />
      <ClCompile Include="src\features\fuel.cpp" />
-@@ -106,6 +112,13 @@
+@@ -106,6 +114,17 @@
      <ClInclude Include="src\features\anims.h" />
      <ClInclude Include="src\features\area_effect.h" />
      <ClInclude Include="src\features\bodyguards.h" />
@@ -29,14 +31,18 @@ index ea1887571f38dc6748054c1640621f73324e914f..5693858aed0749be4a62da8d08b335e4
 +    <ClInclude Include="src\features\bodyguard_drive_policy.h" />
 +    <ClInclude Include="src\features\bodyguard_drive_points.h" />
 +    <ClInclude Include="src\features\vehicle_seats.h" />
++    <ClInclude Include="src\features\vehicle_ride_state.h" />
 +    <ClInclude Include="src\features\vehicle_teleport_gun.h" />
++    <ClInclude Include="src\features\vehicle_teleport_geometry.h" />
++    <ClInclude Include="src\features\vehicle_teleport_targeting.h" />
++    <ClInclude Include="src\features\vehicle_teleport_seat_policy.h" />
 +    <ClInclude Include="src\features\rope_gun.h" />
 +    <ClInclude Include="src\features\rope_gun_policy.h" />
      <ClInclude Include="src\features\drive_to_marker.h" />
      <ClInclude Include="src\features\enginedegrade.h" />
      <ClInclude Include="src\features\fuel.h" />
 diff --git a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
-index e76cd8653e289c980140bc42e7d988eb1548fb7b..2f465709d8aff12ddc2bdc1edb70dc9e6e1b2319 100644
+index e76cd8653e289c980140bc42e7d988eb1548fb7b..759727d619e9bc3e0c67052620558d8060bc1ea1 100644
 --- a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
 +++ b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
 @@ -1,4 +1,4 @@
@@ -45,7 +51,7 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..2f465709d8aff12ddc2bdc1edb70dc9e
  <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
    <ItemGroup>
      <ClCompile Include="src\xml\filestream.hpp">
-@@ -43,6 +43,24 @@
+@@ -43,6 +43,30 @@
      <ClCompile Include="src\features\bodyguards.cpp">
        <Filter>src\features</Filter>
      </ClCompile>
@@ -56,6 +62,12 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..2f465709d8aff12ddc2bdc1edb70dc9e
 +      <Filter>src\features</Filter>
 +    </ClCompile>
 +    <ClCompile Include="src\features\vehicle_teleport_gun.cpp">
++      <Filter>src\features</Filter>
++    </ClCompile>
++    <ClCompile Include="src\features\vehicle_teleport_targeting.cpp">
++      <Filter>src\features</Filter>
++    </ClCompile>
++    <ClCompile Include="src\features\vehicle_teleport_seat_policy.cpp">
 +      <Filter>src\features</Filter>
 +    </ClCompile>
 +    <ClCompile Include="src\features\rope_gun.cpp">
@@ -70,7 +82,7 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..2f465709d8aff12ddc2bdc1edb70dc9e
      <ClCompile Include="src\features\misc.cpp">
        <Filter>src\features</Filter>
      </ClCompile>
-@@ -207,6 +225,27 @@
+@@ -207,6 +231,39 @@
      <ClInclude Include="src\features\bodyguards.h">
        <Filter>inc\features</Filter>
      </ClInclude>
@@ -86,7 +98,19 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..2f465709d8aff12ddc2bdc1edb70dc9e
 +    <ClInclude Include="src\features\vehicle_seats.h">
 +      <Filter>inc\features</Filter>
 +    </ClInclude>
++    <ClInclude Include="src\features\vehicle_ride_state.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
 +    <ClInclude Include="src\features\vehicle_teleport_gun.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
++    <ClInclude Include="src\features\vehicle_teleport_geometry.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
++    <ClInclude Include="src\features\vehicle_teleport_targeting.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
++    <ClInclude Include="src\features\vehicle_teleport_seat_policy.h">
 +      <Filter>inc\features</Filter>
 +    </ClInclude>
 +    <ClInclude Include="src\features\rope_gun.h">
@@ -1498,7 +1522,7 @@ index 0000000000000000000000000000000000000000..43640bd5439fb8c3ffe0d84bc93a1f90
 +};
 +}
 diff --git a/EnhancedNativeTrainer/src/features/bodyguards.cpp b/EnhancedNativeTrainer/src/features/bodyguards.cpp
-index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..341c03d2b387aa1c8720fd7e34e1118b77913f55 100644
+index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..67e0c736de62d7ecdb4dbe31a6ad6e6a6b3aab11 100644
 --- a/EnhancedNativeTrainer/src/features/bodyguards.cpp
 +++ b/EnhancedNativeTrainer/src/features/bodyguards.cpp
 @@ -1,3 +1,6 @@
@@ -1851,6 +1875,15 @@ index d42286e6848d12f1bc85d10a78f8edddb86b1ed4..341c03d2b387aa1c8720fd7e34e1118b
  				PED::SET_PED_AS_GROUP_MEMBER(spawnedENTBodyguards[i], PLAYER::GET_PLAYER_GROUP(PLAYER::PLAYER_PED_ID()));
  				PED::SET_PED_NEVER_LEAVES_GROUP(spawnedENTBodyguards[i], true);
  			}
+@@ -2110,7 +2116,7 @@ void maintain_bodyguards(){
+ 				PED::REMOVE_PED_FROM_GROUP(spawnedENTBodyguards[i]);
+ 				TASK::CLEAR_PED_TASKS(spawnedENTBodyguards[i]);
+ 			}
+-			if (PED::IS_PED_DEAD_OR_DYING(spawnedENTBodyguards[i], true)) {
++			if (PED::IS_PED_DEAD_OR_DYING(spawnedENTBodyguards[i], true) && !vehicle_seat_change_reserves(spawnedENTBodyguards[i])) {
+ 				PED::SET_PED_NEVER_LEAVES_GROUP(spawnedENTBodyguards[i], false);
+ 				PED::REMOVE_PED_FROM_GROUP(spawnedENTBodyguards[i]);
+ 				if (featureBodyguardDespawn) ENTITY::SET_PED_AS_NO_LONGER_NEEDED(&spawnedENTBodyguards[i]);
 @@ -2149,6 +2155,7 @@ void maintain_bodyguards(){
  						if (!B_VEHICLE.empty()) {
  							bool added_already = false;
@@ -4339,13 +4372,59 @@ index acd65fb69ccdb9899982e2c00e52cf58493e7763..db90ff66cf030dd7195f17ab0b8326b0
 +	return draw_generic_menu<int>(menuItems, &colIndex, tr("MenuText.N0761.C01", "Choose Tire Smoke Color"), onconfirm_smoke_selection, onhighlight_smoke_selection, NULL, vehicle_menu_interrupt);
  }
 \ No newline at end of file
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_ride_state.h b/EnhancedNativeTrainer/src/features/vehicle_ride_state.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..679a5a51cdd50fe0189bcf5c12cc844dc9770b59
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/vehicle_ride_state.h
+@@ -0,0 +1,39 @@
++#pragma once
++#include "vehicle_seats.h"
++#include "../../inc/natives.h"
++
++// Read-only membership evidence shared by seat exchange and the teleport gun.
++namespace vehicle_ride {
++enum class State { OnFoot, Seated, Unsettled };
++struct Context {
++    State state=State::Unsettled;
++    Vehicle rawVehicle=0,vehicle=0;
++    Hash vehicleModel=0;
++    int actualSeat=-2,seat=-2;
++    bool inAny=false,sittingAny=false,gettingIn=false,sittingVehicle=false;
++};
++inline Context resolve(Ped p){
++    Context result;
++    if(!p || !ENTITY::DOES_ENTITY_EXIST(p) || !ENTITY::IS_ENTITY_A_PED(p))return result;
++    result.rawVehicle=PED::GET_VEHICLE_PED_IS_IN(p,FALSE);
++    result.inAny=PED::IS_PED_IN_ANY_VEHICLE(p,FALSE);
++    result.sittingAny=PED::IS_PED_SITTING_IN_ANY_VEHICLE(p);
++    result.gettingIn=PED::IS_PED_GETTING_INTO_A_VEHICLE(p);
++    if(result.rawVehicle && ENTITY::DOES_ENTITY_EXIST(result.rawVehicle) && ENTITY::IS_ENTITY_A_VEHICLE(result.rawVehicle)) {
++        result.actualSeat=vehicle_seat_occupant_index(p,result.rawVehicle);
++        result.sittingVehicle=PED::IS_PED_SITTING_IN_VEHICLE(p,result.rawVehicle);
++    }
++    // A vehicle getter alone is not membership evidence. Missing occupancy is
++    // only on-foot when every membership/entry flag also agrees.
++    if(!result.gettingIn && result.inAny && result.sittingAny && result.sittingVehicle && result.actualSeat>=-1) {
++        result.state=State::Seated;result.vehicle=result.rawVehicle;result.seat=result.actualSeat;
++        result.vehicleModel=ENTITY::GET_ENTITY_MODEL(result.vehicle);
++    } else if(!result.gettingIn && !result.inAny && !result.sittingAny && !result.sittingVehicle && result.actualSeat==-2) {
++        result.state=State::OnFoot;
++    }
++    return result;
++}
++inline const char* name(State state){
++    return state==State::OnFoot ? "on-foot" : (state==State::Seated ? "seated" : "transition-or-inconsistent");
++}
++}
 diff --git a/EnhancedNativeTrainer/src/features/vehicle_seats.cpp b/EnhancedNativeTrainer/src/features/vehicle_seats.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..bb5ff8882a11587fdc46d18eac211d8621f26ac8
+index 0000000000000000000000000000000000000000..3a0206e60b47b9df0f19c059524b10f1accd280f
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/vehicle_seats.cpp
-@@ -0,0 +1,215 @@
+@@ -0,0 +1,379 @@
 +#include "vehicle_seats.h"
++#include "vehicle_ride_state.h"
 +#include "vehicle_teleport_gun.h"
 +#include <vector>
 +#include "bodyguards.h"
@@ -4354,139 +4433,297 @@ index 0000000000000000000000000000000000000000..bb5ff8882a11587fdc46d18eac211d86
 +#include "../io/translation.h"
 +#include "../debug/debuglog.h"
 +#include <algorithm>
++#include <cmath>
 +#include <cstdint>
 +#include <sstream>
 +
 +extern std::vector<Ped> spawnedENTBodyguards;
 +namespace vehicle_seats_local {
 +using Tick=std::uint32_t;
++using RideState=vehicle_ride::State;
 +constexpr Tick Limit=1000;
 +constexpr Hash LeaveTask=0x1AE73569;
++constexpr Hash AnyTask=0x55966344;
++constexpr int BlockEvents=17;
++constexpr float ExitMargin=0.75f;
 +enum class Stage { Idle, Vacating, MovingPlayer, MovingNPC, Rollback };
 +struct Transaction {
 +    Stage stage=Stage::Idle;
++    std::uint64_t id=0;
 +    Ped player=0,npc=0;
 +    Vehicle vehicle=0;
 +    Hash playerModel=0,npcModel=0,vehicleModel=0;
 +    int original=-2,target=-2;
 +    Tick started=0,rollbackAt=0;
 +    bool sent=false,leaveOwned=false,wasGuard=false,rollbackPlayerSent=false,rollbackNpcSent=false;
++    bool forceIssued=false,warpIssued=false,blockOwned=false,tasksCleared=false,playerMoveSent=false,npcMoveSent=false;
++    Vector3 outside{};
++    std::string lastObservation;
 +};
 +Transaction tx;
++std::uint64_t serial=0;
 +bool advancing=false;
 +Tick clockNow(){return static_cast<Tick>(MISC::GET_GAME_TIMER());}
 +bool identity(Ped p,Hash model){
 +    return p && ENTITY::DOES_ENTITY_EXIST(p) && ENTITY::IS_ENTITY_A_PED(p) &&
 +        ENTITY::GET_ENTITY_MODEL(p)==model && !PED::IS_PED_DEAD_OR_DYING(p,TRUE);
 +}
-+bool carValid(){return tx.vehicle && ENTITY::DOES_ENTITY_EXIST(tx.vehicle) && !ENTITY::IS_ENTITY_DEAD(tx.vehicle,FALSE) && ENTITY::GET_ENTITY_MODEL(tx.vehicle)==tx.vehicleModel;}
-+bool playerValid(){return PLAYER::PLAYER_PED_ID()==tx.player && identity(tx.player,tx.playerModel) &&
-+    PED::GET_VEHICLE_PED_IS_IN(tx.player,FALSE)==tx.vehicle &&
-+    (VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.vehicle,tx.original,FALSE)==tx.player ||
-+     VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.vehicle,tx.target,FALSE)==tx.player);}
-+bool npcValid(){
-+    if(!identity(tx.npc,tx.npcModel) || PED::IS_PED_A_PLAYER(tx.npc)) return false;
-+    if(tx.wasGuard && std::find(spawnedENTBodyguards.begin(),spawnedENTBodyguards.end(),tx.npc)==spawnedENTBodyguards.end()) return false;
-+    Vehicle car=PED::GET_VEHICLE_PED_IS_IN(tx.npc,FALSE);
-+    return !car || car==tx.vehicle;
-+}
-+Ped occupant(int seat){return VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.vehicle,seat,FALSE);}
-+bool freeSeat(int seat){return !occupant(seat) && VEHICLE::IS_VEHICLE_SEAT_FREE(tx.vehicle,seat,FALSE);}
++bool carValid(){return tx.vehicle && ENTITY::DOES_ENTITY_EXIST(tx.vehicle) && ENTITY::IS_ENTITY_A_VEHICLE(tx.vehicle) &&
++    !ENTITY::IS_ENTITY_DEAD(tx.vehicle,FALSE) && ENTITY::GET_ENTITY_MODEL(tx.vehicle)==tx.vehicleModel;}
 +int actualSeat(Ped p,Vehicle car){
 +    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(car));
 +    for(int seat=-1;seat<count-1;++seat) if(VEHICLE::GET_PED_IN_VEHICLE_SEAT(car,seat,FALSE)==p) return seat;
 +    return -2;
 +}
++Ped occupant(int seat){return VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.vehicle,seat,FALSE);}
++bool freeSeat(int seat){
++    return !occupant(seat) && VEHICLE::IS_VEHICLE_SEAT_FREE(tx.vehicle,seat,TRUE);
++}
++bool playerValid(){
++    if(PLAYER::PLAYER_PED_ID()!=tx.player || !identity(tx.player,tx.playerModel) || !carValid())return false;
++    const auto ride=vehicle_ride::resolve(tx.player);
++    if(ride.state==RideState::Seated && ride.vehicle!=tx.vehicle)return false;
++    // Actual ownership tolerates sitting-state lag during our own movement.
++    // A stale getter alone never proves either membership or completion.
++    bool associated=ride.rawVehicle==tx.vehicle ||
++        (!ride.rawVehicle && (tx.playerMoveSent || tx.rollbackPlayerSent));
++    return associated && (occupant(tx.original)==tx.player || occupant(tx.target)==tx.player);
++}
++bool npcIdentity(){
++    return identity(tx.npc,tx.npcModel) && !PED::IS_PED_A_PLAYER(tx.npc) &&
++        (!tx.wasGuard || std::find(spawnedENTBodyguards.begin(),spawnedENTBodyguards.end(),tx.npc)!=spawnedENTBodyguards.end());
++}
++bool npcValid(){
++    if(!npcIdentity())return false;
++    const auto ride=vehicle_ride::resolve(tx.npc);
++    if(ride.state==RideState::OnFoot)return true; // Ignore a proven stale raw handle.
++    if(ride.state==RideState::Seated)return ride.vehicle==tx.vehicle;
++    return !ride.rawVehicle || ride.rawVehicle==tx.vehicle;
++}
++bool confirmed(Ped p,int seat){
++    const auto ride=vehicle_ride::resolve(p);
++    return ride.state==RideState::Seated && ride.vehicle==tx.vehicle && ride.seat==seat && occupant(seat)==p;
++}
++bool exited(){
++    return npcValid() && vehicle_ride::resolve(tx.npc).state==RideState::OnFoot &&
++        actualSeat(tx.npc,tx.vehicle)==-2;
++}
++void rideFields(std::ostringstream& out,Ped p,const char* prefix){
++    const auto ride=vehicle_ride::resolve(p);
++    out<<" "<<prefix<<"raw_vehicle="<<ride.rawVehicle<<" "<<prefix<<"actual_seat="<<ride.actualSeat
++       <<" "<<prefix<<"in_any_vehicle="<<ride.inAny<<" "<<prefix<<"sitting_in_any_vehicle="<<ride.sittingAny
++       <<" "<<prefix<<"getting_into_vehicle="<<ride.gettingIn<<" "<<prefix<<"sitting_in_vehicle="<<ride.sittingVehicle
++       <<" "<<prefix<<"ride_state="<<vehicle_ride::name(ride.state)
++       <<" "<<prefix<<"resolved_vehicle="<<ride.vehicle<<" "<<prefix<<"resolved_seat="<<ride.seat;
++}
++std::string observation(){
++    std::ostringstream out;
++    bool validCar=carValid();
++    out<<" car_valid="<<validCar<<" was_guard="<<tx.wasGuard<<" force_issued="<<tx.forceIssued
++       <<" warp_issued="<<tx.warpIssued<<" block_owned="<<tx.blockOwned<<" tasks_discarded="<<tx.tasksCleared;
++    out<<" player_model="<<tx.playerModel<<" npc_model="<<tx.npcModel<<" vehicle_model="<<tx.vehicleModel
++       <<" exit_x="<<tx.outside.x<<" exit_y="<<tx.outside.y<<" exit_z="<<tx.outside.z;
++    rideFields(out,tx.player,"player_");
++    if(tx.npc){
++        rideFields(out,tx.npc,"npc_");
++        if(ENTITY::DOES_ENTITY_EXIST(tx.npc)){
++            Vector3 position=ENTITY::GET_ENTITY_COORDS(tx.npc,TRUE);
++            out<<" npc_actual_model="<<ENTITY::GET_ENTITY_MODEL(tx.npc)
++               <<" npc_x="<<position.x<<" npc_y="<<position.y<<" npc_z="<<position.z;
++        }
++        if(npcIdentity())out<<" npc_leave_task="<<TASK::GET_SCRIPT_TASK_STATUS(tx.npc,LeaveTask)
++            <<" npc_any_task="<<TASK::GET_SCRIPT_TASK_STATUS(tx.npc,AnyTask)
++            <<" npc_block_events="<<PED::GET_PED_CONFIG_FLAG(tx.npc,BlockEvents,TRUE);
++    }
++    if(validCar){
++        out<<" from_occupant="<<occupant(tx.original)<<" to_occupant="<<occupant(tx.target)
++           <<" from_free="<<VEHICLE::IS_VEHICLE_SEAT_FREE(tx.vehicle,tx.original,FALSE)
++           <<" to_free="<<VEHICLE::IS_VEHICLE_SEAT_FREE(tx.vehicle,tx.target,FALSE)
++           <<" from_available="<<freeSeat(tx.original)<<" to_available="<<freeSeat(tx.target);
++        if(tx.npc)out<<" npc_transaction_seat="<<actualSeat(tx.npc,tx.vehicle);
++        out<<" vehicle_speed="<<ENTITY::GET_ENTITY_SPEED(tx.vehicle);
++    }
++    return out.str();
++}
 +void event(const char* reason){
 +    std::ostringstream out;
 +    out<<"[vehicle-seats] t="<<clockNow()<<" stage="<<static_cast<int>(tx.stage)<<" event="<<reason
-+       <<" player="<<tx.player<<" npc="<<tx.npc<<" vehicle="<<tx.vehicle<<" from="<<tx.original<<" to="<<tx.target;
-+    write_text_to_log_file(out.str());
++       <<" request="<<tx.id<<" player="<<tx.player<<" npc="<<tx.npc<<" vehicle="<<tx.vehicle
++       <<" from="<<tx.original<<" to="<<tx.target<<" elapsed_ms="<<(clockNow()-tx.started);
++    if(tx.stage==Stage::Rollback)out<<" rollback_elapsed_ms="<<(clockNow()-tx.rollbackAt);
++    out<<observation();write_text_to_log_file(out.str());
++}
++void observe(){
++    const auto current=observation();
++    if(current!=tx.lastObservation){tx.lastObservation=current;event("state-observed");}
++}
++void restrictNpc(){
++    if(!PED::GET_PED_CONFIG_FLAG(tx.npc,BlockEvents,TRUE)){
++        tx.blockOwned=true;PED::SET_PED_CONFIG_FLAG(tx.npc,BlockEvents,TRUE);event("npc-events-blocked");
++    }
++}
++void releaseNpc(){
++    // Release only our flag on the same entity, even if its guard registration
++    // was removed or it died. Never clear its new tasks or task a replacement.
++    bool same=tx.npc && ENTITY::DOES_ENTITY_EXIST(tx.npc) && ENTITY::IS_ENTITY_A_PED(tx.npc) &&
++        ENTITY::GET_ENTITY_MODEL(tx.npc)==tx.npcModel;
++    if(tx.blockOwned && same){
++        if(PED::GET_PED_CONFIG_FLAG(tx.npc,BlockEvents,TRUE))PED::SET_PED_CONFIG_FLAG(tx.npc,BlockEvents,FALSE);
++        tx.blockOwned=false;event("npc-events-released");
++    }else if(tx.blockOwned){tx.blockOwned=false;event("npc-events-release-identity-lost");}
 +}
 +void cancelOwnedLeave(){
-+    if(tx.leaveOwned && carValid() && npcValid()) {
++    if(tx.leaveOwned && carValid() && npcValid()){
 +        int status=TASK::GET_SCRIPT_TASK_STATUS(tx.npc,LeaveTask);
-+        if(status==0 || status==1 || status==2) {
-+            // No targeted native cancellation exists. Only clear when our
-+            // still-associated NPC has the leave task this transaction issued.
-+            TASK::CLEAR_PED_TASKS(tx.npc);
++        if(status==0 || status==1 || status==2){
++            // Cancel before any insertion. Waiting for this task is never the
++            // vacating mechanism, and it must not eject a reseated passenger.
++            event("force-leave-cancel-issued");TASK::CLEAR_PED_TASKS_IMMEDIATELY(tx.npc);
 +            event("cancel-owned-leave-task");
 +        }
 +    }
 +    tx.leaveOwned=false;
 +}
-+bool completed(){return carValid() && playerValid() && PED::IS_PED_SITTING_IN_VEHICLE(tx.player,tx.vehicle) && occupant(tx.target)==tx.player &&
-+    (!tx.npc || (npcValid() && PED::IS_PED_SITTING_IN_VEHICLE(tx.npc,tx.vehicle) && occupant(tx.original)==tx.npc));}
-+void finish(bool success){
-+    cancelOwnedLeave();event(success ? "completed" : "failed-or-rolled-back");
++bool completed(){return carValid() && playerValid() && confirmed(tx.player,tx.target) &&
++    (!tx.npc || (npcValid() && confirmed(tx.npc,tx.original)));}
++void finish(bool success,const char* result){
++    cancelOwnedLeave();releaseNpc();event(result);
++    if(!success)event("failed-or-rolled-back");
 +    tx=Transaction{};
-+    if(!success) set_status_text(tr("VehicleSeats.Failed","Seat change failed; safe recovery was attempted."));
++    if(!success)set_status_text(tr("VehicleSeats.Failed","Seat change failed; safe recovery was attempted."));
 +}
 +void rollback(const char* reason){
-+    if(tx.stage==Stage::Idle || tx.stage==Stage::Rollback) return;
-+    event(reason);cancelOwnedLeave();tx.stage=Stage::Rollback;tx.rollbackAt=clockNow();
++    if(tx.stage==Stage::Idle || tx.stage==Stage::Rollback)return;
++    event(reason);cancelOwnedLeave();tx.stage=Stage::Rollback;tx.rollbackAt=clockNow();event("rollback-started");
++}
++bool finite(Vector3 p){return std::isfinite(p.x)&&std::isfinite(p.y)&&std::isfinite(p.z);}
++bool forceExitPoint(Vector3& point){
++    Vector3 low{},high{};MISC::GET_MODEL_DIMENSIONS(tx.vehicleModel,&low,&high);
++    if(!finite(low)||!finite(high)||low.x>=high.x||low.y>=high.y||low.z>=high.z)return false;
++    Vector3 position=ENTITY::GET_ENTITY_COORDS(tx.npc,TRUE);
++    if(!finite(position))return false;
++    Vector3 local=ENTITY::GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS(tx.vehicle,position.x,position.y,position.z);
++    if(!finite(local))return false;
++    bool left=tx.target==-1 || tx.target%2==1;
++    point=ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(tx.vehicle,left ? low.x-ExitMargin : high.x+ExitMargin,local.y,local.z);
++    return finite(point);
++}
++void forceVacate(){
++    if(tx.forceIssued)return;
++    tx.forceIssued=true;
++    bool validPoint=forceExitPoint(tx.outside);
++    if(!carValid()||!playerValid()||!npcValid()||occupant(tx.target)!=tx.npc){
++        rollback("identity-or-seat-before-force-exit");return;
++    }
++    restrictNpc();tx.tasksCleared=true;event("force-clear-issued");
++    TASK::CLEAR_PED_TASKS_IMMEDIATELY(tx.npc);event("force-clear-observed");
++    if(!carValid()||!playerValid()||!npcValid()){rollback("identity-during-force-exit");return;}
++    if(occupant(tx.target) && occupant(tx.target)!=tx.npc){rollback("seat-changed");return;}
++    if(exited())return;
++    // One immediate warp-out attempt, never an autonomous leave wait.
++    tx.leaveOwned=true;TASK::TASK_LEAVE_VEHICLE(tx.npc,tx.vehicle,16);event("force-leave-issued");
++    cancelOwnedLeave();
++    if(!carValid()||!playerValid()||!npcValid()){rollback("identity-during-force-exit");return;}
++    if(occupant(tx.target) && occupant(tx.target)!=tx.npc){rollback("seat-changed");return;}
++    if(exited())return;
++    if(actualSeat(tx.npc,tx.vehicle)!=tx.target && actualSeat(tx.npc,tx.vehicle)!=-2){rollback("npc-moved-externally");return;}
++    if(!validPoint){rollback("force-exit-invalid-geometry");return;}
++    tx.warpIssued=true;event("force-warp-issued");
++    ENTITY::SET_ENTITY_COORDS_NO_OFFSET(tx.npc,tx.outside.x,tx.outside.y,tx.outside.z,FALSE,FALSE,TRUE);
++    event("force-warp-observed");
 +}
 +void rollbackTick(){
-+    if(completed()){finish(true);return;}
-+    if(!carValid() || !playerValid()){finish(false);return;}
++    if(completed()){finish(true,"completed");return;}
++    if(!carValid() || !playerValid()){finish(false,"rollback-player-or-vehicle-lost");return;}
 +    int seat=actualSeat(tx.player,tx.vehicle);
-+    if(seat!=tx.original && seat!=tx.target){finish(false);return;}
-+    if(seat==tx.target) {
-+        if(!freeSeat(tx.original)){finish(false);return;}
-+        if(!tx.rollbackPlayerSent){tx.rollbackPlayerSent=true;PED::SET_PED_INTO_VEHICLE(tx.player,tx.vehicle,tx.original);}
-+        if(occupant(tx.original)!=tx.player) return;
++    if(seat==tx.target){
++        // Our insertions may already own both swapped seats while sitting
++        // flags lag. Keep the original recovery deadline and wait for them.
++        if(tx.npcMoveSent && occupant(tx.original)==tx.npc && npcValid())return;
++        if(!freeSeat(tx.original)){finish(false,"rollback-original-seat-taken");return;}
++        if(!tx.rollbackPlayerSent){
++            tx.rollbackPlayerSent=true;event("rollback-player-insert-issued");
++            PED::SET_PED_INTO_VEHICLE(tx.player,tx.vehicle,tx.original);
++        }
++        if(occupant(tx.original)!=tx.player)return;
++    }else if(seat!=tx.original){finish(false,"rollback-player-moved-externally");return;}
++    // Keep ownership and P11 tolerance until source occupancy AND sitting agree.
++    if(!confirmed(tx.player,tx.original))return;
++    if(!tx.npc){finish(false,"rollback-restored");return;}
++    if(!npcValid()){finish(false,"rollback-npc-identity-or-vehicle-lost");return;}
++    if(confirmed(tx.npc,tx.target)){finish(false,"rollback-restored");return;}
++    if(occupant(tx.target)==tx.npc)return; // Await our restore's sitting flags.
++    if(actualSeat(tx.npc,tx.vehicle)!=-2){finish(false,"rollback-npc-moved-externally");return;}
++    if(vehicle_ride::resolve(tx.npc).state!=RideState::OnFoot)return;
++    if(!freeSeat(tx.target)){finish(false,"rollback-target-seat-taken");return;}
++    if(!tx.rollbackNpcSent){
++        tx.rollbackNpcSent=true;event("rollback-npc-insert-issued");
++        PED::SET_PED_INTO_VEHICLE(tx.npc,tx.vehicle,tx.target);
 +    }
-+    if(!tx.npc){finish(false);return;}
-+    if(!npcValid()){finish(false);return;}
-+    int npcSeat=actualSeat(tx.npc,tx.vehicle);
-+    if(npcSeat==tx.target){finish(false);return;}
-+    if(npcSeat!=-2 || !freeSeat(tx.target)){finish(false);return;}
-+    if(!tx.rollbackNpcSent){tx.rollbackNpcSent=true;PED::SET_PED_INTO_VEHICLE(tx.npc,tx.vehicle,tx.target);}
-+    if(occupant(tx.target)==tx.npc) finish(false);
++    if(confirmed(tx.npc,tx.target))finish(false,"rollback-restored");
 +}
 +void advance(){
 +    if(advancing || tx.stage==Stage::Idle)return;
 +    advancing=true;
-+    // At most the three normal stages and a rollback step in this game frame.
-+    for(int step=0;step<4 && tx.stage!=Stage::Idle;++step) {
-+        if(completed()){finish(true);break;}
-+        if(tx.stage!=Stage::Rollback && (!carValid() || !playerValid() || (tx.npc && !npcValid()))) rollback("identity-or-vehicle-changed");
-+        if(tx.stage!=Stage::Rollback && clockNow()-tx.started>=Limit) rollback("operation-timeout");
-+        if(tx.stage==Stage::Rollback) {
-+            if(clockNow()-tx.rollbackAt>=Limit){finish(false);break;}
++    for(int step=0;step<4 && tx.stage!=Stage::Idle;++step){
++        observe();
++        if(completed()){finish(true,"completed");break;}
++        if(tx.stage!=Stage::Rollback && (!carValid()||!playerValid()||(tx.npc&&!npcValid())))
++            rollback("identity-or-vehicle-changed");
++        if(tx.stage!=Stage::Rollback && clockNow()-tx.started>=Limit)rollback("operation-timeout");
++        if(tx.stage==Stage::Rollback){
++            if(clockNow()-tx.rollbackAt>=Limit){finish(false,"rollback-timeout");break;}
 +            rollbackTick();break;
 +        }
-+        if(tx.stage==Stage::Vacating) {
-+            if(occupant(tx.original)!=tx.player || (occupant(tx.target) && occupant(tx.target)!=tx.npc)) {rollback("seat-changed");continue;}
-+            if(!tx.sent){
-+                if(occupant(tx.target)!=tx.npc){rollback("npc-moved-before-vacate");continue;}
-+                tx.sent=true;tx.leaveOwned=true;TASK::TASK_LEAVE_VEHICLE(tx.npc,tx.vehicle,16);
++        if(tx.stage==Stage::Vacating){
++            if(occupant(tx.original)!=tx.player || (occupant(tx.target)&&occupant(tx.target)!=tx.npc)){
++                rollback("seat-changed");continue;
 +            }
-+            if(!freeSeat(tx.target)) break;
-+            cancelOwnedLeave();tx.stage=Stage::MovingPlayer;tx.sent=false;event("moving-player");
++            if(!tx.forceIssued && occupant(tx.target)!=tx.npc){rollback("npc-moved-before-vacate");continue;}
++            forceVacate();
++            if(tx.stage==Stage::Rollback)continue;
++            if(!carValid()||!playerValid()||!npcValid()){rollback("identity-after-force-exit");continue;}
++            if(occupant(tx.target)&&occupant(tx.target)!=tx.npc){rollback("seat-changed");continue;}
++            int npcSeat=actualSeat(tx.npc,tx.vehicle);
++            if(npcSeat>=-1 && npcSeat!=tx.target){rollback("npc-moved-externally");continue;}
++            if(!exited() || !freeSeat(tx.target))break;
++            event("force-vacate-confirmed");tx.stage=Stage::MovingPlayer;tx.sent=false;event("moving-player");
 +        }
-+        if(tx.stage==Stage::MovingPlayer) {
-+            if(!carValid() || !playerValid() || (tx.npc && !npcValid())) {rollback("identity-before-player-move");continue;}
++        if(tx.stage==Stage::MovingPlayer){
++            if(!carValid()||!playerValid()||(tx.npc&&!npcValid())){rollback("identity-before-player-move");continue;}
 +            if(occupant(tx.target)!=tx.player){
 +                if(occupant(tx.original)!=tx.player || !freeSeat(tx.target)){rollback("player-seat-not-free");continue;}
-+                if(!tx.sent){tx.sent=true;PED::SET_PED_INTO_VEHICLE(tx.player,tx.vehicle,tx.target);}
-+                if(occupant(tx.target)!=tx.player) break;
++                if(!tx.sent){
++                    tx.sent=true;tx.playerMoveSent=true;event("player-insert-issued");PED::SET_PED_INTO_VEHICLE(tx.player,tx.vehicle,tx.target);
++                }
++                if(occupant(tx.target)!=tx.player)break;
 +            }
-+            if(!tx.npc){if(completed())finish(true);break;}
++            if(!tx.npc){if(completed())finish(true,"completed");break;}
++            // A delayed source release belonging to our player is not a third party.
++            if(occupant(tx.original)==tx.player)break;
 +            if(!freeSeat(tx.original)){rollback("original-seat-taken");continue;}
 +            tx.stage=Stage::MovingNPC;tx.sent=false;event("moving-npc");
 +        }
-+        if(tx.stage==Stage::MovingNPC) {
-+            if(!carValid() || !playerValid() || !npcValid()) {rollback("identity-before-npc-move");continue;}
-+            if(occupant(tx.original)==tx.npc && occupant(tx.target)==tx.player) break; // awaiting sitting-state confirmation
++        if(tx.stage==Stage::MovingNPC){
++            if(!carValid()||!playerValid()||!npcValid()){rollback("identity-before-npc-move");continue;}
++            if(occupant(tx.original)==tx.npc && occupant(tx.target)==tx.player)break;
 +            if(occupant(tx.target)!=tx.player || !freeSeat(tx.original)){rollback("npc-seat-not-free");continue;}
 +            if(actualSeat(tx.npc,tx.vehicle)!=-2){rollback("npc-moved-externally");continue;}
-+            if(!tx.sent){tx.sent=true;PED::SET_PED_INTO_VEHICLE(tx.npc,tx.vehicle,tx.original);}
-+            if(completed())finish(true);
++            if(vehicle_ride::resolve(tx.npc).state!=RideState::OnFoot)break;
++            if(!tx.sent){
++                tx.sent=true;tx.npcMoveSent=true;event("npc-insert-issued");PED::SET_PED_INTO_VEHICLE(tx.npc,tx.vehicle,tx.original);
++            }
++            if(completed())finish(true,"completed");
 +            break;
 +        }
 +    }
 +    advancing=false;
++}
++void reject(const char* reason,int targetSeat){
++    std::ostringstream out;
++    out<<"[vehicle-seats] t="<<clockNow()<<" stage=0 event=request-rejected reason="<<reason
++       <<" requested_seat="<<targetSeat<<" active_request="<<tx.id;
++    rideFields(out,PLAYER::PLAYER_PED_ID(),"player_");write_text_to_log_file(out.str());
 +}
 +}
 +
@@ -4511,55 +4748,60 @@ index 0000000000000000000000000000000000000000..bb5ff8882a11587fdc46d18eac211d86
 +    vehicle_seats_local::rollback(reason);vehicle_seats_local::advance();
 +}
 +void vehicle_seat_change_before_dismiss(Ped p){
-+    if(vehicle_seat_change_reserves(p)) cancel_vehicle_seat_change("participant-dismissed");
++    if(vehicle_seat_change_reserves(p))cancel_vehicle_seat_change("participant-dismissed");
 +}
 +void request_vehicle_seat_change(int targetSeat){
 +    using namespace vehicle_seats_local;
-+    if(vehicle_seat_change_busy()){set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));return;}
++    if(vehicle_seat_change_busy()){
++        reject("transaction-busy",targetSeat);set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));return;
++    }
 +    Ped player=PLAYER::PLAYER_PED_ID();
-+    if(!ENTITY::DOES_ENTITY_EXIST(player) || PED::IS_PED_DEAD_OR_DYING(player,TRUE) || !PED::IS_PED_SITTING_IN_ANY_VEHICLE(player)) {
++    const auto ride=vehicle_ride::resolve(player);
++    if(!identity(player,ENTITY::DOES_ENTITY_EXIST(player)?ENTITY::GET_ENTITY_MODEL(player):0) || ride.state!=RideState::Seated){
++        reject("player-not-confirmed-seated",targetSeat);
 +        set_status_text(tr("VehicleMenu.PlayerNotInVehicle","Player not in vehicle"));return;
 +    }
-+    Vehicle car=PED::GET_VEHICLE_PED_IS_IN(player,FALSE);
-+    if(!car || !ENTITY::DOES_ENTITY_EXIST(car) || ENTITY::IS_ENTITY_DEAD(car,FALSE)) {
-+        set_status_text(tr("VehicleSeats.Invalid","That seat or occupant cannot be exchanged."));return;
++    Vehicle car=ride.vehicle;
++    if(!car || ENTITY::IS_ENTITY_DEAD(car,FALSE)){
++        reject("invalid-vehicle",targetSeat);set_status_text(tr("VehicleSeats.Invalid","That seat or occupant cannot be exchanged."));return;
 +    }
-+    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(car));
-+    int original=actualSeat(player,car);
-+    if(original==targetSeat)return;
++    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ride.vehicleModel);
++    int original=ride.seat;
++    if(original==targetSeat){reject("same-seat",targetSeat);return;}
 +    Ped npc=targetSeat>=-1 && targetSeat<count-1 ? VEHICLE::GET_PED_IN_VEHICLE_SEAT(car,targetSeat,FALSE) : 0;
-+    if(original<-1 || targetSeat<-1 || targetSeat>=count-1 ||
-+        (npc && (!ENTITY::DOES_ENTITY_EXIST(npc) || !ENTITY::IS_ENTITY_A_PED(npc) || PED::IS_PED_A_PLAYER(npc) ||
-+         PED::IS_PED_DEAD_OR_DYING(npc,TRUE) || !PED::IS_PED_SITTING_IN_VEHICLE(npc,car))) ||
-+        (!npc && !VEHICLE::IS_VEHICLE_SEAT_FREE(car,targetSeat,FALSE))) {
++    const auto npcRide=vehicle_ride::resolve(npc);
++    if(targetSeat<-1 || targetSeat>=count-1 ||
++        (npc && (!ENTITY::DOES_ENTITY_EXIST(npc)||!ENTITY::IS_ENTITY_A_PED(npc)||PED::IS_PED_A_PLAYER(npc)||
++         PED::IS_PED_DEAD_OR_DYING(npc,TRUE)||npcRide.state!=RideState::Seated||npcRide.vehicle!=car||npcRide.seat!=targetSeat)) ||
++        (!npc && !VEHICLE::IS_VEHICLE_SEAT_FREE(car,targetSeat,TRUE))){
++        reject("invalid-seat-or-occupant",targetSeat);
 +        set_status_text(tr("VehicleSeats.Invalid","That seat or occupant cannot be exchanged."));return;
 +    }
-+    if(chauffeur_conflicts_with_bodyguard_drive(npc,car)) {
-+        set_status_text(tr("BodyguardDrive.ChauffeurBusy","End the current chauffeur service first."));return;
++    if(chauffeur_conflicts_with_bodyguard_drive(npc,car)){
++        reject("chauffeur-conflict",targetSeat);set_status_text(tr("BodyguardDrive.ChauffeurBusy","End the current chauffeur service first."));return;
 +    }
-+    tx=Transaction{};tx.player=player;tx.npc=npc;tx.vehicle=car;
-+    tx.playerModel=ENTITY::GET_ENTITY_MODEL(player);tx.vehicleModel=ENTITY::GET_ENTITY_MODEL(car);
++    tx=Transaction{};tx.id=++serial;tx.player=player;tx.npc=npc;tx.vehicle=car;
++    tx.playerModel=ENTITY::GET_ENTITY_MODEL(player);tx.vehicleModel=ride.vehicleModel;
 +    if(npc){tx.npcModel=ENTITY::GET_ENTITY_MODEL(npc);tx.wasGuard=std::find(spawnedENTBodyguards.begin(),spawnedENTBodyguards.end(),npc)!=spawnedENTBodyguards.end();}
 +    tx.original=original;tx.target=targetSeat;tx.started=clockNow();tx.stage=npc ? Stage::Vacating : Stage::MovingPlayer;
-+    if((targetSeat==-1 || original==-1) && bodyguard_drive_owns_vehicle(car)) cancel_bodyguard_drive("seat-driver-handoff");
-+    else if(npc) bodyguard_drive_release_seat_passenger(npc);
++    if((targetSeat==-1 || original==-1) && bodyguard_drive_owns_vehicle(car))cancel_bodyguard_drive("seat-driver-handoff");
++    else if(npc)bodyguard_drive_release_seat_passenger(npc);
 +    event("requested");advance();
 +}
 +void cycle_vehicle_seat(){
 +    using namespace vehicle_seats_local;
 +    if(vehicle_seat_change_busy()){request_vehicle_seat_change(-2);return;}
-+    Ped player=PLAYER::PLAYER_PED_ID();
-+    if(!ENTITY::DOES_ENTITY_EXIST(player) || !PED::IS_PED_SITTING_IN_ANY_VEHICLE(player)) {request_vehicle_seat_change(-2);return;}
-+    Vehicle car=PED::GET_VEHICLE_PED_IS_IN(player,FALSE);
-+    if(!car || !ENTITY::DOES_ENTITY_EXIST(car))return;
-+    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(car));
-+    int seat=actualSeat(player,car);
-+    if(count<=1 || seat<-1)return;
-+    request_vehicle_seat_change(seat==count-2 ? -1 : seat+1);
++    Ped player=PLAYER::PLAYER_PED_ID();const auto ride=vehicle_ride::resolve(player);
++    if(ride.state!=RideState::Seated){request_vehicle_seat_change(-2);return;}
++    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ride.vehicleModel);
++    int target=ride.seat+1;if(target>=count-1)target=-1;
++    request_vehicle_seat_change(target);
 +}
-+bool vehicle_seat_change_busy(){return vehicle_seats_local::tx.stage!=vehicle_seats_local::Stage::Idle || vehicle_teleport_gun_busy();}
++bool vehicle_seat_change_busy(){
++    return vehicle_seats_local::tx.stage!=vehicle_seats_local::Stage::Idle || vehicle_teleport_gun_busy();
++}
 +bool vehicle_seat_identity(Ped p,Hash model){return vehicle_seats_local::identity(p,model);}
-+int vehicle_seat_occupant_index(Ped p,Vehicle v){return vehicle_seats_local::actualSeat(p,v);}
++int vehicle_seat_occupant_index(Ped p,Vehicle vehicle){return vehicle_seats_local::actualSeat(p,vehicle);}
 diff --git a/EnhancedNativeTrainer/src/features/vehicle_seats.h b/EnhancedNativeTrainer/src/features/vehicle_seats.h
 new file mode 100644
 index 0000000000000000000000000000000000000000..380beee85d5103b64d941fc51ff9f687831d0241
@@ -4579,14 +4821,68 @@ index 0000000000000000000000000000000000000000..380beee85d5103b64d941fc51ff9f687
 +bool vehicle_seat_change_busy();
 +bool vehicle_seat_identity(Ped ped, Hash model);
 +int vehicle_seat_occupant_index(Ped ped, Vehicle vehicle);
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_teleport_geometry.h b/EnhancedNativeTrainer/src/features/vehicle_teleport_geometry.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..d9b03884d7ddc2e90ebfe315ba679bba1a29cf24
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/vehicle_teleport_geometry.h
+@@ -0,0 +1,45 @@
++#pragma once
++#include <algorithm>
++#include <cmath>
++#include <limits>
++
++// Standalone geometry; no GTA bindings. Parameters retain world-ray metres
++// after transforming BOTH origin and direction (do not renormalize locally).
++namespace vehicle_teleport_geometry {
++struct Vec3 {double x=0,y=0,z=0;};
++struct Bounds {Vec3 lo,hi;};
++struct Ray {Vec3 origin,direction;double limit=2000;};
++struct Interval {double enter=0,exit=0;};
++inline Vec3 operator+(Vec3 a,Vec3 b){return {a.x+b.x,a.y+b.y,a.z+b.z};}
++inline Vec3 operator-(Vec3 a,Vec3 b){return {a.x-b.x,a.y-b.y,a.z-b.z};}
++inline Vec3 operator*(Vec3 a,double s){return {a.x*s,a.y*s,a.z*s};}
++inline double dot(Vec3 a,Vec3 b){return a.x*b.x+a.y*b.y+a.z*b.z;}
++inline bool finite(Vec3 a){return std::isfinite(a.x)&&std::isfinite(a.y)&&std::isfinite(a.z);}
++inline bool valid(Bounds b){return finite(b.lo)&&finite(b.hi)&&b.hi.x>b.lo.x&&b.hi.y>b.lo.y&&b.hi.z>b.lo.z;}
++inline bool valid(Ray r){return finite(r.origin)&&finite(r.direction)&&dot(r.direction,r.direction)>0 && std::isfinite(r.limit)&&r.limit>=0;}
++inline bool intersect(Ray ray,Bounds box,Interval& hit){
++    if(!valid(ray)||!valid(box))return false;
++    double enter=0,exit=ray.limit;
++    const double o[]={ray.origin.x,ray.origin.y,ray.origin.z},d[]={ray.direction.x,ray.direction.y,ray.direction.z};
++    const double lo[]={box.lo.x,box.lo.y,box.lo.z},hi[]={box.hi.x,box.hi.y,box.hi.z};
++    for(int axis=0;axis<3;++axis){
++        if(d[axis]==0){if(o[axis]<lo[axis]||o[axis]>hi[axis])return false;continue;}
++        double nearT=(lo[axis]-o[axis])/d[axis],farT=(hi[axis]-o[axis])/d[axis];
++        if(nearT>farT)std::swap(nearT,farT);
++        enter=(std::max)(enter,nearT);exit=(std::min)(exit,farT);
++        if(enter>exit)return false;
++    }
++    hit={enter,exit};return true;
++}
++inline double originRadius(Bounds box){
++    Vec3 extent{(std::max)(std::fabs(box.lo.x),std::fabs(box.hi.x)),(std::max)(std::fabs(box.lo.y),std::fabs(box.hi.y)),(std::max)(std::fabs(box.lo.z),std::fabs(box.hi.z))};
++    return std::sqrt(dot(extent,extent));
++}
++inline bool broadPhase(Ray ray,Vec3 position,double radius){
++    if(!valid(ray)||!finite(position)||!std::isfinite(radius)||radius<0)return false;
++    double projection=dot(position-ray.origin,ray.direction)/dot(ray.direction,ray.direction);
++    projection=(std::max)(0.0,(std::min)(ray.limit,projection));
++    Vec3 delta=position-(ray.origin+ray.direction*projection);
++    return dot(delta,delta)<=radius*radius;
++}
++}
 diff --git a/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp b/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd86fc8a569
+index 0000000000000000000000000000000000000000..297b45cf2eed617a58fcefd5928aaae7b1e9c0c7
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp
-@@ -0,0 +1,448 @@
+@@ -0,0 +1,528 @@
 +#include "vehicle_teleport_gun.h"
 +#include "vehicle_seats.h"
++#include "vehicle_ride_state.h"
++#include "vehicle_teleport_targeting.h"
++#include "vehicle_teleport_seat_policy.h"
 +#include <vector>
 +#include "bodyguards.h"
 +#include "bodyguard_drive.h"
@@ -4606,18 +4902,13 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +using Tick=std::uint32_t;
 +constexpr Tick Limit=1000;
 +constexpr Tick QueryLimit=2000;
++constexpr Tick DeadDriverWait=250; // Engineering default inside the original 1000ms transaction.
 +constexpr float RayRange=2000.0f;
 +constexpr int RayFlags=511; // Include world, entities, glass and other obstructing collision types.
 +constexpr Hash LeaveTask=0x1AE73569;
-+enum class Stage { Idle, Vacating, MovingPlayer, Verify, Rollback };
-+enum class RideState { OnFoot, Seated, Unsettled };
-+struct RideContext {
-+    RideState state=RideState::Unsettled;
-+    Vehicle rawVehicle=0,vehicle=0;
-+    Hash vehicleModel=0;
-+    int actualSeat=-2,seat=-2;
-+    bool inAny=false,sittingAny=false,gettingIn=false,sittingVehicle=false;
-+};
++enum class Stage { Idle, Vacating, VacatingDeadDriver, MovingPlayer, Verify, Rollback };
++using RideState=vehicle_ride::State;
++using RideContext=vehicle_ride::Context;
 +struct Transaction {
 +    Stage stage=Stage::Idle;
 +    std::uint64_t id=0;
@@ -4629,6 +4920,9 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +    bool guard=false,leaveSent=false,leaveOwned=false,moveSent=false;
 +    bool vacated=false,restorePlayerSent=false,restoreNpcSent=false;
 +    Vector3 npcExit{};
++    Ped corpse=0;
++    Hash corpseModel=0;
++    bool corpseLeaveSent=false,corpseLeaveOwned=false,corpseCancelSent=false;
 +};
 +Transaction tx;
 +struct TargetQuery {
@@ -4638,6 +4932,9 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +    Tick started=0;bool cancelled=false;
 +    Vector3 origin{},direction{};
 +    RideState rideState=RideState::Unsettled;
++    bool verifyingObb=false;
++    vehicle_teleport_targeting::Pick pick;
++    vehicle_teleport_targeting::Diagnostics detection;
 +};
 +TargetQuery aimQuery;
 +std::uint64_t querySerial=0;
@@ -4653,25 +4950,7 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +Tick now(){return static_cast<Tick>(MISC::GET_GAME_TIMER());}
 +bool finite(Vector3 v){return std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z);}
 +RideContext resolveRide(Ped p){
-+    RideContext result;
-+    if(!p || !ENTITY::DOES_ENTITY_EXIST(p) || !ENTITY::IS_ENTITY_A_PED(p))return result;
-+    result.rawVehicle=PED::GET_VEHICLE_PED_IS_IN(p,FALSE);
-+    result.inAny=PED::IS_PED_IN_ANY_VEHICLE(p,FALSE);
-+    result.sittingAny=PED::IS_PED_SITTING_IN_ANY_VEHICLE(p);
-+    result.gettingIn=PED::IS_PED_GETTING_INTO_A_VEHICLE(p);
-+    if(result.rawVehicle && ENTITY::DOES_ENTITY_EXIST(result.rawVehicle) && ENTITY::IS_ENTITY_A_VEHICLE(result.rawVehicle)) {
-+        result.actualSeat=vehicle_seat_occupant_index(p,result.rawVehicle);
-+        result.sittingVehicle=PED::IS_PED_SITTING_IN_VEHICLE(p,result.rawVehicle);
-+    }
-+    // A vehicle getter alone is not membership evidence. Missing occupancy is
-+    // only on-foot when every membership/entry flag also agrees.
-+    if(!result.gettingIn && result.inAny && result.sittingAny && result.sittingVehicle && result.actualSeat>=-1) {
-+        result.state=RideState::Seated;result.vehicle=result.rawVehicle;result.seat=result.actualSeat;
-+        result.vehicleModel=ENTITY::GET_ENTITY_MODEL(result.vehicle);
-+    } else if(!result.gettingIn && !result.inAny && !result.sittingAny && !result.sittingVehicle && result.actualSeat==-2) {
-+        result.state=RideState::OnFoot;
-+    }
-+    return result;
++    return vehicle_ride::resolve(p);
 +}
 +const char* rideName(RideState state){
 +    return state==RideState::OnFoot ? "on-foot" : (state==RideState::Seated ? "seated" : "transition-or-inconsistent");
@@ -4703,12 +4982,14 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +       <<" hit_entity="<<hit<<" target="<<target<<" player="<<aimQuery.player
 +       <<" source="<<aimQuery.source<<" original="<<aimQuery.seat;
 +    rideFields(out,resolveRide(aimQuery.player ? aimQuery.player : PLAYER::PLAYER_PED_ID()));
++    out<<vehicle_teleport_targeting::fields(aimQuery.detection);
 +    write_text_to_log_file(out.str());
 +}
 +void cancelQuery(const char* reason){
 +    if(aimQuery.handle&&!aimQuery.cancelled){aimQuery.cancelled=true;rayEvent("ray-cancelled",reason);}
 +}
 +void noTarget(const char* reason){
++    aimQuery.detection.rejection=reason;
 +    rayEvent("target-rejected",reason);
 +    set_status_text(tr("VehicleTeleportGun.NoTarget", "Aim at a vehicle or its seated occupant."));
 +}
@@ -4719,6 +5000,7 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +}
 +bool player(){return PLAYER::PLAYER_PED_ID()==tx.player && vehicle_seat_identity(tx.player,tx.playerModel);}
 +bool npc(){return vehicle_seat_identity(tx.npc,tx.npcModel) && !PED::IS_PED_A_PLAYER(tx.npc) && (!tx.guard || guard(tx.npc));}
++bool corpse(){return vehicle_teleport_seat_policy::deadIdentity(tx.corpse,tx.corpseModel);}
 +bool at(Ped p,Vehicle v,int seat){
 +    return occupies(resolveRide(p),v,seat);
 +}
@@ -4743,6 +5025,15 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +       <<" original="<<tx.original<<" seat="<<tx.seat<<" npc="<<tx.npc;
 +    rideFields(out,resolveRide(tx.player));
 +    if(tx.npc)rideFields(out,resolveRide(tx.npc),"npc_");
++    if(tx.corpse){
++        bool exists=ENTITY::DOES_ENTITY_EXIST(tx.corpse);
++        out<<" corpse="<<tx.corpse<<" corpse_model="<<tx.corpseModel
++           <<" corpse_actual_model="<<(exists?ENTITY::GET_ENTITY_MODEL(tx.corpse):0)
++           <<" corpse_dead="<<(exists&&ENTITY::IS_ENTITY_DEAD(tx.corpse,FALSE))<<" corpse_identity_valid="<<corpse()
++           <<" driver_occupant="<<(car(tx.target,tx.targetModel)?VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.target,-1,FALSE):0)
++           <<" corpse_leave_sent="<<tx.corpseLeaveSent<<" corpse_cancel_sent="<<tx.corpseCancelSent;
++        rideFields(out,resolveRide(tx.corpse),"corpse_");
++    }
 +    write_text_to_log_file(out.str());
 +}
 +void stopLeave(){
@@ -4755,6 +5046,19 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +        }
 +    }
 +    tx.leaveOwned=false;
++}
++bool stopCorpseLeave(){
++    if(!tx.corpseLeaveOwned)return true;
++    if(!corpse()||!car(tx.target,tx.targetModel))return false;
++    const RideContext ride=resolveRide(tx.corpse);
++    if(ride.state!=RideState::OnFoot&&VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.target,-1,FALSE)!=tx.corpse)return false;
++    int status=TASK::GET_SCRIPT_TASK_STATUS(tx.corpse,LeaveTask);
++    if(status>=0&&status<=2){
++        if(!tx.corpseCancelSent){tx.corpseCancelSent=true;TASK::CLEAR_PED_TASKS(tx.corpse);event("dead-driver-cancel-owned-leave");}
++        status=TASK::GET_SCRIPT_TASK_STATUS(tx.corpse,LeaveTask);
++    }
++    if(status==3||status==7){tx.corpseLeaveOwned=false;return true;}
++    return false;
 +}
 +void observeExit(){
 +    if(tx.leaveSent && !tx.vacated && npc() && car(tx.target,tx.targetModel) && resolveRide(tx.npc).state==RideState::OnFoot &&
@@ -4773,7 +5077,7 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +}
 +void finish(bool success){
 +    // On success leave the vacated NPC to the engine. No new AI task is assigned.
-+    if(!success) stopLeave();
++    if(!success){stopLeave();stopCorpseLeave();}
 +    if(success && tx.source && bodyguard_drive_owns_vehicle(tx.source) && sourceValid() &&
 +       vehicle_seat_identity(tx.driver,tx.driverModel) && at(tx.driver,tx.source,-1))
 +        cancel_bodyguard_drive("vehicle-teleport-success");
@@ -4783,7 +5087,7 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +}
 +void rollback(const char* reason){
 +    if(tx.stage==Stage::Idle || tx.stage==Stage::Rollback)return;
-+    observeExit();event(reason);stopLeave();tx.stage=Stage::Rollback;tx.rollbackAt=now();
++    observeExit();event(reason);stopLeave();stopCorpseLeave();tx.stage=Stage::Rollback;tx.rollbackAt=now();
 +}
 +void recover(){
 +    if(now()-tx.rollbackAt>=Limit){finish(false);return;}
@@ -4804,13 +5108,58 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +    }
 +    finish(false);
 +}
++bool candidate(Ped p,Vehicle v,int seat);
++void corpseFallback(const char* reason){
++    if(!stopCorpseLeave())return;
++    if(!corpse()){rollback("dead-driver-identity-after-cancel");recover();return;}
++    int task=TASK::GET_SCRIPT_TASK_STATUS(tx.corpse,0x55966344);
++    if(task!=3&&task!=7)return; // An unrelated or not-yet-cancelled task is not safe fallback evidence.
++    if(now()-tx.started>=Limit){rollback("timeout-before-dead-driver-fallback");recover();return;}
++    auto choice=vehicle_teleport_seat_policy::choose(tx.target,candidate,guard,false);
++    if(choice.seat==-2){rollback("dead-driver-no-passenger-fallback");recover();return;}
++    tx.seat=choice.seat;tx.npc=choice.passenger;
++    if(tx.npc){tx.npcModel=ENTITY::GET_ENTITY_MODEL(tx.npc);tx.guard=guard(tx.npc);bodyguard_drive_release_seat_passenger(tx.npc);}
++    tx.stage=tx.npc ? Stage::Vacating : Stage::MovingPlayer;
++    event(reason);event("dead-driver-passenger-fallback");
++}
++void advanceCorpse(){
++    const RideContext sourceRide=resolveRide(tx.player);
++    if((tx.source&&(sourceRide.state!=RideState::Seated||sourceRide.vehicle!=tx.source||sourceRide.seat!=tx.original)) ||
++       (!tx.source&&sourceRide.state!=RideState::OnFoot)){rollback("dead-driver-source-state-changed");recover();return;}
++    if(bodyguard_drive_owns_vehicle(tx.target)||chauffeur_conflicts_with_bodyguard_drive(0,tx.target)||
++       (tx.source&&chauffeur_conflicts_with_bodyguard_drive(0,tx.source))){rollback("dead-driver-owner-conflict");recover();return;}
++    Ped driver=VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.target,-1,FALSE);
++    if(!tx.corpseLeaveSent){
++        if(driver!=tx.corpse||!corpse()){rollback("dead-driver-changed-before-leave");recover();return;}
++        int status=TASK::GET_SCRIPT_TASK_STATUS(tx.corpse,LeaveTask);
++        if(status>=0&&status<=2){rollback("dead-driver-preexisting-leave");recover();return;}
++        tx.corpseLeaveSent=tx.corpseLeaveOwned=true;
++        TASK::TASK_LEAVE_VEHICLE(tx.corpse,tx.target,16);event("dead-driver-leave-issued");
++        if(!corpse()){rollback("dead-driver-changed-after-leave");recover();return;}
++        driver=VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.target,-1,FALSE);
++    }
++    if(driver!=tx.corpse){
++        const RideContext ride=resolveRide(tx.corpse);
++        if(ride.gettingIn||ride.actualSeat>=-1){rollback("dead-driver-moved-externally");recover();return;}
++        if(!driver&&empty(tx.target,-1)&&ride.state==RideState::OnFoot&&
++           vehicle_teleport_seat_policy::corpseOutside(tx.target,tx.corpse)){
++            tx.corpseLeaveOwned=false;tx.stage=Stage::MovingPlayer;event("dead-driver-seat-released");return;
++        }
++        corpseFallback("dead-driver-driver-busy-or-exit-unconfirmed");return;
++    }
++    int status=TASK::GET_SCRIPT_TASK_STATUS(tx.corpse,LeaveTask);
++    if(status==3||status==7)corpseFallback("dead-driver-leave-inactive");
++    else if(now()-tx.started>=DeadDriverWait)corpseFallback("dead-driver-leave-wait-ended");
++}
 +void advance(){
 +    if(tx.stage==Stage::Idle)return;
 +    if(tx.stage==Stage::Rollback){recover();return;}
 +    if(!car(tx.target,tx.targetModel) || !sourceValid() || !associated() || (tx.npc && !npc()))
 +        rollback("identity-or-context-changed");
++    if(tx.stage==Stage::VacatingDeadDriver&&!corpse())rollback("dead-driver-identity-changed");
 +    if(tx.stage!=Stage::Rollback && now()-tx.started>=Limit)rollback("timeout");
 +    if(tx.stage==Stage::Rollback){recover();return;}
++    if(tx.stage==Stage::VacatingDeadDriver){advanceCorpse();if(tx.stage==Stage::Rollback||tx.stage==Stage::Idle)return;}
 +    if(tx.stage==Stage::Vacating) {
 +        Ped p=VEHICLE::GET_PED_IN_VEHICLE_SEAT(tx.target,tx.seat,FALSE);
 +        if((p && p!=tx.npc) || (!tx.leaveSent && !at(tx.npc,tx.target,tx.seat))) {
@@ -4823,7 +5172,7 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +        tx.stage=Stage::MovingPlayer;event("moving-player");
 +    }
 +    if(tx.stage==Stage::MovingPlayer) {
-+        if(!player() || !car(tx.target,tx.targetModel) || !sourceValid() || (tx.npc && !npc()) ||
++        if(!player() || !car(tx.target,tx.targetModel) || !sourceValid() || (tx.npc && !npc()) || (tx.corpse&&!corpse()) ||
 +           !atSource() || !empty(tx.target,tx.seat)){rollback("identity-or-seat-before-move");recover();return;}
 +        tx.moveSent=true;tx.stage=Stage::Verify;
 +        PED::SET_PED_INTO_VEHICLE(tx.player,tx.target,tx.seat);event("verify");
@@ -4848,17 +5197,9 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +    if(source && !car(source,ENTITY::GET_ENTITY_MODEL(source))){rayEvent("target-rejected","invalid-source",-1,0,target);return;}
 +    int original=ride.seat;
 +    if(source && (!ENTITY::DOES_ENTITY_EXIST(source) || original<-1 || !ride.sittingVehicle)){rayEvent("target-rejected","source-not-seated",-1,0,target);return;}
-+    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(target));
-+    int seat=-2;Ped displaced=0;
-+    for(int i=0;i<count-1;++i)if(empty(target,i)){seat=i;break;}
-+    if(seat==-2 && count>0 && empty(target,-1))seat=-1;
-+    // A pending entry into an otherwise empty seat is not a full vehicle.
-+    bool full=count>0;
-+    for(int i=-1;i<count-1;++i)if(!VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,i,FALSE))full=false;
-+    if(seat==-2 && full)for(int group=0;group<2 && seat==-2;++group)for(int i=0;i<count-1;++i) {
-+        Ped n=VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,i,FALSE);
-+        if(candidate(n,target,i) && guard(n)==(group==1)){seat=i;displaced=n;break;}
-+    }
++    auto choice=vehicle_teleport_seat_policy::choose(target,candidate,guard);
++    int seat=choice.seat;Ped displaced=choice.passenger;
++    rayEvent("seat-selected",choice.reason,-1,displaced,target);
 +    if(seat==-2){rayEvent("target-rejected","no-safe-seat",-1,0,target);set_status_text(tr("VehicleTeleportGun.NoSeat", "No safe seat is available."));return;}
 +    if(bodyguard_drive_owns_vehicle(target)) {
 +        rayEvent("target-rejected","target-P11-owned",-1,0,target);
@@ -4874,7 +5215,8 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +    if(source){tx.sourceModel=ENTITY::GET_ENTITY_MODEL(source);tx.driver=VEHICLE::GET_PED_IN_VEHICLE_SEAT(source,-1,FALSE);if(tx.driver)tx.driverModel=ENTITY::GET_ENTITY_MODEL(tx.driver);}
 +    tx.npc=displaced;
 +    if(displaced){tx.npcModel=ENTITY::GET_ENTITY_MODEL(displaced);tx.guard=guard(displaced);}
-+    tx.started=now();tx.stage=displaced ? Stage::Vacating : Stage::MovingPlayer;
++    tx.corpse=choice.corpse;tx.corpseModel=choice.corpseModel;
++    tx.started=now();tx.stage=tx.corpse ? Stage::VacatingDeadDriver : (displaced ? Stage::Vacating : Stage::MovingPlayer);
 +    if(displaced)bodyguard_drive_release_seat_passenger(displaced);
 +    rayEvent("target-accepted","enter-original-seat-transaction",-1,0,target);
 +    event("requested");advance();
@@ -4903,15 +5245,17 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +    write_text_to_log_file(out.str());
 +    if(!aimQuery.handle)noTarget("ray-start-failed");
 +}
++bool queryContextValid(){
++    const RideContext ride=resolveRide(aimQuery.player);
++    return !aimQuery.cancelled && vehicle_teleport_gun_suppresses_fire() && !is_menu_showing() &&
++        vehicle_seat_identity(aimQuery.player,aimQuery.playerModel) && PLAYER::PLAYER_PED_ID()==aimQuery.player &&
++        ride.state!=RideState::Unsettled && ride.state==aimQuery.rideState && ride.vehicle==aimQuery.source && ride.seat==aimQuery.seat &&
++        (!aimQuery.source || (car(aimQuery.source,aimQuery.sourceModel)&&ride.vehicleModel==aimQuery.sourceModel));
++}
 +void pollQuery(){
 +    if(!aimQuery.handle)return;
 +    if(!aimQuery.cancelled && now()-aimQuery.started>=QueryLimit){cancelQuery("query-timeout");noTarget("query-timeout");}
-+    const RideContext ride=resolveRide(aimQuery.player);
-+    if(!aimQuery.cancelled && (!vehicle_seat_identity(aimQuery.player,aimQuery.playerModel) ||
-+       PLAYER::PLAYER_PED_ID()!=aimQuery.player || ride.state==RideState::Unsettled || ride.state!=aimQuery.rideState ||
-+       ride.vehicle!=aimQuery.source || ride.seat!=aimQuery.seat ||
-+       (aimQuery.source && (!car(aimQuery.source,aimQuery.sourceModel) ||
-+        ride.vehicleModel!=aimQuery.sourceModel))))cancelQuery("query-context-changed");
++    if(!aimQuery.cancelled && !queryContextValid())cancelQuery("query-context-changed");
 +    BOOL hit=FALSE;Vector3 position{},normal{};Entity entity=0;
 +    int status=SHAPETEST::GET_SHAPE_TEST_RESULT(aimQuery.handle,&hit,&position,&normal,&entity);
 +    if(status!=aimQuery.status){aimQuery.status=status;rayEvent("ray-status","",status);}
@@ -4921,27 +5265,55 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +    aimQuery.handle=0;
 +    if(cancelled){rayEvent("ray-discarded","cancelled-or-expired",status);return;}
 +    if(status!=2){noTarget("invalid-ray-handle");return;}
-+    if(!hit){noTarget("ray-miss");return;}
-+    if(!finite(position)){noTarget("nonfinite-hit");return;}
-+    double x=static_cast<double>(position.x)-aimQuery.origin.x,y=static_cast<double>(position.y)-aimQuery.origin.y,z=static_cast<double>(position.z)-aimQuery.origin.z;
-+    if(x*x+y*y+z*z>static_cast<double>(RayRange+0.1f)*(RayRange+0.1f)){noTarget("hit-out-of-range");return;}
-+    if(!ENTITY::DOES_ENTITY_EXIST(entity)){noTarget("world-or-invalid-entity");return;}
++    if(hit){
++        if(!finite(position)){noTarget("nonfinite-hit");return;}
++        double x=static_cast<double>(position.x)-aimQuery.origin.x,y=static_cast<double>(position.y)-aimQuery.origin.y,z=static_cast<double>(position.z)-aimQuery.origin.z;
++        if(x*x+y*y+z*z>static_cast<double>(RayRange+0.1f)*(RayRange+0.1f)){noTarget("hit-out-of-range");return;}
++    }
 +    Vehicle target=0;
-+    if(ENTITY::IS_ENTITY_A_VEHICLE(entity))target=entity;
-+    else if(ENTITY::IS_ENTITY_A_PED(entity)){
++    if(hit&&ENTITY::DOES_ENTITY_EXIST(entity)&&ENTITY::IS_ENTITY_A_VEHICLE(entity))target=entity;
++    else if(hit&&ENTITY::DOES_ENTITY_EXIST(entity)&&ENTITY::IS_ENTITY_A_PED(entity)){
 +        const RideContext hitRide=resolveRide(entity);
 +        if(hitRide.state==RideState::Seated)target=hitRide.vehicle;
 +        std::ostringstream out;out<<"[vehicle-teleport-gun] query="<<querySerial<<" t="<<now()<<" event=hit-ped-context hit_entity="<<entity;
 +        rideFields(out,hitRide);write_text_to_log_file(out.str());
 +    }
-+    rayEvent("target-resolved",target ? "vehicle-or-seated-occupant" : "hit-is-not-vehicle-or-occupant",status,entity,target);
-+    if(!target||!car(target,ENTITY::GET_ENTITY_MODEL(target))){noTarget("invalid-target-vehicle");return;}
-+    request(target);
++    namespace picking=vehicle_teleport_targeting;
++    const auto ray=picking::snapshot(aimQuery.origin,aimQuery.direction);
++    picking::Blocker blocker;
++    if(aimQuery.verifyingObb){
++        // A verification hit on the already locked vehicle is not an external
++        // blocker. Never replace the locked selection with this ray's result.
++        if(target!=aimQuery.pick.vehicle && !picking::obstruction(ray,hit,position,blocker)){noTarget("obb-uncertain-blocker");return;}
++        if(!picking::revalidate(aimQuery.pick,ray,aimQuery.source,blocker,aimQuery.detection)){noTarget(aimQuery.detection.rejection);return;}
++        if(!queryContextValid()||now()-aimQuery.started>=QueryLimit){noTarget("obb-context-or-deadline-changed");return;}
++        rayEvent("target-resolved","obb-revalidated",status,entity,aimQuery.pick.vehicle);request(aimQuery.pick.vehicle);return;
++    }
++    if(target&&car(target,ENTITY::GET_ENTITY_MODEL(target))){
++        rayEvent("target-resolved","vehicle-or-seated-occupant",status,entity,target);request(target);return;
++    }
++    rayEvent("target-resolved","hit-is-not-vehicle-or-occupant",status,entity,0);
++    if(!picking::obstruction(ray,hit,position,blocker)){noTarget("obb-uncertain-blocker");return;}
++    aimQuery.pick=picking::scan(ray,aimQuery.source,blocker,aimQuery.detection);
++    rayEvent("obb-scan",aimQuery.detection.rejection,status,entity,aimQuery.pick.vehicle);
++    if(!aimQuery.pick.vehicle){
++        if(aimQuery.detection.poolTruncated){noTarget(aimQuery.detection.rejection);return;}
++        noTarget(!hit ? "ray-miss" : (!ENTITY::DOES_ENTITY_EXIST(entity) ? "world-or-invalid-entity" : "invalid-target-vehicle"));return;
++    }
++    if(!queryContextValid()||now()-aimQuery.started>=QueryLimit){noTarget("obb-context-or-deadline-changed");return;}
++    // Original handle is terminal. A single additional asynchronous probe owns
++    // the same request and original deadline; scans never create a second owner.
++    aimQuery.verifyingObb=true;aimQuery.status=-1;
++    aimQuery.handle=SHAPETEST::START_SHAPE_TEST_LOS_PROBE(aimQuery.origin.x,aimQuery.origin.y,aimQuery.origin.z,
++        aimQuery.origin.x+aimQuery.direction.x*RayRange,aimQuery.origin.y+aimQuery.direction.y*RayRange,
++        aimQuery.origin.z+aimQuery.direction.z*RayRange,RayFlags,aimQuery.player,0);
++    if(!aimQuery.handle){noTarget("obb-verification-start-failed");return;}
++    rayEvent("obb-verification-start");
 +}
 +}
 +
 +bool vehicle_teleport_gun_busy(){return vehicle_teleport_local::tx.stage!=vehicle_teleport_local::Stage::Idle;}
-+bool vehicle_teleport_gun_reserves(Ped p){using namespace vehicle_teleport_local;return vehicle_teleport_gun_busy() && p==tx.npc && npc();}
++bool vehicle_teleport_gun_reserves(Ped p){using namespace vehicle_teleport_local;return vehicle_teleport_gun_busy() && ((p==tx.npc&&npc()) || (p==tx.corpse&&corpse()));}
 +bool vehicle_teleport_gun_in_vehicle(Vehicle v){using namespace vehicle_teleport_local;return vehicle_teleport_gun_busy() && v && (v==tx.source || v==tx.target);}
 +bool vehicle_teleport_gun_keeps_passenger(Ped p,Vehicle v){
 +    using namespace vehicle_teleport_local;
@@ -4949,6 +5321,7 @@ index 0000000000000000000000000000000000000000..ab964431e61ec585ac049f98314b3cd8
 +}
 +void cancel_vehicle_teleport_gun(const char* reason){vehicle_teleport_local::cancelQuery(reason);vehicle_teleport_local::triggerArmed=false;vehicle_teleport_local::rollback(reason);vehicle_teleport_local::advance();}
 +void set_vehicle_teleport_gun(bool enabled){
++    vehicle_teleport_targeting::resetModelCache();
 +    vehicle_teleport_local::cancelQuery("feature-toggled");
 +    featureVehicleTeleportGun=enabled;vehicle_teleport_local::triggerArmed=false;vehicle_teleport_local::lastActive=false;
 +    if(enabled){featureGravityGun=false;clear_vehicle_gravity_gun_target();}
@@ -5056,6 +5429,257 @@ index 0000000000000000000000000000000000000000..3ab8bf843a4377f57668ec66179bd680
 +bool vehicle_teleport_gun_keeps_passenger(Ped player, Vehicle vehicle);
 +// Implemented at the upstream gravity state owner; also used by reset.
 +void clear_vehicle_gravity_gun_target();
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.cpp b/EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..17c61376db0eeda52b3906a1099403e90ba10bd0
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.cpp
+@@ -0,0 +1,42 @@
++#include "vehicle_teleport_seat_policy.h"
++#include "vehicle_teleport_geometry.h"
++#include "../../inc/natives.h"
++
++namespace vehicle_teleport_seat_policy {
++namespace {
++bool empty(Vehicle target,int seat){return !VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,seat,FALSE)&&VEHICLE::IS_VEHICLE_SEAT_FREE(target,seat,TRUE);}
++}
++bool deadIdentity(Ped ped,Hash model){
++    return ped&&ENTITY::DOES_ENTITY_EXIST(ped)&&ENTITY::IS_ENTITY_A_PED(ped)&&!PED::IS_PED_A_PLAYER(ped)&&
++        ENTITY::GET_ENTITY_MODEL(ped)==model&&ENTITY::IS_ENTITY_DEAD(ped,FALSE);
++}
++bool corpseOutside(Vehicle target,Ped corpse){
++    namespace geo=vehicle_teleport_geometry;
++    Vector3 lo{},hi{},position=ENTITY::GET_ENTITY_COORDS(corpse,TRUE);
++    MISC::GET_MODEL_DIMENSIONS(ENTITY::GET_ENTITY_MODEL(target),&lo,&hi);
++    geo::Bounds box{{lo.x,lo.y,lo.z},{hi.x,hi.y,hi.z}};
++    if(!geo::valid(box)||!geo::finite({position.x,position.y,position.z}))return false;
++    Vector3 local=ENTITY::GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS(target,position.x,position.y,position.z);
++    if(!geo::finite({local.x,local.y,local.z}))return false;
++    constexpr float clearance=0.1f;
++    return local.x<lo.x-clearance||local.x>hi.x+clearance||local.y<lo.y-clearance||local.y>hi.y+clearance||local.z<lo.z-clearance||local.z>hi.z+clearance;
++}
++Choice choose(Vehicle target,PassengerCandidate candidate,GuardLookup guard,bool includeDriver){
++    int count=VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(target));
++    if(count<=0)return {};
++    if(includeDriver&&empty(target,-1))return {-1,0,"driver-free"};
++    Ped driver=VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,-1,FALSE);
++    if(includeDriver&&driver&&ENTITY::DOES_ENTITY_EXIST(driver)){
++        Hash model=ENTITY::GET_ENTITY_MODEL(driver);
++        if(deadIdentity(driver,model))return {-1,0,"driver-dead",driver,model};
++    }
++    for(int seat=0;seat<count-1;++seat)if(empty(target,seat))return {seat,0,"passenger-free"};
++    bool full=true;
++    for(int seat=-1;seat<count-1;++seat)if(!VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,seat,FALSE))full=false;
++    if(full)for(int group=0;group<2;++group)for(int seat=0;seat<count-1;++seat){
++        Ped ped=VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,seat,FALSE);
++        if(candidate(ped,target,seat)&&guard(ped)==(group==1))return {seat,ped,group ? "bodyguard-passenger" : "ordinary-passenger"};
++    }
++    return {};
++}
++}
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.h b/EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..471d097fdbc910a2bb1ae5dcdf175bc2a336bc1f
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.h
+@@ -0,0 +1,11 @@
++#pragma once
++#include "../../inc/types.h"
++
++namespace vehicle_teleport_seat_policy {
++using PassengerCandidate=bool(*)(Ped,Vehicle,int);
++using GuardLookup=bool(*)(Ped);
++struct Choice {int seat=-2;Ped passenger=0;const char* reason="no-safe-seat";Ped corpse=0;Hash corpseModel=0;};
++Choice choose(Vehicle target,PassengerCandidate candidate,GuardLookup guard,bool includeDriver=true);
++bool deadIdentity(Ped ped,Hash model);
++bool corpseOutside(Vehicle target,Ped corpse);
++}
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.cpp b/EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..d20a1dfc5d91d9f43f494488344f7d3b5c523a7b
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.cpp
+@@ -0,0 +1,148 @@
++#include "vehicle_teleport_targeting.h"
++#include "../../inc/main.h"
++#include "../../inc/natives.h"
++#include <chrono>
++#include <sstream>
++#include <unordered_map>
++#include <unordered_set>
++#include <vector>
++
++namespace vehicle_teleport_targeting {
++namespace geo=vehicle_teleport_geometry;
++namespace {
++constexpr int InitialCapacity=128,MaxCapacity=4096,ModelCacheCapacity=256;
++constexpr double BlockerGap=0.1,PoseTolerance=0.002;
++std::unordered_map<Hash,geo::Bounds> modelBounds;
++struct VerificationTimer {
++    double& elapsed;
++    std::chrono::steady_clock::time_point start=std::chrono::steady_clock::now();
++    ~VerificationTimer(){elapsed=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();}
++};
++geo::Vec3 vec(Vector3 v){return {v.x,v.y,v.z};}
++bool identity(Vehicle v,Hash model){return v&&model&&ENTITY::DOES_ENTITY_EXIST(v)&&ENTITY::IS_ENTITY_A_VEHICLE(v)&&ENTITY::GET_ENTITY_MODEL(v)==model;}
++bool vehicle(Vehicle v,Hash model){return identity(v,model)&&!ENTITY::IS_ENTITY_DEAD(v,FALSE);}
++bool dimensions(Hash model,geo::Bounds& result){
++    auto found=modelBounds.find(model);
++    if(found!=modelBounds.end()){result=found->second;return true;}
++    Vector3 lo{},hi{};MISC::GET_MODEL_DIMENSIONS(model,&lo,&hi);result={vec(lo),vec(hi)};
++    if(!geo::valid(result))return false;
++    if(modelBounds.size()>=ModelCacheCapacity)modelBounds.clear();
++    modelBounds.emplace(model,result);return true;
++}
++bool interval(Vehicle v,Hash model,Ray ray,geo::Interval& hit,Diagnostics* diagnostic,bool* geometryValid=nullptr){
++    if(geometryValid)*geometryValid=false;
++    if(!identity(v,model))return false; // Wrecks remain possible geometric blockers.
++    geo::Bounds bounds;if(!dimensions(model,bounds))return false;
++    Vector3 forward{},right{},up{},position{};ENTITY::GET_ENTITY_MATRIX(v,&forward,&right,&up,&position);
++    const geo::Vec3 f=vec(forward),r=vec(right),u=vec(up),p=vec(position);
++    if(!geo::finite(f)||!geo::finite(r)||!geo::finite(u)||!geo::finite(p)||
++       std::fabs(geo::dot(f,f)-1)>PoseTolerance||std::fabs(geo::dot(r,r)-1)>PoseTolerance||std::fabs(geo::dot(u,u)-1)>PoseTolerance||
++       std::fabs(geo::dot(f,r))>PoseTolerance||std::fabs(geo::dot(f,u))>PoseTolerance||std::fabs(geo::dot(r,u))>PoseTolerance)return false;
++    // This sphere is about the entity origin, not the model-box centre; it
++    // encloses off-centre models and cannot discard a long vehicle by its centre.
++    // A row-sum bound on the Gram matrix is conservative even for the small
++    // orthogonality errors accepted above; do not underbound large models.
++    double fr=std::fabs(geo::dot(f,r)),fu=std::fabs(geo::dot(f,u)),ru=std::fabs(geo::dot(r,u));
++    double scale=std::sqrt((std::max)({geo::dot(f,f)+fr+fu,geo::dot(r,r)+fr+ru,geo::dot(u,u)+fu+ru}));
++    double radius=geo::originRadius(bounds)*scale+BlockerGap;
++    if(!std::isfinite(radius))return false;
++    if(geometryValid)*geometryValid=true;
++    if(!geo::broadPhase(ray,p,radius))return false;
++    if(diagnostic)++diagnostic->broadCandidates;
++    geo::Vec3 end=ray.origin+ray.direction*ray.limit;
++    Vector3 localOrigin=ENTITY::GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS(v,static_cast<float>(ray.origin.x),static_cast<float>(ray.origin.y),static_cast<float>(ray.origin.z));
++    Vector3 localEnd=ENTITY::GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS(v,static_cast<float>(end.x),static_cast<float>(end.y),static_cast<float>(end.z));
++    if(!geo::finite(vec(localOrigin))||!geo::finite(vec(localEnd))||ray.limit<=0){if(geometryValid)*geometryValid=false;return false;}
++    Ray local{vec(localOrigin),(vec(localEnd)-vec(localOrigin))*(1.0/ray.limit),ray.limit};
++    if(std::fabs(geo::dot(local.direction,local.direction)-1)>PoseTolerance){if(geometryValid)*geometryValid=false;return false;}
++    if(diagnostic)++diagnostic->obbTests;
++    bool intersects=geo::intersect(local,bounds,hit);
++    if(intersects&&diagnostic)++diagnostic->obbHits;
++    return intersects;
++}
++bool visible(geo::Interval hit,Blocker blocker){
++    // Reject a box overlapping a known obstacle, not merely an entry point
++    // fractionally in front of it. The full interval must be clearly in front.
++    return !blocker.known || hit.exit+BlockerGap<blocker.depth;
++}
++bool blockBySource(Vehicle source,Ray ray,Blocker& blocker){
++    if(!source)return true;
++    if(!ENTITY::DOES_ENTITY_EXIST(source))return false;
++    geo::Interval hit;bool validGeometry=false;
++    if(interval(source,ENTITY::GET_ENTITY_MODEL(source),ray,hit,nullptr,&validGeometry) && (!blocker.known||hit.enter<blocker.depth))blocker={true,hit.enter};
++    return validGeometry;
++}
++}
++Ray snapshot(Vector3 origin,Vector3 direction){
++    geo::Vec3 d=vec(direction);double length=std::sqrt(geo::dot(d,d));
++    return {vec(origin),length>0 ? d*(1.0/length) : geo::Vec3{},2000};
++}
++bool obstruction(Ray ray,bool hit,Vector3 position,Blocker& blocker){
++    blocker={false,ray.limit};if(!hit)return true;
++    if(!geo::finite(vec(position)))return false;
++    geo::Vec3 delta=vec(position)-ray.origin;double depth=geo::dot(delta,ray.direction);
++    geo::Vec3 transverse=delta-ray.direction*depth;
++    if(!std::isfinite(depth)||depth<0||depth>ray.limit+BlockerGap||geo::dot(transverse,transverse)>BlockerGap*BlockerGap)return false;
++    blocker={true,(std::min)(depth,ray.limit)};return true;
++}
++Pick scan(Ray ray,Vehicle source,Blocker blocker,Diagnostics& diagnostic){
++    auto start=std::chrono::steady_clock::now();diagnostic=Diagnostics{};diagnostic.method="obb";
++    Pick chosen;chosen.blocker=blocker;
++    auto finish=[&](){diagnostic.scanMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();return chosen;};
++    if(!geo::valid(ray)){diagnostic.rejection="obb-invalid-ray";return finish();}
++    std::vector<Vehicle> pool(InitialCapacity);
++    int count=0;
++    for(;;){
++        count=worldGetAllVehicles(pool.data(),static_cast<int>(pool.size()));
++        if(count<0||count>static_cast<int>(pool.size())){diagnostic.poolTruncated=true;diagnostic.rejection="pool-invalid-count";return finish();}
++        if(count<static_cast<int>(pool.size()))break;
++        if(pool.size()>=MaxCapacity){diagnostic.poolCount=count;diagnostic.poolTruncated=true;diagnostic.rejection="pool-truncated";return finish();}
++        pool.resize(pool.size()*2);
++    }
++    diagnostic.poolCount=count;
++    if(!blockBySource(source,ray,blocker)){diagnostic.rejection="obb-source-geometry-unknown";return finish();}
++    chosen.blocker=blocker;diagnostic.blockerDepth=blocker.depth;
++    double nearest=std::numeric_limits<double>::infinity();geo::Interval selectedInterval;std::unordered_set<Vehicle> seen;
++    for(int i=0;i<count;++i){
++        Vehicle v=pool[i];if(!v||v==source||!seen.insert(v).second||!ENTITY::DOES_ENTITY_EXIST(v))continue;
++        if(ENTITY::IS_ENTITY_A_VEHICLE(v))chosen.scene.push_back(v);
++        Hash model=ENTITY::GET_ENTITY_MODEL(v);geo::Interval hit;
++        if(!interval(v,model,ray,hit,&diagnostic))continue;
++        if(hit.enter<nearest || (hit.enter==nearest&&(!chosen.vehicle||v<chosen.vehicle))){nearest=hit.enter;chosen.vehicle=v;chosen.model=model;selectedInterval=hit;}
++    }
++    diagnostic.selected=chosen.vehicle;diagnostic.entryDepth=chosen.vehicle ? nearest : -1;
++    if(!chosen.vehicle)diagnostic.rejection="obb-no-visible-candidate";
++    else if(!vehicle(chosen.vehicle,chosen.model)){diagnostic.rejection="obb-nearest-vehicle-not-targetable";chosen.vehicle=0;}
++    else if(!visible(selectedInterval,blocker)){diagnostic.rejection="obb-nearest-candidate-occluded";chosen.vehicle=0;}
++    return finish();
++}
++bool revalidate(const Pick& pick,Ray ray,Vehicle source,Blocker freshBlocker,Diagnostics& diagnostic){
++    VerificationTimer timer{diagnostic.verificationMs};
++    if(!vehicle(pick.vehicle,pick.model)){diagnostic.rejection="obb-target-identity-changed";return false;}
++    Blocker blocker=pick.blocker;
++    if(freshBlocker.known&&(!blocker.known||freshBlocker.depth<blocker.depth))blocker=freshBlocker;
++    if(!blockBySource(source,ray,blocker)){diagnostic.rejection="obb-source-geometry-unknown";return false;}
++    diagnostic.blockerDepth=blocker.depth;
++    geo::Interval hit;
++    if(!interval(pick.vehicle,pick.model,ray,hit,nullptr)){diagnostic.rejection="obb-target-geometry-changed";return false;}
++    if(!visible(hit,blocker)){diagnostic.rejection="obb-target-occluded";return false;}
++    // Re-read the original complete pool snapshot's current poses. An object
++    // moving ahead of our lock can veto it, but can never become a new target.
++    for(Vehicle v:pick.scene){
++        if(v==pick.vehicle||v==source||!ENTITY::DOES_ENTITY_EXIST(v))continue;
++        geo::Interval other;
++        if(interval(v,ENTITY::GET_ENTITY_MODEL(v),ray,other,nullptr) &&
++           (other.enter<hit.enter || (other.enter==hit.enter&&v<pick.vehicle))){diagnostic.rejection="obb-new-front-vehicle";return false;}
++    }
++    diagnostic.entryDepth=hit.enter;return true;
++}
++std::string fields(const Diagnostics& diagnostic){
++    std::ostringstream out;out<<" detection_method="<<diagnostic.method<<" pool_count="<<diagnostic.poolCount
++       <<" pool_truncated="<<diagnostic.poolTruncated<<" broad_phase_candidates="<<diagnostic.broadCandidates
++       <<" obb_tests="<<diagnostic.obbTests<<" obb_hits="<<diagnostic.obbHits<<" blocker_depth="<<diagnostic.blockerDepth
++       <<" selected_entry_depth="<<diagnostic.entryDepth<<" selected_vehicle="<<diagnostic.selected
++       <<" scan_elapsed_ms="<<diagnostic.scanMs<<" verification_elapsed_ms="<<diagnostic.verificationMs<<" rejection_reason="<<diagnostic.rejection;
++    return out.str();
++}
++void resetModelCache(){modelBounds.clear();}
++}
+diff --git a/EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.h b/EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..e18c5a57a22382bb0db3f0d98d3245218c410970
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.h
+@@ -0,0 +1,26 @@
++#pragma once
++#include "../../inc/types.h"
++#include "vehicle_teleport_geometry.h"
++#include <string>
++#include <vector>
++
++namespace vehicle_teleport_targeting {
++using vehicle_teleport_geometry::Ray;
++struct Blocker {bool known=false;double depth=2000;};
++struct Diagnostics {
++    int poolCount=0,broadCandidates=0,obbTests=0,obbHits=0;
++    bool poolTruncated=false;
++    double blockerDepth=2000,entryDepth=-1,scanMs=0,verificationMs=0;
++    Vehicle selected=0;
++    const char* method="native";
++    const char* rejection="";
++};
++// Bounded request-local handles only. Never cache entity positions/poses.
++struct Pick {Vehicle vehicle=0;Hash model=0;Blocker blocker;std::vector<Vehicle> scene;};
++Ray snapshot(Vector3 origin,Vector3 direction);
++bool obstruction(Ray ray,bool hit,Vector3 position,Blocker& blocker);
++Pick scan(Ray ray,Vehicle source,Blocker blocker,Diagnostics& diagnostic);
++bool revalidate(const Pick& pick,Ray ray,Vehicle source,Blocker freshBlocker,Diagnostics& diagnostic);
++std::string fields(const Diagnostics& diagnostic);
++void resetModelCache();
++}
 diff --git a/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp b/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp
 index 478e491a83cc617f474c5c70d6a1c6851ca10c8a..c2b83fc56e7ff83739390c5116ac3b057a3cc664 100644
 --- a/EnhancedNativeTrainer/src/features/vehicle_weapons.cpp
