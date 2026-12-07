@@ -15,6 +15,9 @@ using Player=int;
 using Entity=int;
 using Blip=int;
 using Hash=std::uint32_t;
+using DWORD=unsigned long;
+using HWND=void*;
+constexpr int VK_LBUTTON=1,VK_RBUTTON=2;
 constexpr bool TRUE=true, FALSE=false;
 constexpr int INPUT_FRONTEND_ACCEPT=201;
 constexpr int INPUT_ATTACK=24,INPUT_ATTACK2=257,INPUT_VEH_ATTACK=69,INPUT_VEH_ATTACK2=70,
@@ -33,6 +36,8 @@ template<class T> struct ToggleMenuItem : MenuItem<T> { bool* toggleValue=nullpt
 #include "bodyguard_drive_policy.h"
 using namespace bodyguard_drive;
 namespace fake {
+bool keyboard=false,foreground=true,foreignProcess=false,mouseLeft=false,mouseRight=false;
+short mouseLowBits=0;
 struct Actor {
     bool vehicle=false;
     bool ped=true;
@@ -137,6 +142,10 @@ bool stop_b=false, c_armed=true, featureAddRemoveWeapon=false, requireRefreshOfB
 bool featureGravityGun=false,grav_target_locked=false,shown_gravitygun_message=false;
 Entity grav_entity=0;
 bool is_menu_showing(){return fake::menu;}
+HWND GetForegroundWindow(){return fake::foreground ? reinterpret_cast<HWND>(1) : nullptr;}
+DWORD GetCurrentProcessId(){return 7;}
+DWORD GetWindowThreadProcessId(HWND,DWORD* process){*process=fake::foreignProcess?8:7;return 1;}
+short GetAsyncKeyState(int key){return static_cast<short>(((key==VK_LBUTTON?fake::mouseLeft:fake::mouseRight)?0x8000:0)|fake::mouseLowBits);}
 int TelChauffeur_speed_IndexN=1;
 const std::vector<int> TEL_CHAUFFEUR_SPEED_VALUES{20,40,70,100,120,150,200};
 std::string tr(const char*,const char* fallback){return fallback;}
@@ -292,6 +301,7 @@ bool IS_PED_ARMED(Ped p,int){return fake::a(p).armed;}
 bool GET_CURRENT_PED_WEAPON(Ped,Hash* w,bool){*w=fake::weapon;return fake::weaponAvailable;}
 }
 namespace PAD {
+bool IS_USING_KEYBOARD_AND_MOUSE(int){return fake::keyboard;}
 bool IS_DISABLED_CONTROL_PRESSED(int,int c){return c==INPUT_FRONTEND_ACCEPT ? fake::held : fake::attack[c];}
 bool IS_DISABLED_CONTROL_JUST_PRESSED(int,int c){return fake::justPressed[c];}
 void DISABLE_CONTROL_ACTION(int group,int c,bool v){fake::disabled[{group,c}]=v;}
@@ -373,9 +383,14 @@ bool vehicle_seat_change_keeps_passenger(Ped,Vehicle);
 int checks=0;
 #define CHECK(x) do { ++checks; if(!(x)) throw std::runtime_error(std::string(__func__)+":"+std::to_string(__LINE__)+": " #x); } while(false)
 void setup(Mode mode=Mode::Destination) {
+    fake::keyboard=false;fake::foreground=true;fake::foreignProcess=fake::mouseLeft=fake::mouseRight=false;fake::mouseLowBits=0;
     vehicle_teleport_local::tx=vehicle_teleport_local::Transaction{};
     vehicle_teleport_local::aimQuery=vehicle_teleport_local::TargetQuery{};
     vehicle_teleport_local::lastHeld=vehicle_teleport_local::lastPressed=false;
+    vehicle_teleport_local::lastKeyboard=vehicle_teleport_local::lastFocused=false;
+    vehicle_teleport_local::lastMouseLeft=vehicle_teleport_local::lastMouseRight=false;
+    vehicle_teleport_local::lastBusy=vehicle_teleport_local::lastQueryBusy=false;
+    vehicle_teleport_local::lastFirstInput=vehicle_teleport_local::lastSecondInput=vehicle_teleport_local::AttackInput{};
     vehicle_teleport_local::lastPlayerModel=vehicle_teleport_local::lastCarModel=vehicle_teleport_local::lastWeapon=0;
     vehicle_teleport_local::triggerArmed=vehicle_teleport_local::lastActive=vehicle_teleport_local::lastMenu=false;
     vehicle_teleport_local::lastPlayer=vehicle_teleport_local::lastCar=0;vehicle_teleport_local::lastSeat=-2;
@@ -923,6 +938,7 @@ void rolloverTests(){
 }
 #include "vehicle_teleport_gun_cases.h"
 #include "vehicle_teleport_ray_cases.h"
+#include "vehicle_teleport_input_cases.h"
 #include "vehicle_teleport_occupancy_cases.h"
 #include "vehicle_teleport_v2_cases.h"
 #include "vehicle_teleport_geometry_cases.h"
@@ -932,6 +948,8 @@ void rolloverTests(){
 #include "vehicle_seat_force_cases.h"
 int main(int argc,char** argv){
     try {
+        if(argc>1 && std::string(argv[1])=="mouse-repro"){gunMouseRightAimRepro();std::cout<<"PASS: physical left click with right aim, "<<checks<<" assertions\n";return 0;}
+        if(argc>1 && std::string(argv[1])=="physical-input"){gunPhysicalInputAllTests();std::cout<<"PASS: physical mouse and controller input, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="force-repro"){seatForceRefusedExitRepro();std::cout<<"PASS: forced seat exit tracer, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="seat-force"){seatForceAllTests();std::cout<<"PASS: forced seat exchange, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="v2-integration"){gunV2IntegrationTests();std::cout<<"PASS: V2 integration, "<<checks<<" assertions\n";return 0;}
@@ -945,7 +963,7 @@ int main(int argc,char** argv){
         if(argc>1 && std::string(argv[1])=="occupancy") {gunOccupancyAllTests();std::cout<<"PASS: teleport occupancy, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="ray") {gunRayAllTests();std::cout<<"PASS: teleport ray acquisition and lifecycle, "<<checks<<" assertions\n";return 0;}
         rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();int seatStart=checks;seatTests();int seatChecks=checks-seatStart;menuTests();rolloverTests();
-        int gunStartChecks=checks;gunOccupancyAllTests();gunRayAllTests();gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();
+        int gunStartChecks=checks;gunOccupancyAllTests();gunRayAllTests();gunPhysicalInputAllTests();gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();
         int legacyChecks=checks;gunGeometryTests();gunHybridAllTests();gunDriverAllTests();gunV2IntegrationTests();int gunChecks=checks-gunStartChecks;
         int forceStart=checks;seatForceAllTests();int forceChecks=checks-forceStart;
         std::cout<<"PASS: production bodyguard + seat + teleport controllers, "<<checks<<" assertions ("<<(gunStartChecks-seatChecks)<<" P11 regression + "<<seatChecks<<" seat + "<<gunChecks<<" teleport + "<<forceChecks<<" forced seat); legacy_total="<<legacyChecks<<"; mocked natives, no in-game validation\n";

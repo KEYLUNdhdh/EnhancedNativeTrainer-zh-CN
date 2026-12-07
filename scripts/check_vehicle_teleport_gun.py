@@ -23,6 +23,8 @@ def check_and_prepare(source, out, bindings, ini):
         seat_policy=seat_policy.replace('#include "'+header+'"','')
     (out/'vehicle_teleport_seat_policy_under_test.cpp').write_text(seat_policy,encoding='utf-8',newline='\n')
     code = (source/'features/vehicle_teleport_gun.cpp').read_text(encoding='utf-8')
+    assert code.count('#include <windows.h>') == 1
+    code = code.replace('#include <windows.h>', '')
     # Raw vehicle access belongs to the one ride resolver, not its callers.
     ride=(source/'features/vehicle_ride_state.h').read_text(encoding='utf-8')
     assert code.count('PED::GET_VEHICLE_PED_IS_IN(') == 0

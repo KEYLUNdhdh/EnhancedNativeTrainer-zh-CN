@@ -1,5 +1,7 @@
 # 载具传送枪：源码实现与验收
 
+2026-12-08 输入层修订：步行、驾驶座、乘客座在键鼠模式下统一由物理鼠标左键的按下/释放维护待发资格，右键瞄准与原生攻击别名不参与鼠标待发判断。手柄保留原上下文攻击映射；焦点、菜单、武器、忙碌、设备切换及长按保护继续生效。OBB、遮挡、座位选择、事务和其他功能未修改。本轮仅源码与离线验证，未构建 ASI、打包或安装；现有安装包不包含该修订。验证记录见 `validation/teleport-input-source-validation.json`。
+
 初始交付仅含源码、生成器、汉化、离线测试和可复现补丁，当时未生成 ASI、打包或安装，游戏测试未执行。设计基线为 `f6692a85b9897405b61a7caf85859b0dcf9b3040`；实际起点为 `eb30b3a`。两者之间只涉及打包脚本与历史验证记录，原有二进制和安装包保留。上游固定为 `d1356bcbb96c61ea39e775bd286e51c8adb01ae2`。
 
 2026-12-06 回滚修订以 `fb140afb1cea2feb3690185fbde4675bfa112199` 为基线，修复恢复原座位时座位占用先于坐稳状态生效、导致事务提前释放及 P11 意外取消的问题。变更仅涉及回滚完成确认、对应生产控制器测试和验证材料。
@@ -51,9 +53,9 @@
 
 `vehicle_teleport_gun.cpp` 在中央 `update_features()` 的单机分支前段运行，早于座位、保镖、武器维护。使用固定 SDK 的 `DISABLE_PLAYER_FIRING` 和 `DISABLE_CONTROL_ACTION`；被禁用的攻击键通过 `IS_DISABLED_CONTROL_PRESSED/JUST_PRESSED` 读取，不依赖实际开火。
 
-步行读取 `INPUT_ATTACK/ATTACK2`，驾驶位读取 `INPUT_VEH_ATTACK/ATTACK2`，乘客读取 `INPUT_VEH_PASSENGER_ATTACK`。不把步行手柄 RT 的映射用作驾驶位触发，避免油门被当成开枪。所有攻击别名（含飞机攻击）在输入组 0、1、2 中被抑制；飞机相机清理后再执行一次仅抑制、不触发的维护。上游射击模式重新启用按键、快速射击及自定义车载武器发射路径，在传送枪当前生效期间被跳过。
+使用 ENT 同一原生设备判定 `PAD::IS_USING_KEYBOARD_AND_MOUSE(2)` 分流。键鼠模式的三个上下文均读取 `GetAsyncKeyState(VK_LBUTTON)` 的当前高位，自行记录左键按下沿；不使用不可靠的最低位，也不把右键或原生攻击别名合并到鼠标待发状态。手柄模式仍按步行 `INPUT_ATTACK/ATTACK2`、驾驶位 `INPUT_VEH_ATTACK/ATTACK2`、乘客 `INPUT_VEH_PASSENGER_ATTACK` 读取。所有攻击别名（含飞机攻击）在输入组 0、1、2 中被抑制；飞机相机清理后再执行一次仅抑制、不触发的维护。上游射击模式重新启用按键、快速射击及自定义车载武器发射路径，在传送枪当前生效期间被跳过。
 
-必须先观察松开，再接收一次新的按下。以 `PRESSED` 或 `JUST_PRESSED` 的任一种按下证据消费触发资格，因此禁用控制后即使没有 `JUST_PRESSED` 脉冲也能重新触发。切换开关、武器、玩家/模型、解析后的车辆/模型、实际座位、乘车解析状态或菜单状态时撤销触发资格，长按不会重复触发；失败后松开再按即可重试。查询或入座事务忙时按键消费后丢弃，完成当帧也不补执行。
+必须先观察所选输入通道松开，再接收一次新的按下。键鼠仅需松开左键，允许持续按右键瞄准；手柄保留 `PRESSED` 或 `JUST_PRESSED` 任一种证据。切换开关、武器、玩家/模型、解析后的车辆/模型、实际座位、乘车解析状态、菜单、输入设备或窗口焦点时撤销触发资格，恢复后需松键再按。前台窗口必须属于当前游戏进程；失焦还会取消待决射线并继续排空。长按不会重复触发；查询或入座事务忙时按键消费后丢弃，完成当帧也不补执行。
 
 两个武器开关通过生产 `VehicleGunToggle` 调用 setter，菜单选择以最后开启者为准。持久化新增 `featureVehicleTeleportGun`；配置读取结束后归一化，若两项都为真，传送枪优先。重置时关闭传送枪并清除重力枪锁定实体和提示状态。重力枪停用路径也清除本地锁，不对旧实体补写 mission ownership。
 
@@ -68,6 +70,8 @@
 查询阶段不预留座位、不取消或接管 P11。若期间发生其他换座事务，则撤销本查询；有效结果到达后才进入原有目标校验、座位优先级及独占仲裁。玩家身份、源车身份和原座位与按下时快照不一致时拒绝结果。对非有限的相机或命中坐标、无效句柄、无命中和超出射线范围的结果都记录拒绝原因；命中距离验算保留 0.1m 浮点容差。
 
 日志沿用 ASI 所在目录下的 `Enhanced Native Trainer/ent - log.txt`，前缀仍为 `[vehicle-teleport-gun]`。`query` 编号串联输入、射线和目标解析，`target-accepted` 同时给出后续事务的 `request` 编号。输入日志记录 `held/pressed/armed/reset/menu/busy/query_busy`、当前武器和攻击控制编号；`ray-start` 记录相机原点/方向、范围、掩码与忽略实体；`ray-status/ray-hit/target-resolved` 记录状态、命中实体及解析车号；拒绝、超时、取消和排空都有明确 `reason`。输入或状态只在变化时输出，持续等待不逐帧刷屏。
+
+输入修订新增 `input_device/focused`、`mouse_left/mouse_left_pressed/mouse_right`、两个原生控制各自的 `first_held/first_pressed/second_held/second_pressed`，以及 `*_groups` 位掩码（位 0/1/2 对应 PAD 输入组 0/1/2）。`armed` 是本帧决策前的资格，`armed_after` 是决策后状态，`trigger` 表示本帧允许启动查询，`input_gate` 明确区分松键、等待松键、菜单、失焦、上下文变化、过渡状态和忙碌。持续右键瞄准后独立点击左键，应看到 `mouse_right=1 mouse_left_pressed=1 armed=1 trigger=1 input_gate=ready`；长按左键只启动一次。该日志格式尚需新 ASI 的实机验证。
 
 乘车修订另外记录 `raw_vehicle`、`actual_seat`、`in_any_vehicle`、`sitting_in_any_vehicle`、`getting_into_vehicle`、`sitting_in_vehicle`、`ride_state`、`resolved_vehicle/resolved_seat`。输入和按下快照、射线状态/拒绝及事务事件均含该证据；事务中的 NPC 使用 `npc_` 前缀，目标行人另有 `hit-ped-context`，确认离座时有 `npc-exit-observed`。逻辑源车与原始句柄分别记录，不能只看旧的 `source` 字段判断引擎原始返回值。重复等待不重复输出；原始证据发生变化即使逻辑仍为步行也会输出输入诊断。
 

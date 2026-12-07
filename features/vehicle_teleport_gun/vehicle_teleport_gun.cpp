@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cmath>
 #include <sstream>
+#include <windows.h>
 
 extern bool featureGravityGun;
 extern std::vector<Ped> spawnedENTBodyguards;
@@ -61,6 +62,26 @@ std::uint64_t querySerial=0;
 std::uint64_t serial=0;
 bool triggerArmed=false,lastActive=false,lastMenu=false;
 bool lastHeld=false,lastPressed=false;
+bool lastKeyboard=false,lastFocused=false,lastMouseLeft=false,lastMouseRight=false;
+bool lastBusy=false,lastQueryBusy=false;
+struct AttackInput {
+    int heldGroups=0,pressedGroups=0;
+    bool held()const{return heldGroups!=0;}
+    bool pressed()const{return pressedGroups!=0;}
+};
+AttackInput lastFirstInput,lastSecondInput;
+AttackInput readAttackInput(int control){
+    AttackInput input;
+    for(int group=0;group<=2;++group){
+        if(PAD::IS_DISABLED_CONTROL_PRESSED(group,control))input.heldGroups|=1<<group;
+        if(PAD::IS_DISABLED_CONTROL_JUST_PRESSED(group,control))input.pressedGroups|=1<<group;
+    }
+    return input;
+}
+bool gameWindowFocused(){
+    HWND window=GetForegroundWindow();DWORD process=0;
+    return window && GetWindowThreadProcessId(window,&process) && process==GetCurrentProcessId();
+}
 Hash lastPlayerModel=0,lastCarModel=0,lastWeapon=0;
 Ped lastPlayer=0;
 Vehicle lastCar=0;
@@ -486,14 +507,23 @@ void update_vehicle_teleport_gun(){
     Hash carModel=ride.vehicleModel,weapon=0;
     if(ENTITY::DOES_ENTITY_EXIST(p))WEAPON::GET_CURRENT_PED_WEAPON(p,&weapon,TRUE);
     bool menu=is_menu_showing();
+    bool keyboard=PAD::IS_USING_KEYBOARD_AND_MOUSE(2),focused=gameWindowFocused();
+    // Use the current physical state only; GetAsyncKeyState's low edge bit is
+    // shared with other callers and cannot provide a reliable press event.
+    bool mouseLeft=(GetAsyncKeyState(VK_LBUTTON)&0x8000)!=0;
+    bool mouseRight=(GetAsyncKeyState(VK_RBUTTON)&0x8000)!=0;
+    bool mousePressed=mouseLeft&&!lastMouseLeft;
     bool changed=active!=lastActive || p!=lastPlayer || model!=lastPlayerModel || v!=lastCar || carModel!=lastCarModel ||
-        weapon!=lastWeapon || seat!=lastSeat || menu!=lastMenu || ride.state!=lastRide.state;
+        weapon!=lastWeapon || seat!=lastSeat || menu!=lastMenu || ride.state!=lastRide.state ||
+        keyboard!=lastKeyboard || focused!=lastFocused;
     bool rideChanged=!sameRideObservation(ride,lastRide);
     lastRide=ride;
     lastActive=active;lastPlayer=p;lastCar=v;lastSeat=seat;lastMenu=menu;
     lastPlayerModel=model;lastCarModel=carModel;lastWeapon=weapon;
-    if(changed || menu || !active){triggerArmed=false;cancelQuery(menu ? "menu-open" : "input-context-changed");}
+    lastKeyboard=keyboard;lastFocused=focused;
+    if(changed || menu || !active){triggerArmed=false;cancelQuery(!focused ? "window-unfocused" : (menu ? "menu-open" : "input-context-changed"));}
     if(ride.state==RideState::Unsettled){triggerArmed=false;cancelQuery("source-state-unsettled");}
+    if(!focused){triggerArmed=false;cancelQuery("window-unfocused");}
     if(busy)cancelQuery("seat-transaction-busy");
     pollQuery(); // Drain cancelled/expired handles even while this feature is inactive.
     if(active) {
@@ -501,28 +531,45 @@ void update_vehicle_teleport_gun(){
         bool onFoot=ride.state==RideState::OnFoot;
         int first=onFoot ? INPUT_ATTACK : (ride.actualSeat==-1 ? INPUT_VEH_ATTACK : INPUT_VEH_PASSENGER_ATTACK);
         int second=onFoot ? INPUT_ATTACK2 : (ride.actualSeat==-1 ? INPUT_VEH_ATTACK2 : INPUT_VEH_PASSENGER_ATTACK);
-        bool held=false,pressed=false;
-        for(int group=0;group<=2;++group)for(int control:{first,second}) {
-            held=PAD::IS_DISABLED_CONTROL_PRESSED(group,control) || held;
-            pressed=PAD::IS_DISABLED_CONTROL_JUST_PRESSED(group,control) || pressed;
+        const AttackInput firstInput=readAttackInput(first),secondInput=readAttackInput(second);
+        // In keyboard/mouse mode only physical LMB owns the release latch.
+        // Keep the original context-specific attack mapping for controllers.
+        bool held=keyboard ? mouseLeft : (firstInput.held()||secondInput.held());
+        bool pressed=keyboard ? mousePressed : (firstInput.pressed()||secondInput.pressed());
+        bool armedBefore=triggerArmed,trigger=false;
+        const char* gate="waiting-release";
+        if(!focused)gate="window-unfocused";
+        else if(menu)gate="menu-open";
+        else if(ride.state==RideState::Unsettled)gate="source-state-unsettled";
+        else if(changed)gate="input-context-changed";
+        else if(!held&&!pressed){triggerArmed=true;gate="released";}
+        else {
+            trigger=triggerArmed;triggerArmed=false;
+            gate=!trigger ? "waiting-release" : (queryBusy ? "query-busy" : (busy ? "seat-busy" : "ready"));
         }
-        if(changed || rideChanged || held!=lastHeld || pressed!=lastPressed){
+        if(changed || rideChanged || held!=lastHeld || pressed!=lastPressed || armedBefore!=triggerArmed ||
+           mouseLeft!=lastMouseLeft || mouseRight!=lastMouseRight || busy!=lastBusy || queryBusy!=lastQueryBusy ||
+           firstInput.heldGroups!=lastFirstInput.heldGroups || firstInput.pressedGroups!=lastFirstInput.pressedGroups ||
+           secondInput.heldGroups!=lastSecondInput.heldGroups || secondInput.pressedGroups!=lastSecondInput.pressedGroups){
             std::ostringstream out;out<<"[vehicle-teleport-gun] query="<<querySerial<<" t="<<vehicle_teleport_local::now()<<" event=input held="<<held
-                <<" pressed="<<pressed<<" armed="<<triggerArmed<<" reset="<<changed<<" menu="<<menu
+                <<" pressed="<<pressed<<" armed="<<armedBefore<<" reset="<<changed<<" menu="<<menu
                 <<" busy="<<busy<<" query_busy="<<queryBusy<<" player="<<p<<" weapon="<<weapon
-                <<" source="<<v<<" original="<<seat<<" controls="<<first<<","<<second;
+                <<" source="<<v<<" original="<<seat<<" controls="<<first<<","<<second
+                <<" input_device="<<(keyboard ? "keyboard-mouse" : "controller")<<" focused="<<focused
+                <<" mouse_left="<<mouseLeft<<" mouse_left_pressed="<<mousePressed<<" mouse_right="<<mouseRight
+                <<" first_held="<<firstInput.held()<<" first_pressed="<<firstInput.pressed()
+                <<" first_held_groups="<<firstInput.heldGroups<<" first_pressed_groups="<<firstInput.pressedGroups
+                <<" second_held="<<secondInput.held()<<" second_pressed="<<secondInput.pressed()
+                <<" second_held_groups="<<secondInput.heldGroups<<" second_pressed_groups="<<secondInput.pressedGroups
+                <<" armed_after="<<triggerArmed<<" trigger="<<(trigger&&!busy&&!queryBusy)<<" input_gate="<<gate;
             rideFields(out,ride);
             write_text_to_log_file(out.str());
         }
         lastHeld=held;lastPressed=pressed;
-        if(!changed && !menu && ride.state!=RideState::Unsettled) {
-            if(!held && !pressed)triggerArmed=true;
-            else if(held || pressed){
-                bool trigger=triggerArmed;triggerArmed=false;
-                if(trigger && !busy && !queryBusy)startQuery(p,ride);
-                else if(trigger){rayEvent("trigger-rejected",queryBusy ? "query-busy" : "seat-busy");set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));}
-            }
-        }
+        lastFirstInput=firstInput;lastSecondInput=secondInput;lastBusy=busy;lastQueryBusy=queryBusy;
+        if(trigger && !busy && !queryBusy)startQuery(p,ride);
+        else if(trigger){rayEvent("trigger-rejected",queryBusy ? "query-busy" : "seat-busy");set_status_text(tr("VehicleSeats.Busy","A seat change is already in progress."));}
     }
+    lastMouseLeft=mouseLeft;lastMouseRight=mouseRight;
     advance();
 }
