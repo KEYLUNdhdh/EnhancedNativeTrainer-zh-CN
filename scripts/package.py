@@ -21,8 +21,13 @@ def sha(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--version', required=True, help='Explicit new candidate name; never overwrite an old rc package')
+    parser.add_argument('--gameplay-commit', help='Require feature sources and matching INI to equal this commit')
     args = parser.parse_args()
     NAME = args.version
+    requested_commit = None
+    if args.gameplay_commit:
+        requested_commit = subprocess.check_output(['git','-C',str(ROOT),'rev-parse',args.gameplay_commit+'^{commit}'],text=True).strip()
+        subprocess.run(['git','-C',str(ROOT),'diff','--exit-code',requested_commit,'--','features/','localization/translation.ini'],check=True)
     assert re.fullmatch(r'ENT-58\.0-zh-CN-[a-z0-9-]+',NAME), 'Use a safe ENT-58.0-zh-CN-* version'
     assert not (ROOT/'dist'/(NAME+'.zip')).exists(), 'Choose a new version; existing packages are preserved'
     asi = SOURCE/'EnhancedNativeTrainer/bin/Release/EnhancedNativeTrainer.asi'
@@ -36,7 +41,8 @@ def main():
     assert b'MenuText.N0007' in data, 'Binary does not contain the new menu keys'
     for marker in (b'BodyguardDrive.Label', b'VehicleSeats.Failed', b'[vehicle-seats]', b'[bodyguard-drive]',
                    b'VehicleTeleportGun.Label', b'[vehicle-teleport-gun]', b'RopeGun.Label', b'RopeGun.Busy', b'[rope-gun]',
-                   b'event=ray-start', b'target-resolved', b'query-timeout', b'event=input held='):
+                   b'event=ray-start', b'target-resolved', b'query-timeout', b'event=input held=',
+                   b'raw_vehicle=', b'ride_state=', b'transition-or-inconsistent', b'source-state-unsettled', b'npc-exit-observed'):
         assert marker in data, 'Binary is missing a current feature: '+repr(marker)
     for path in (SOURCE/'EnhancedNativeTrainer').rglob('*'):
         if path.suffix in ('.cpp','.h','.c','.hpp') and 'tmp' not in path.parts:
@@ -55,6 +61,9 @@ def main():
     repro = json.loads((ROOT/'build/bodyguard-reproducibility.json').read_text(encoding='utf-8'))
     source_validation = json.loads((ROOT/'validation/bodyguard-driving-report.json').read_text(encoding='utf-8'))
     camera_targeting = source_validation['teleport_camera_targeting']
+    ride_state = source_validation['teleport_ride_state']
+    assert set(ride_state['states'])=={'on-foot','seated','transition-or-inconsistent'}
+    gameplay_commit = subprocess.check_output(['git','-C',str(ROOT),'log','-1','--format=%H','--','features/'],text=True).strip()
     assert camera_targeting['ray_range_m']==2000 and source_validation['rope_gun_policy']['ray_range_m']==500
     for checked in (rope,sdk,repro): assert checked['status']=='passed'
     for checked in (rope,sdk):
@@ -97,6 +106,10 @@ d1356bcbb96c61ea39e775bd286e51c8adb01ae2 (GPL v2; see source/LICENSE.md).
 Includes the driver-seat spawn fix, P11 bodyguard driving, vehicle seat swaps,
 the vehicle teleport gun with press-time 2000m asynchronous camera rays, input
 retry and diagnostic logging, and the rope gun with R-A/R-B/R-C regressions.
+The teleport gun normalizes raw vehicle, membership, sitting, entry and actual
+seat evidence into on-foot, seated or unsettled states. Stale raw handles no
+longer block confirmed on-foot requests or departed-NPC recovery. Existing
+transaction/P11 tolerance and the 1000ms rollback deadline are retained.
 The rope gun's ray range remains 500m.
 Install BOTH the ASI and its matching translation.ini. The runtime archive's
 INSTALL-zh-CN.md and manifest.json describe this compiled candidate. Some source
@@ -135,7 +148,7 @@ Status: compiled and offline-tested; game validation is still pending.
         z.writestr('source-sha256.json',json.dumps(source_hashes,indent=2)+'\n')
     install_note = f'''# {NAME}
 
-这是包含 P11 保镖战斗驾驶、座位交换、载具传送枪和绳索枪的候选构建，包含传送枪相机射线修复及绳索枪 R-A/R-B/R-C 修订。已通过 Release/x64 编译及离线测试，尚未游戏实测。
+这是包含 P11 保镖战斗驾驶、座位交换、载具传送枪和绳索枪的候选构建，包含 {gameplay_commit[:7]} 的乘车状态修复、传送枪相机射线修复及绳索枪 R-A/R-B/R-C 修订。已通过 Release/x64 编译及离线测试，本次新构建尚未游戏实测。
 
 1. 退出 GTA V，备份原来的 ASI 和翻译表。
 2. 将 EnhancedNativeTrainer.asi 复制到游戏根目录。
@@ -160,7 +173,9 @@ Status: compiled and offline-tested; game validation is still pending.
 载具传送枪使用电击枪，与原重力枪互斥；剧情任务中可用，具体脚本兼容性未测。
 本包已包含 f151f61 的目标识别修复：按下时保存相机位置和方向，发起最大 2000 米异步射线；命中车身或已入座乘员时解析为对应载具，障碍遮挡时拒绝。
 识别失败后松开左键再按即可重试；切枪、角色/源车/座位变化会撤销未完成请求。座位优先级、回滚、P11 及绳索枪 500 米范围保持不变。
+本包同时修复源车状态误判：结合在车、坐稳、正在入车及实际座位证据，统一区分步行、确认入座和过渡/矛盾状态。确认步行时忽略原始 getter 的旧句柄；过渡或矛盾时拒绝新请求，已有事务保留有界 P11 暂态容忍和 1 秒回滚时限。NPC 离座残留句柄也使用相同判断。
 诊断日志位于 ASI 同目录的 Enhanced Native Trainer/ent - log.txt，搜索 [vehicle-teleport-gun] 可查看 input、ray-start、ray-status、target-resolved 和拒绝 reason。
+新增 raw_vehicle、actual_seat、in_any_vehicle、sitting_in_any_vehicle、getting_into_vehicle、sitting_in_vehicle、ride_state 和 resolved_vehicle/resolved_seat；事务 NPC 字段带 npc_ 前缀。原实机句柄 1026 持续非零的底层原因仍未确认，需用新日志实测。
 2000 米是射线请求上限，实际实体流送、碰撞识别和车内视角仍待实机验证。
 出现异常时退出游戏并恢复两份备份。本包未执行自动安装。
 
@@ -184,8 +199,9 @@ Status: compiled and offline-tested; game validation is still pending.
                     runtime_test=runtime,bodyguard_test=driving,rope_test=rope,sdk_syntax_check=sdk,reproducibility=repro,
                     controller_assertions={label:int(re.search(r'(\d+) assertions',checked['result']).group(1))
                                            for label,checked in (('bodyguard_seat_teleport',driving),('rope',rope))},
-                    gameplay_commit=subprocess.check_output(['git','-C',str(ROOT),'log','-1','--format=%H','--','features/'],text=True).strip(),
-                    teleport_camera_targeting=camera_targeting,rope_ray_range_m=source_validation['rope_gun_policy']['ray_range_m'],
+                    gameplay_commit=gameplay_commit,requested_gameplay_commit=requested_commit,
+                    teleport_camera_targeting=camera_targeting,teleport_ride_state=ride_state,
+                    rope_ray_range_m=source_validation['rope_gun_policy']['ray_range_m'],
                     source_patch_sha256=sha(patch),
                     source_archive=dict(filename=source_zip.name,sha256=sha(source_zip.read_bytes())),
                     source_files=source_hashes,
