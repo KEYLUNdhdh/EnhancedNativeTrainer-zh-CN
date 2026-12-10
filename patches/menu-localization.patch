@@ -4546,7 +4546,7 @@ index 908363bcef3a592e33cf696398abbd20efe643c6..a5d37e4e90a543e3764a733f8012dc15
  	if (featureTeleportAutomatically) {
  		Vector3 coords;
 diff --git a/EnhancedNativeTrainer/src/features/time.cpp b/EnhancedNativeTrainer/src/features/time.cpp
-index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701ee13284a4 100644
+index 18c6b01f93945f09796c4514e6aeff46c90fc345..24b7802278e31fbe1144357ef8e8311a3579a50d 100644
 --- a/EnhancedNativeTrainer/src/features/time.cpp
 +++ b/EnhancedNativeTrainer/src/features/time.cpp
 @@ -1,3 +1,5 @@
@@ -4632,19 +4632,21 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
  
  	std::vector<MenuItem<int>*> menuItems;
  
-@@ -436,6 +440,11 @@ void process_time_menu(){
+@@ -436,6 +440,13 @@ void process_time_menu(){
  	item->isLeaf = false;
  	menuItems.insert(menuItems.end(), item);
  
++    if (EntInternalTimeStopEnabled) {
 +    item = new MenuItem<int>();
 +    item->caption = tr("TimeStop.Label", "Time Stop (ZaWarudo behavior)");
 +    item->isLeaf = false;
 +    item->onConfirmFunction = onconfirm_time_stop_item;
 +    menuItems.push_back(item);
++    }
  	draw_generic_menu<int>(menuItems, &activeLineIndexTime, caption, onconfirm_time_menu, nullptr, nullptr, nullptr);
  }
  
-@@ -509,7 +518,7 @@ void movetime_day_forward(){
+@@ -509,7 +520,7 @@ void movetime_day_forward(){
  	CLOCK::SET_CLOCK_TIME(gameHour, gameMins, 0);
  
  	std::ostringstream ss;
@@ -4653,7 +4655,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
  	ss << std::setfill('0') << std::setw(2) << CLOCK::GET_CLOCK_DAY_OF_MONTH();
  	ss << ".";
  	ss << std::setfill('0') << std::setw(2) << CLOCK::GET_CLOCK_MONTH();
-@@ -563,7 +572,7 @@ void movetime_day_backward(){
+@@ -563,7 +574,7 @@ void movetime_day_backward(){
  	CLOCK::SET_CLOCK_TIME(gameHour, gameMins, 0);
  
  	std::ostringstream ss;
@@ -4662,7 +4664,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
  	ss << std::setfill('0') << std::setw(2) << calDay;
  	ss << ".";
  	ss << std::setfill('0') << std::setw(2) << calMon;
-@@ -612,7 +621,7 @@ void set_date() {
+@@ -612,7 +623,7 @@ void set_date() {
  	}
  
  	std::ostringstream ss;
@@ -4671,7 +4673,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
  	ss << std::setfill('0') << std::setw(2) << tmp_Day;
  	ss << ".";
  	ss << std::setfill('0') << std::setw(2) << tmp_Mon;
-@@ -749,19 +758,19 @@ std::string get_day_of_game_week(){
+@@ -749,19 +760,19 @@ std::string get_day_of_game_week(){
  	int day = CLOCK::GET_CLOCK_DAY_OF_WEEK();
  	switch(day){
  		case 0:
@@ -4698,7 +4700,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
  	}
  	return std::string();
  }
-@@ -788,6 +797,7 @@ void add_time_generic_settings(std::vector<StringPairSettingDBRow>* results){
+@@ -788,6 +799,7 @@ void add_time_generic_settings(std::vector<StringPairSettingDBRow>* results){
  }
  
  void update_time_features(Player player){
@@ -4706,7 +4708,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
  	// time sync
  	if(featureTimeSynced){
  		if(timeFlowRateIndex.value != DEFAULT_TIME_FLOW_RATE){
-@@ -998,27 +1008,27 @@ void update_time_features(Player player){
+@@ -998,27 +1010,27 @@ void update_time_features(Player player){
  		char year_to_show_char_modifiable[10];
  		sprintf(day_to_show_char_modifiable, "%d", calDay);
  		sprintf(year_to_show_char_modifiable, "%d", calYear);
@@ -4755,7 +4757,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
  
  		// day of the week
  		HUD::SET_TEXT_FONT(4);
-@@ -1029,7 +1039,7 @@ void update_time_features(Player player){
+@@ -1029,7 +1041,7 @@ void update_time_features(Player player){
  		HUD::SET_TEXT_DROPSHADOW(10, 10, 10, 10, 100);
  		HUD::SET_TEXT_OUTLINE();
  		HUD::BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
@@ -4764,7 +4766,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
  		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.003, 0.210, 0);
  		// day of the month
  		HUD::SET_TEXT_FONT(4);
-@@ -1052,7 +1062,7 @@ void update_time_features(Player player){
+@@ -1052,7 +1064,7 @@ void update_time_features(Player player){
  		HUD::SET_TEXT_DROPSHADOW(10, 10, 10, 10, 100);
  		HUD::SET_TEXT_OUTLINE();
  		HUD::BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
@@ -4773,7 +4775,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
  		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.003, 0.250, 0);
  		// year of the century
  		HUD::SET_TEXT_FONT(4);
-@@ -1108,3 +1118,11 @@ void update_time_features(Player player){
+@@ -1108,3 +1120,11 @@ void update_time_features(Player player){
  	}
  
  } // end of update_time_features
@@ -4787,10 +4789,10 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
 +}
 diff --git a/EnhancedNativeTrainer/src/features/time_stop.cpp b/EnhancedNativeTrainer/src/features/time_stop.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..e6e9957b6a8d787948453e7b1d3548cbd8df0198
+index 0000000000000000000000000000000000000000..36bb2fa990caa8cfa8ab460836e596e4f7255cc8
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/time_stop.cpp
-@@ -0,0 +1,586 @@
+@@ -0,0 +1,590 @@
 +#include "time_stop.h"
 +#include "time_stop_memory.h"
 +#include "vehicle_ride_state.h"
@@ -5290,7 +5292,7 @@ index 0000000000000000000000000000000000000000..e6e9957b6a8d787948453e7b1d3548cb
 +Settings getSettings(){return controller.settings();}
 +bool setSettings(const Settings& s){return controller.configure(s);}
 +std::size_t frozenCount(){return controller.count();}
-+void releaseAll(){++actionEpoch;controller.clear("manual-restore",true,now());host.releasePlayerMobility();}
++void releaseAll(){if(!EntInternalTimeStopEnabled)return;++actionEpoch;controller.clear("manual-restore",true,now());host.releasePlayerMobility();}
 +KeyLatch keys[3];
 +bool lastFocus=false,lastBlocked=false;
 +bool inputReported=false,observedHeld[3]{};
@@ -5323,27 +5325,31 @@ index 0000000000000000000000000000000000000000..e6e9957b6a8d787948453e7b1d3548cb
 +    for(int i=0;i<3;++i)config->keyConfigs[KeyNames[i]]=new KeyConfig(defaults[i]);
 +}
 +void set_time_stop(bool enabled){
++    if(!EntInternalTimeStopEnabled)return;
 +    using namespace time_stop_runtime;
 +    bool preparing=controller.phase()==time_stop::Phase::Preparing&&!controller.worldActive();
 +    ++actionEpoch;controller.requestWorld(enabled,now());
 +    if(!enabled&&preparing&&!controller.count())host.reader.reset();
 +}
-+bool time_stop_world_active(){return time_stop_runtime::controller.worldActive();}
-+bool time_stop_entity_frozen(Entity e){return time_stop_runtime::controller.frozen(e);}
-+std::uint32_t time_stop_logical_clock(std::uint32_t real){return time_stop_runtime::controller.logicalClock(real);}
++bool time_stop_world_active(){return EntInternalTimeStopEnabled&&time_stop_runtime::controller.worldActive();}
++bool time_stop_entity_frozen(Entity e){return EntInternalTimeStopEnabled&&time_stop_runtime::controller.frozen(e);}
++std::uint32_t time_stop_logical_clock(std::uint32_t real){return EntInternalTimeStopEnabled?time_stop_runtime::controller.logicalClock(real):real;}
 +void clear_time_stop(const char* reason){
++    if(!EntInternalTimeStopEnabled)return;
 +    using namespace time_stop_runtime;
 +    ++actionEpoch;controller.clear(reason,true,now());host.releasePlayerMobility();host.reader.reset();rayCancelled=true;
 +    for(auto& key:keys)key.armed=false;
 +}
 +void reset_time_stop(){clear_time_stop("script-reset");}
 +void time_stop_hotkey_action(int action){
++    if(!EntInternalTimeStopEnabled)return;
 +    using namespace time_stop_runtime;
 +    if(action==0){host.event("toggle-key");set_time_stop(!controller.worldRequested());}
 +    else if(action==1)targetAction();
 +    else if(action==2&&host.latest.vehicle)controller.toggleTarget(host.latest.vehicle,now());
 +}
 +void update_time_stop(){
++    if(!EntInternalTimeStopEnabled)return;
 +    using namespace time_stop_runtime;
 +    auto c=host.context();bool focus=focused();
 +    bool blocked=!get_config()||is_menu_showing()||keyboard_on_screen_already||HUD::IS_PAUSE_MENU_ACTIVE();
@@ -5379,16 +5385,19 @@ index 0000000000000000000000000000000000000000..e6e9957b6a8d787948453e7b1d3548cb
 +}
 diff --git a/EnhancedNativeTrainer/src/features/time_stop.h b/EnhancedNativeTrainer/src/features/time_stop.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..78fe20717e5d489560d2fed527bdae40abb4365c
+index 0000000000000000000000000000000000000000..a03193ec36de44f5de71d76986ba0e0ff3646a0d
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/time_stop.h
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,22 @@
 +#pragma once
 +#include "../../inc/types.h"
 +#include "time_stop_controller.h"
 +#include <vector>
 +class KeyInputConfig;
 +struct StringPairSettingDBRow;
++// Archived experiment. Original ZaWarudo V1.3 under SHVDNE owns time stop.
++// Not a saved setting: loading old configuration must not start a second core.
++constexpr bool EntInternalTimeStopEnabled=false;
 +void update_time_stop();
 +void reset_time_stop();
 +void clear_time_stop(const char* reason);

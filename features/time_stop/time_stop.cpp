@@ -497,7 +497,7 @@ std::uint64_t actionEpoch=0,rayEpoch=0;
 Settings getSettings(){return controller.settings();}
 bool setSettings(const Settings& s){return controller.configure(s);}
 std::size_t frozenCount(){return controller.count();}
-void releaseAll(){++actionEpoch;controller.clear("manual-restore",true,now());host.releasePlayerMobility();}
+void releaseAll(){if(!EntInternalTimeStopEnabled)return;++actionEpoch;controller.clear("manual-restore",true,now());host.releasePlayerMobility();}
 KeyLatch keys[3];
 bool lastFocus=false,lastBlocked=false;
 bool inputReported=false,observedHeld[3]{};
@@ -530,27 +530,31 @@ void install_time_stop_key_defaults(KeyInputConfig* config){
     for(int i=0;i<3;++i)config->keyConfigs[KeyNames[i]]=new KeyConfig(defaults[i]);
 }
 void set_time_stop(bool enabled){
+    if(!EntInternalTimeStopEnabled)return;
     using namespace time_stop_runtime;
     bool preparing=controller.phase()==time_stop::Phase::Preparing&&!controller.worldActive();
     ++actionEpoch;controller.requestWorld(enabled,now());
     if(!enabled&&preparing&&!controller.count())host.reader.reset();
 }
-bool time_stop_world_active(){return time_stop_runtime::controller.worldActive();}
-bool time_stop_entity_frozen(Entity e){return time_stop_runtime::controller.frozen(e);}
-std::uint32_t time_stop_logical_clock(std::uint32_t real){return time_stop_runtime::controller.logicalClock(real);}
+bool time_stop_world_active(){return EntInternalTimeStopEnabled&&time_stop_runtime::controller.worldActive();}
+bool time_stop_entity_frozen(Entity e){return EntInternalTimeStopEnabled&&time_stop_runtime::controller.frozen(e);}
+std::uint32_t time_stop_logical_clock(std::uint32_t real){return EntInternalTimeStopEnabled?time_stop_runtime::controller.logicalClock(real):real;}
 void clear_time_stop(const char* reason){
+    if(!EntInternalTimeStopEnabled)return;
     using namespace time_stop_runtime;
     ++actionEpoch;controller.clear(reason,true,now());host.releasePlayerMobility();host.reader.reset();rayCancelled=true;
     for(auto& key:keys)key.armed=false;
 }
 void reset_time_stop(){clear_time_stop("script-reset");}
 void time_stop_hotkey_action(int action){
+    if(!EntInternalTimeStopEnabled)return;
     using namespace time_stop_runtime;
     if(action==0){host.event("toggle-key");set_time_stop(!controller.worldRequested());}
     else if(action==1)targetAction();
     else if(action==2&&host.latest.vehicle)controller.toggleTarget(host.latest.vehicle,now());
 }
 void update_time_stop(){
+    if(!EntInternalTimeStopEnabled)return;
     using namespace time_stop_runtime;
     auto c=host.context();bool focus=focused();
     bool blocked=!get_config()||is_menu_showing()||keyboard_on_screen_already||HUD::IS_PAUSE_MENU_ACTIVE();

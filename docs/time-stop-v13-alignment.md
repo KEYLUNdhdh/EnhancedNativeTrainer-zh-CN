@@ -1,5 +1,7 @@
 # V1.3 静态实现对照与时停核心修正（2026-12-10）
 
+**历史归档：独立 C++ 时停路线已终止。** 当前使用原版 ZaWarudo V1.3，见[原版基线](original-zawarudo-baseline.md)。以下记录不代表当前启用方案。
+
 本轮修正的是 ENT 源码。此前安装的 `time-stop-core-rc1` 没有被替换，本轮没有链接 ASI、打包、安装或启动 GTA。Native 调用边界测试通过，不等于 Enhanced 游戏内验收通过。
 
 ## 原件与证据

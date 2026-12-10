@@ -1,0 +1,152 @@
+{
+  "status": "original_baseline_validation_user_confirmed",
+  "installed_at": "2026-12-10T22:52:27.983356+08:00",
+  "backup_directory": "C:\\Users\\KEYLUN\\Documents\\ChatGPT\\gta5\\dist\\original-zawarudo-v13-baseline-20261210-225222",
+  "source_head_backup": "767d0ae8c93955380e2cedca95a691b26afe0002",
+  "ent": {
+    "strategy": "replace ASI with verified pre-internal-time-stop build; current ASI backed up",
+    "sha256": "0a68ad8517fe5f797f4888b2c2f194aba452991a994b546086bd33601afd972e",
+    "bytes": 13059072,
+    "internal_time_stop_markers_absent": true,
+    "rope_diagnostics_compiled": false,
+    "runtime_debug_log_enabled": false
+  },
+  "zawarudo": {
+    "version": "1.3",
+    "dll_sha256": "c544c24fa00255351bb0825f9a97684bc64bf4e8990f0a603322fce232f8a917",
+    "dll_unmodified": true,
+    "primary_key": "J",
+    "secondary_key": "X (unchanged original default)",
+    "target_key": "G",
+    "ini_changes": {
+      "Key": [
+        "Z",
+        "J"
+      ]
+    },
+    "original_ini_sha256": "c6995908762d5fbfeb304e97d8362763abd62e438be88f2a67f8f0d1154f2d3f"
+  },
+  "runtime": {
+    "project": "Chiheb-Bacha/ScriptHookVDotNetEnhanced",
+    "version": "v1.1.0.6",
+    "archive_sha256": "f10da8819fa6814fb0a04553567d2516934eac96b16af06ad8f315f0da00473a",
+    "all_runtime_files_from_one_release": true,
+    "ini_changes": {
+      "ConsoleKeyBinding": [
+        "F4",
+        "F5"
+      ]
+    },
+    "reason": "avoid existing ENT F4 menu; ENT F6 airbrake preserved"
+  },
+  "files": {
+    "EnhancedNativeTrainer.asi": {
+      "bytes": 13059072,
+      "sha256": "0a68ad8517fe5f797f4888b2c2f194aba452991a994b546086bd33601afd972e"
+    },
+    "ScriptHookVDotNet.asi": {
+      "bytes": 296960,
+      "sha256": "c702e54a7e806acb8bb21de807ff3747e6c24269ce71797aa81e21580d14a08e"
+    },
+    "ScriptHookVDotNet2.dll": {
+      "bytes": 982528,
+      "sha256": "1d4305d1ae206aee3096db28967c98e726c2af9da147da28a766967502f2dfd5"
+    },
+    "ScriptHookVDotNet3.dll": {
+      "bytes": 1437696,
+      "sha256": "1e4d0bc4d34d05a6038fc87eede492d3dc4265522de473ec19cdf6746b5b0e48"
+    },
+    "MinHook.x64.dll": {
+      "bytes": 16384,
+      "sha256": "033e55af8995c3b260e56de73daf99ff4a7ce2fcbe4b3872db2270678d8c6585"
+    },
+    "ScriptHookVDotNet.ini": {
+      "bytes": 1955,
+      "sha256": "1032f611675911d3be76a2de7162aab990d46b36ddd272f02f6b40d1f4b33a5d"
+    },
+    "scripts/ZaWarudo.dll": {
+      "bytes": 67584,
+      "sha256": "c544c24fa00255351bb0825f9a97684bc64bf4e8990f0a603322fce232f8a917"
+    },
+    "scripts/ZaWarudo/ZaWarudo.ini": {
+      "bytes": 2831,
+      "sha256": "bcb40abab835700826ae3d3cc1fed71c9c61dc615b752a82d722977da6779731"
+    },
+    "scripts/ZaWarudo/README.md": {
+      "bytes": 5485,
+      "sha256": "52f48f940c7ab90363c12e809be7fdfd682d35ef10a97a9b6e062aa3d8e533a7"
+    },
+    "scripts/ZaWarudo/sounds/clock.wav": {
+      "bytes": 2734244,
+      "sha256": "95e3d0d9fb9a53b2d701d4a1e6d932d070c822c9db64a33942fdfc1517329b58"
+    },
+    "scripts/ZaWarudo/sounds/resume.wav": {
+      "bytes": 149984,
+      "sha256": "12703d8147ba210ce3114ac000bfd608aa4df7d24daa193c452c604de477c89b"
+    },
+    "scripts/ZaWarudo/sounds/stinger.wav": {
+      "bytes": 299924,
+      "sha256": "fe886674979c5213ce19582f3a941f0dc024c9cf239bd2c8ebd541b568f9196c"
+    }
+  },
+  "preservation": {
+    "preexisting_files": 266,
+    "changed_preexisting_files": [
+      "EnhancedNativeTrainer.asi"
+    ],
+    "personal_xml_preserved": true,
+    "ent_translation_ini_preserved": true,
+    "database_preserved": true,
+    "featureRopeGun": 0
+  },
+  "asi_built": false,
+  "original_dll_modified": false,
+  "vendor_binaries_published": false,
+  "game_started": true,
+  "game_validation": {
+    "status": "user_confirmed_completed",
+    "confirmation": "验证完了，你可以先推送了",
+    "reported_by": "user",
+    "agent_automated_gameplay_validation": false,
+    "coverage": "not itemized; not a complete ENT coexistence or all-physics acceptance"
+  },
+  "game_launch_requested_by_agent": true,
+  "route": {
+    "active_core": "unmodified ZaWarudo V1.3",
+    "internal_cpp_core": "archived and disabled by default",
+    "source_backup_commit": "767d0ae8c93955380e2cedca95a691b26afe0002",
+    "additional_controller_assertions_added": 0,
+    "new_asi_built": false
+  },
+  "source_disable_files": {
+    "features/time_stop/time_stop.h": "2fbc6268399ff5f6adf2c7e14712a94da1c6a943a8acb1629e4103b5e960a607",
+    "features/time_stop/time_stop.cpp": "07fe5fbee32b5a37462b5527944b2748c22eb2f2d47e8d05deb454eef71fc3a2",
+    "scripts/integrate_time_stop.py": "0d7a243738e7b47ddd5a48dc1789b5625204f32170682ce602ec72b058f0e864",
+    "scripts/test.ps1": "1f921423a61db34ee5e439e222d656b7f379be6e169ae14eaa5a0285000543a8",
+    "scripts/package.py": "a35502473e07ab705a8855046f0ff89725f93fca8539bb3f7d5980ed1c0a08b5"
+  },
+  "installed_payloads_rechecked": {
+    "EnhancedNativeTrainer.asi": true,
+    "ScriptHookVDotNet.asi": true,
+    "ScriptHookVDotNet2.dll": true,
+    "ScriptHookVDotNet3.dll": true,
+    "MinHook.x64.dll": true,
+    "ScriptHookVDotNet.ini": true,
+    "scripts/ZaWarudo.dll": true,
+    "scripts/ZaWarudo/ZaWarudo.ini": true,
+    "scripts/ZaWarudo/README.md": true,
+    "scripts/ZaWarudo/sounds/clock.wav": true,
+    "scripts/ZaWarudo/sounds/resume.wav": true,
+    "scripts/ZaWarudo/sounds/stinger.wav": true
+  },
+  "baseline_payload_dlls_unmodified": true,
+  "recorded_at": "2026-12-10T23:05:14.972898+08:00",
+  "retirement_checks": {
+    "sdk_syntax_status": "passed",
+    "sdk_unit_count": 23,
+    "generated_patch_sha256": "6fde785ff7293d3b5645a6f6aafc689b0bd73033aa9e531088e05fb889fef06b",
+    "generated_patch_apply_check": "passed",
+    "controller_suite_removed_from_default_workflow": true,
+    "additional_controller_assertions_added": 0
+  }
+}

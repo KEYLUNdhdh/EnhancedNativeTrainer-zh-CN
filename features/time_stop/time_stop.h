@@ -4,6 +4,9 @@
 #include <vector>
 class KeyInputConfig;
 struct StringPairSettingDBRow;
+// Archived experiment. Original ZaWarudo V1.3 under SHVDNE owns time stop.
+// Not a saved setting: loading old configuration must not start a second core.
+constexpr bool EntInternalTimeStopEnabled=false;
 void update_time_stop();
 void reset_time_stop();
 void clear_time_stop(const char* reason);

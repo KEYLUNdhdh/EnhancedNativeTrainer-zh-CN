@@ -46,11 +46,13 @@ def apply(files,replace,add):
     fn='features/time.cpp';files[fn]='#include "time_stop.h"\n'+files[fn]
     replace(fn,'void process_time_menu(){','void onconfirm_time_stop_item(MenuItem<int>) { process_time_stop_menu(); }\n\nvoid process_time_menu(){')
     anchor='\tdraw_generic_menu<int>(menuItems, &activeLineIndexTime, caption, onconfirm_time_menu, nullptr, nullptr, nullptr);'
-    replace(fn,anchor,'''    item = new MenuItem<int>();
+    replace(fn,anchor,'''    if (EntInternalTimeStopEnabled) {
+    item = new MenuItem<int>();
     item->caption = tr("TimeStop.Label", "Time Stop (ZaWarudo behavior)");
     item->isLeaf = false;
     item->onConfirmFunction = onconfirm_time_stop_item;
     menuItems.push_back(item);
+    }
 '''+anchor)
     replace(fn,'void update_time_features(Player player){','void update_time_features(Player player){\n\tif (time_stop_world_active()) { BUILTIN::SETTIMERA(0); return; }')
     files[fn]+='''

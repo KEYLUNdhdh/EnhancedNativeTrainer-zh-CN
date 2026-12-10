@@ -23,6 +23,8 @@ def main():
     parser.add_argument('--version', required=True, help='Explicit new candidate name; never overwrite an old rc package')
     parser.add_argument('--gameplay-commit', help='Require feature sources and matching INI to equal this commit')
     args = parser.parse_args()
+    if 'constexpr bool EntInternalTimeStopEnabled=false;' in (ROOT/'features/time_stop/time_stop.h').read_text(encoding='utf-8'):
+        parser.error('Internal time-stop candidates are archived; legacy candidate packaging is paused. Original ZaWarudo binaries stay local.')
     NAME = args.version
     requested_commit = None
     if args.gameplay_commit:
