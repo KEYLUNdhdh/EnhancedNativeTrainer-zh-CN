@@ -51,7 +51,7 @@ def main():
             assert project.count('Include="src\\features\\'+name+'"') == 1
     # Compile the actual controller, replacing only its game/ENT bindings with
     # a deterministic fake host. No separate implementation of its state machine.
-    for header in ('bodyguard_drive.h','bodyguards.h','drive_to_marker.h','../io/translation.h','../debug/debuglog.h','vehicle_seats.h'):
+    for header in ('bodyguard_drive.h','bodyguards.h','drive_to_marker.h','../io/translation.h','../debug/debuglog.h','vehicle_seats.h','time_stop.h'):
         needle = '#include "'+header+'"'
         assert code.count(needle)==1
         code = code.replace(needle,'')

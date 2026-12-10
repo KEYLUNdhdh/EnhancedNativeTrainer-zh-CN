@@ -2,7 +2,7 @@
   "source_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
   "existing_keys": 981,
   "revised_existing_keys": 125,
-  "total_keys": 2215,
+  "total_keys": 2241,
   "modes": {
     "caption_list_at_display": 342,
     "direct_tr": 363,
@@ -19,6 +19,7 @@
     "plate_display_lookup": 1
   },
   "changed_source_files": [
+    "debug/debuglog.cpp",
     "features/aimbot_esp.cpp",
     "features/airbrake.cpp",
     "features/anims.cpp",
@@ -68,7 +69,18 @@
     "features/rope_gun.h",
     "features/rope_gun_policy.h",
     "features/rope_gun_keys.cpp",
-    "features/rope_gun_menu.cpp"
+    "features/rope_gun_menu.cpp",
+    "features/rope_gun_trace.cpp",
+    "features/rope_gun_trace.h",
+    "features/rope_gun_trace_file.h",
+    "features/time_stop.cpp",
+    "features/time_stop.h",
+    "features/time_stop_controller.cpp",
+    "features/time_stop_controller.h",
+    "features/time_stop_memory.cpp",
+    "features/time_stop_memory.h",
+    "features/time_stop_menu.cpp",
+    "features/time_stop_layout.h"
   ],
   "caption_scopes": {
     "AIMBOT_TARGETS": "Options.AIMBOT_TARGETS",
@@ -19187,6 +19199,32 @@
     "HotkeyFunction.Rope: Connect Player": "Rope: Connect Player",
     "HotkeyFunction.Rope: Delete Selected": "Rope: Delete Selected",
     "HotkeyFunction.Rope: Delete Latest": "Rope: Delete Latest",
-    "HotkeyFunction.Rope: Delete All": "Rope: Delete All"
+    "HotkeyFunction.Rope: Delete All": "Rope: Delete All",
+    "TimeStop.Label": "Time Stop (ZaWarudo behavior)",
+    "TimeStop.Toggle": "Toggle world time stop",
+    "TimeStop.Started": "Time stopped.",
+    "TimeStop.Restored": "Time resumed.",
+    "TimeStop.Active": "Time stop active. Use the assigned toggle key to resume.",
+    "TimeStop.Capacity": "Some loaded entities exceed the time-stop capacity.",
+    "TimeStop.ReaderUnsupported": "Time stop unavailable: the game-version read-only check failed.",
+    "TimeStop.Conflict": "Exit airbrake/object placement and disable gravity/rope guns first.",
+    "TimeStop.Animations": "Freeze animations (V1.3 native)",
+    "TimeStop.Damage": "Delayed NPC damage",
+    "TimeStop.OwnVehicle": "Freeze player vehicle by default",
+    "TimeStop.Thrown": "Freeze player thrown items",
+    "TimeStop.Group": "Exclude player group members",
+    "TimeStop.Effects": "Screen filter",
+    "TimeStop.Sounds": "Transition sounds",
+    "TimeStop.Text": "Status text",
+    "TimeStop.Duration": "Duration seconds (0 = unlimited)",
+    "TimeStop.Cooldown": "Cooldown seconds",
+    "TimeStop.Scale": "Deferred damage multiplier",
+    "TimeStop.On": "On",
+    "TimeStop.Off": "Off",
+    "TimeStop.SettingsBusy": "Resume time and release single targets before changing settings.",
+    "TimeStop.Release": "Restore all time-stop entities",
+    "HotkeyFunction.Time Stop: Toggle World": "Time Stop: Toggle World",
+    "HotkeyFunction.Time Stop: Freeze/Release Target": "Time Stop: Freeze/Release Target",
+    "HotkeyFunction.Time Stop: Freeze/Release Own Vehicle": "Time Stop: Freeze/Release Own Vehicle"
   }
 }

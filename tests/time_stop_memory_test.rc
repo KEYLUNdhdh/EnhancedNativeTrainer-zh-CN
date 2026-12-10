@@ -1,0 +1,25 @@
+#include <windows.h>
+#ifndef TEST_BUILD
+#define TEST_BUILD 1158
+#endif
+#ifndef TEST_REVISION
+#define TEST_REVISION 16
+#endif
+1 VERSIONINFO
+FILEVERSION 1,0,TEST_BUILD,TEST_REVISION
+PRODUCTVERSION 1,0,TEST_BUILD,TEST_REVISION
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Offline version-admission fixture\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

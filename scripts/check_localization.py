@@ -96,6 +96,8 @@ def main():
                 # old table prefix, including captions, values and row order.
                 from integrate_rope_gun import ACTIONS
                 additions='\n'.join(f'\t{{ "{en}", HKEY_ROPE_{name.upper()} }},' for name,en,_ in ACTIONS)+'\n'
+                from integrate_time_stop import ACTIONS as TIME_STOP_ACTIONS
+                additions+='\n'.join(f'\t{{ "{en}", HKEY_TIME_STOP_{name.upper()} }},' for name,en,_ in TIME_STOP_ACTIONS)+'\n'
                 assert chunk[:-1]+additions+'}' in generated, 'Hotkey rows reordered or changed'
                 appended_tables += 1
             else:

@@ -11,7 +11,7 @@ SOURCE=ROOT/'build/source/EnhancedNativeTrainer/src'
 
 def main():
     out=ROOT/'build/tests';out.mkdir(parents=True,exist_ok=True)
-    for name in ('rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp','rope_gun.h','rope_gun_policy.h'):
+    for name in ('rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp','rope_gun_trace.cpp','rope_gun_trace.h','rope_gun_trace_file.h','rope_gun.h','rope_gun_policy.h'):
         actual=SOURCE/'features'/name
         assert actual.read_bytes()==(ROOT/'features/rope_gun'/name).read_bytes(),name
         code=actual.read_text(encoding='utf-8')
@@ -33,7 +33,7 @@ def main():
     upstream=(ROOT/'upstream-ent/EnhancedNativeTrainer/src/features/hotkeys.h').read_text(encoding='utf-8-sig')
     # Existing ID constants and table rows retain their order and bytes.
     old=re.findall(r'^static const int HKEY_[^\n]+',upstream,re.M)
-    assert re.findall(r'^static const int HKEY_(?!ROPE_)[^\n]+',header,re.M)==old
+    assert re.findall(r'^static const int HKEY_(?!ROPE_|TIME_STOP_)[^\n]+',header,re.M)==old
     original_rows=upstream[upstream.index('const std::vector<HOTKEY_DEF>'):upstream.index('\n};',upstream.index('const std::vector<HOTKEY_DEF>'))]
     assert original_rows in header
     config=(SOURCE/'io/config_io.cpp').read_text(encoding='utf-8')
@@ -49,16 +49,27 @@ def main():
     # identical to the released ride-state baseline.
     for path in ('features/bodyguard_drive/bodyguard_drive.cpp','features/bodyguard_drive/bodyguard_drive_policy.h'):
         expected=subprocess.check_output(['git','-C',str(ROOT),'show','174d8d0:'+path])
-        assert (ROOT/path).read_bytes().replace(b'\r\n',b'\n')==expected.replace(b'\r\n',b'\n'),path
+        actual=(ROOT/path).read_bytes().replace(b'\r\n',b'\n')
+        if path.endswith('bodyguard_drive.cpp'):
+            actual=actual.replace(b'#include "time_stop.h"\n',b'')
+            actual=actual.replace(b'Tick now() { return time_stop_logical_clock(static_cast<Tick>(MISC::GET_GAME_TIMER())); }',b'Tick now() { return static_cast<Tick>(MISC::GET_GAME_TIMER()); }')
+            actual=actual.replace(b'    if (time_stop_world_active()) return;\n',b'')
+        assert actual==expected.replace(b'\r\n',b'\n'),path
     path='features/vehicle_seats/vehicle_seats.h'
     expected=subprocess.check_output(['git','-C',str(ROOT),'show','50db993:'+path])
     assert (ROOT/path).read_bytes().replace(b'\r\n',b'\n')==expected.replace(b'\r\n',b'\n'),path
-    # Freeze every rope implementation file across other controller revisions.
-    for name in ('rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp','rope_gun.h','rope_gun_policy.h'):
+    # Diagnostic wrappers must strip to the exact baseline gameplay tokens.
+    from check_rope_trace import check_controller
+    check_controller(controller)
+    trace=(SOURCE/'features/rope_gun_trace.cpp').read_text(encoding='utf-8')
+    start=trace.index('const char* nativeHash(')
+    end=trace.index('\n}\n}',start)+2
+    (out/'rope_trace_hashes_under_test.cpp').write_text('namespace rope_trace {\n'+trace[start:end]+'\n}\n',encoding='utf-8')
+    for name in ('rope_gun_keys.cpp','rope_gun_menu.cpp','rope_gun.h','rope_gun_policy.h'):
         path='features/rope_gun/'+name
         expected=subprocess.check_output(['git','-C',str(ROOT),'show','eff3a40:'+path])
         assert (ROOT/path).read_bytes().replace(b'\r\n',b'\n')==expected.replace(b'\r\n',b'\n'),path
-    for name in ('rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp','rope_gun.h','rope_gun_policy.h'):
+    for name in ('rope_gun.cpp','rope_gun_keys.cpp','rope_gun_menu.cpp','rope_gun_trace.cpp','rope_gun_trace.h','rope_gun_trace_file.h','rope_gun.h','rope_gun_policy.h'):
         for suffix in ('','.filters'):
             p=(SOURCE.parent/('EnhancedNativeTrainer.vcxproj'+suffix)).read_text(encoding='utf-8')
             assert p.count('Include="src\\features\\'+name+'"')==1

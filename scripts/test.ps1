@@ -43,3 +43,4 @@ foreach ($path in $testedFiles) {
 @{status='passed'; files=$testedHashes} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $taskRoot 'build\runtime-test.json') -Encoding utf8
 & (Join-Path $PSScriptRoot 'test_bodyguard_drive.ps1') -VisualStudioPath $VisualStudioPath
 & (Join-Path $PSScriptRoot 'test_rope_gun.ps1') -VisualStudioPath $VisualStudioPath
+& (Join-Path $PSScriptRoot 'test_time_stop.ps1') -VisualStudioPath $VisualStudioPath

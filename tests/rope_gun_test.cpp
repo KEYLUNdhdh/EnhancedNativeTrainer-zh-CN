@@ -17,6 +17,7 @@ struct Vector3 {float x=0,y=0,z=0;};
 struct StringPairSettingDBRow {std::string name,value;};
 #include "rope_gun_policy.h"
 #include "rope_gun.h"
+#include "rope_gun_trace.h"
 using rope_gun::Vec;
 namespace host {
 struct Ent {bool exists=true,dead=false,stat=false,own=false,player=false;int type=3;Hash model=7;Vec position{},velocity{};double yaw=0;Vehicle car=0;int seat=-2;};
@@ -30,6 +31,9 @@ std::map<int,bool> controls,physical;
 std::set<std::pair<int,int>> disabled;
 std::vector<Applied> applied;
 std::vector<std::string> logs,messages;
+std::vector<std::string> diagnostics;
+std::string throwNative;
+void native(const char* name){if(throwNative==name)throw std::runtime_error(std::string("injected: ")+name);}
 Job next;
 Vec camera{0,0,1},rotation{};
 Hash weapon=1001;bool weaponValid=true,menu=false,airbrake=false,placement=false,ctrl=true,shift=true,alt=false;
@@ -45,14 +49,19 @@ Vector3 v(Vec p){return {static_cast<float>(p.x),static_cast<float>(p.y),static_
 }
 std::string tr(const char*,const char* fallback){return fallback;}
 void set_status_text(std::string s){host::messages.push_back(s);}
-void write_text_to_log_file(std::string s){host::logs.push_back(s);}
+void write_text_to_log_file(std::string s){if(s.find("event=first-endpoint ")!=std::string::npos)host::native("first-endpoint-save");host::logs.push_back(s);}
+namespace rope_trace {
+void write(const std::string& line) noexcept {host::diagnostics.push_back(line);}
+bool physicalLeftDown() noexcept {return host::controls[24]||host::controls[69]||host::controls[92];}
+}
+#include "rope_trace_hashes_under_test.cpp"
 namespace MISC {int GET_GAME_TIMER(){return static_cast<int>(host::time);}float GET_FRAME_TIME(){return static_cast<float>(host::dt);}Hash GET_HASH_KEY(const char* s){return std::string(s)=="WEAPON_FLAREGUN"?1001u:3001u;}}
 namespace ENTITY {
 bool DOES_ENTITY_EXIST(Entity e){return host::exists(e);}Hash GET_ENTITY_MODEL(Entity e){return host::ent(e).model;}
-int GET_ENTITY_TYPE(Entity e){return host::ent(e).type;}bool IS_ENTITY_DEAD(Entity e,bool){return host::ent(e).dead;}
+int GET_ENTITY_TYPE(Entity e){host::native("GET_ENTITY_TYPE");return host::ent(e).type;}bool IS_ENTITY_DEAD(Entity e,bool){return host::ent(e).dead;}
 bool IS_ENTITY_STATIC(Entity e){return host::ent(e).stat;}
 Vector3 GET_ENTITY_COORDS(Entity e,bool){return host::v(host::ent(e).position);}Vector3 GET_ENTITY_VELOCITY(Entity e){return host::v(host::ent(e).velocity);}
-Vector3 GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS(Entity e,float x,float y,float z){return host::v(host::local(e,{x,y,z}));}
+Vector3 GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS(Entity e,float x,float y,float z){host::native("GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS");return host::v(host::local(e,{x,y,z}));}
 Vector3 GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(Entity e,float x,float y,float z){return host::v(host::world(e,{x,y,z}));}
 void FREEZE_ENTITY_POSITION(Entity e,bool value){if(!host::ent(e).own||!value)throw std::runtime_error("External freeze");host::ent(e).stat=value;}
 void SET_ENTITY_VISIBLE(Entity e,bool value,bool){if(!host::ent(e).own||value)throw std::runtime_error("External visibility write");}
@@ -66,9 +75,9 @@ void APPLY_FORCE_TO_ENTITY(Entity e,int type,float x,float y,float z,float ox,fl
 namespace PED {bool IS_PED_DEAD_OR_DYING(Ped p,bool){return host::ent(p).dead;}bool IS_PED_A_PLAYER(Ped p){return host::ent(p).player;}Vehicle GET_VEHICLE_PED_IS_IN(Ped p,bool){return host::ent(p).car;}}
 namespace PLAYER {Ped PLAYER_PED_ID(){return host::player;}int PLAYER_ID(){return 0;}void DISABLE_PLAYER_FIRING(int,bool v){if(!v)throw std::runtime_error("Fire enable");++host::fireSuppressed;}}
 namespace VEHICLE {int GET_VEHICLE_MODEL_NUMBER_OF_SEATS(Hash){return 4;}Ped GET_PED_IN_VEHICLE_SEAT(Vehicle v,int seat,bool){for(auto& e:host::ents)if(e.second.exists&&e.second.type==1&&e.second.car==v&&e.second.seat==seat)return e.first;return 0;}}
-namespace WEAPON {bool GET_CURRENT_PED_WEAPON(Ped,Hash* w,bool){*w=host::weapon;return host::weaponValid;}}
+namespace WEAPON {bool GET_CURRENT_PED_WEAPON(Ped,Hash* w,bool){host::native("GET_CURRENT_PED_WEAPON");*w=host::weapon;return host::weaponValid;}}
 namespace PAD {void DISABLE_CONTROL_ACTION(int g,int c,bool v){if(v)host::disabled.insert({g,c});}bool IS_DISABLED_CONTROL_PRESSED(int,int c){return host::controls[c];}}
-namespace CAMERA {Vector3 GET_GAMEPLAY_CAM_COORD(){return host::v(host::camera);}Vector3 GET_GAMEPLAY_CAM_ROT(int){return host::v(host::rotation);}}
+namespace CAMERA {Vector3 GET_GAMEPLAY_CAM_COORD(){host::native("GET_GAMEPLAY_CAM_COORD");return host::v(host::camera);}Vector3 GET_GAMEPLAY_CAM_ROT(int){return host::v(host::rotation);}}
 namespace STREAMING {void REQUEST_MODEL(Hash){++host::modelRequests;}bool HAS_MODEL_LOADED(Hash){return host::modelLoaded;}bool IS_MODEL_VALID(Hash){return host::modelValid;}bool IS_MODEL_IN_CDIMAGE(Hash){return host::modelValid;}void SET_MODEL_AS_NO_LONGER_NEEDED(Hash){++host::modelReleases;}}
 namespace OBJECT {Object CREATE_OBJECT_NO_OFFSET(Hash model,float x,float y,float z,bool network,bool script,bool dynamic,int){
     if(network||script||dynamic)throw std::runtime_error("Unexpected anchor flags");++host::anchorsMade;
@@ -92,17 +101,17 @@ int GET_ROPE_VERTEX_COUNT(int r){if(!DOES_ROPE_EXIST(&r))throw std::runtime_erro
 Vector3 GET_ROPE_VERTEX_COORD(int r,int i){auto& v=host::ropes.at(r);if(!v.vertices.empty())return host::v(v.vertices.at(i));Vec a=host::world(v.a,v.localA),b=host::world(v.b,v.localB);return host::v(a+(b-a)*(static_cast<double>(i)/(host::vertexCount-1)));}
 }
 namespace SHAPETEST {
-int START_SHAPE_TEST_LOS_PROBE(float,float,float,float,float,float,int flags,Entity excluded,int options){
+int START_SHAPE_TEST_LOS_PROBE(float,float,float,float,float,float,int flags,Entity excluded,int options){host::native("START_SHAPE_TEST_LOS_PROBE");
     if(!host::jobs.empty()||flags!=31||excluded!=host::player||options!=0)throw std::runtime_error("Unbounded or invalid probe");
     int id=++host::nextJob;host::jobs[id]=host::next;++host::shapeStarts;return id;
 }
-int GET_SHAPE_TEST_RESULT(int id,BOOL* hit,Vector3* end,Vector3*,Entity* e){
+int GET_SHAPE_TEST_RESULT(int id,BOOL* hit,Vector3* end,Vector3*,Entity* e){host::native("GET_SHAPE_TEST_RESULT");
     auto& j=host::jobs.at(id);++host::shapePolls;
     if(j.pending>0){--j.pending;*hit=true;*end={NAN,NAN,NAN};*e=9999;return 1;}
     *hit=j.hit;*end=host::v(j.position);*e=j.entity;int status=j.status;host::jobs.erase(id);return status;
 }
 }
-namespace GRAPHICS {void DRAW_LINE(float,float,float,float,float,float,int,int,int,int){++host::lineCalls;}}
+namespace GRAPHICS {void DRAW_LINE(float,float,float,float,float,float,int,int,int,int){host::native("DRAW_LINE");++host::lineCalls;}}
 class KeyConfig {public:explicit KeyConfig(int code):keyCode(code){}int keyCode;bool modCtrl=false,modAlt=false,modShift=false;inline static const std::string KEY_HOT_1="hotkey_1",KEY_HOT_2="hotkey_2",KEY_HOT_3="hotkey_3",KEY_HOT_4="hotkey_4",KEY_HOT_5="hotkey_5",KEY_HOT_6="hotkey_6",KEY_HOT_7="hotkey_7",KEY_HOT_8="hotkey_8",KEY_HOT_9="hotkey_9";};
 class KeyInputConfig {public:std::map<std::string,KeyConfig*> keyConfigs;KeyConfig* get_key(std::string name){auto i=keyConfigs.find(name);return i==keyConfigs.end()?nullptr:i->second;}~KeyInputConfig(){for(auto& p:keyConfigs)delete p.second;}};
 struct TrainerConfig {KeyInputConfig keys;KeyInputConfig* get_key_config(){return &keys;}};
@@ -133,6 +142,7 @@ int checks=0;
 bool near(double a,double b,double eps=1e-4){return std::fabs(a-b)<eps;}
 void frame(std::uint32_t ms=16,bool offline=true){host::time+=ms;update_rope_gun(offline);}
 void setup(){
+    host::throwNative.clear();rope_trace::state={};host::diagnostics.clear();
     reset_rope_gun();for(auto* item:menuItems)delete item;menuItems.clear();
     host::ents.clear();host::ropes.clear();host::jobs.clear();host::controls.clear();host::physical.clear();host::applied.clear();host::disabled.clear();host::logs.clear();host::messages.clear();
     for(auto& k:config.keys.keyConfigs)delete k.second;config.keys.keyConfigs.clear();install_rope_key_defaults(&config.keys);
@@ -383,13 +393,21 @@ void selectionAndLifecycleTests(){
     rope_gun_action(rope_gun::DeleteSelected);auto* row=dynamic_cast<rope_menu_local::Choose*>(menuItems[14]);row->refresh();CHECK(!row->enabled);CHECK(row->caption.find("Removed")!=std::string::npos);
     setup();pair();pair();host::camera={0,0,0};host::next={0,false,0,{},2};key(rope_gun::Select,true);frame();CHECK(rope_gun_selected()==rope_gun_ids()[0]);
 }
+#if ENT_ROPE_DIAGNOSTICS
+#include "rope_trace_cases.h"
+#endif
 int main(int argc,char** argv){try{
     std::string suite=argc>1?argv[1]:"all";
     if(suite=="all"||suite=="R-A")selfQueryRegressionTests();
     if(suite=="all"||suite=="R-B")capacityCancellationRegressionTests();
     if(suite=="all"||suite=="R-C")seatContextRegressionTests();
     if(suite=="all"){creationTests();inputAndProbeTests();registryAndLengthTests();forceTests();selectionAndLifecycleTests();}
-    if(suite!="all"&&suite!="R-A"&&suite!="R-B"&&suite!="R-C")throw std::runtime_error("Unknown regression suite");
+#if ENT_ROPE_DIAGNOSTICS
+    if(suite=="all"||suite=="trace")ropeTraceAllTests();
+#else
+    CHECK(host::diagnostics.empty());
+#endif
+    if(suite!="all"&&suite!="R-A"&&suite!="R-B"&&suite!="R-C"&&suite!="trace")throw std::runtime_error("Unknown regression suite");
     reset_rope_gun();for(auto* i:menuItems)delete i;menuItems.clear();
     std::cout<<"PASS: production rope controller, keys, menu and math ("<<suite<<"), "<<checks<<" assertions; mocked natives, no in-game validation\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -1,0 +1,173 @@
+{
+  "status": "source_stage_passed_with_open_native_capability_gates",
+  "recorded_at": "2026-12-10T21:58:54.533424+08:00",
+  "source_head": "0f3465d4f28a751a27651a0964e6db2241e6cf81",
+  "working_tree_dirty": true,
+  "delivery": {
+    "source_and_offline_tests_only": true,
+    "asi_built": false,
+    "packaged": false,
+    "installed": false,
+    "game_started": false,
+    "game_validation": "not_run"
+  },
+  "origin": {
+    "project": "GTAJoddy Freeze Time / ZaWarudo 1.3",
+    "archive_bytes": 2600751,
+    "archive_sha256": "6f0a8fc10642c162cdbe5a0b198f09f61774283997369262b89112632d307f58",
+    "official_source_obtained": false,
+    "port_permission_obtained": false,
+    "strategy": "independent C++ implementation based on published behavior and interface facts; no original code or audio redistribution",
+    "shvdne_reference_commit": "d8e474fb2779f12a0c04282645d561a1d675ec77"
+  },
+  "defaults": {
+    "toggle": "J",
+    "target": "G",
+    "own_vehicle_key": "unassigned",
+    "duration_seconds": 0,
+    "cooldown_seconds": 0,
+    "player_mobile": true,
+    "player_vehicle_exempt": true,
+    "player_thrown_items_exempt": true
+  },
+  "verification": {
+    "time-stop-test": {
+      "path": "build/time-stop-test.json",
+      "sha256": "b6e666bc89abe1a24f9ad118c234602e0508ea563b0e6e0c67b84252918a26e1",
+      "result": "PASS: production time-stop controller, 339 assertions; native physics not run",
+      "native_host_result": "PASS: production NativeHost, 374 assertions, 0 failed cases; synthetic Native boundary, no GTA",
+      "memory_result": "PASS: production checked reader, 35 assertions; synthetic Native host, no GTA process",
+      "unknown_version_result": "PASS: production checked reader, 4 assertions; synthetic Native host, no GTA process"
+    },
+    "time-stop-integration": {
+      "path": "build/time-stop-integration.json",
+      "sha256": "fa111cd8f2e9b0d44b656c50d047828ff16b4199805c015762dcb9ef3ecaeab3"
+    },
+    "bodyguard-test": {
+      "path": "build/bodyguard-test.json",
+      "sha256": "3e72d31b481e0a55128fbb03e259223aa4885316066f1babf47ac30dd3993f37",
+      "result": "PASS: production bodyguard + seat + teleport controllers, 2867 assertions (715 P11 regression + 146 seat + 1732 teleport + 274 forced seat); legacy_total=2066; mocked natives, no in-game validation"
+    },
+    "rope-test": {
+      "path": "build/rope-test.json",
+      "sha256": "8f2e631bdff3c964f4dc164da8575a89e5d5d52ea5648d185916e00fdd016b69",
+      "result": "PASS: production rope controller, keys, menu and math (all), 5482 assertions; mocked natives, no in-game validation"
+    },
+    "runtime-test": {
+      "path": "build/runtime-test.json",
+      "sha256": "ca88aa53adce13ddd79e49985a43e753b6577af5b12957df76adbed80e9c009c"
+    },
+    "bodyguard-sdk": {
+      "path": "build/bodyguard-sdk.json",
+      "sha256": "b7b179a8cca70c5ede00023255247427ae8608eb34524ea989f35410571e4c5c",
+      "units": [
+        "bodyguard_drive.cpp",
+        "vehicle_seats.cpp",
+        "vehicle_teleport_gun.cpp",
+        "vehicle_teleport_targeting.cpp",
+        "vehicle_teleport_seat_policy.cpp",
+        "rope_gun.cpp",
+        "rope_gun_keys.cpp",
+        "rope_gun_menu.cpp",
+        "rope_gun_trace.cpp",
+        "time_stop.cpp",
+        "time_stop_controller.cpp",
+        "time_stop_memory.cpp",
+        "time_stop_menu.cpp",
+        "time.cpp",
+        "weapons.cpp",
+        "vehicles.cpp",
+        "bodyguards.cpp",
+        "drive_to_marker.cpp",
+        "teleportation.cpp",
+        "script.cpp",
+        "hotkeys.cpp",
+        "misc.cpp",
+        "../io/config_io.cpp"
+      ]
+    },
+    "bodyguard-reproducibility": {
+      "path": "build/bodyguard-reproducibility.json",
+      "sha256": "436cc43b4f3e243fcbe3b5e877f6d978e991f4ac42f0c6e2d623d168473cfebe",
+      "generated_file_count": 64
+    }
+  },
+  "open_gates": [
+    "Enhanced in-game reader admission, Native freeze/animation behavior and performance remain untested",
+    "ordinary object pool fallback is implemented; complete projectile enumeration is not guaranteed",
+    "projectile fuse, lifetime and explosion timers are not guaranteed to pause",
+    "exact cumulative collision impulse, extreme damage and population/streaming behavior remain unverified",
+    "rotor reader still requires the version/native-probe/unique runtime signature gates",
+    "original source/audio port permission not obtained; independently implemented behavior only"
+  ],
+  "game_preservation": {
+    "all_recorded_files_unchanged": true,
+    "files": {
+      "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\EnhancedNativeTrainer.asi": "103eb701d7edbe89ddd2544cd8fb13c5ec5345cfb5085993a9321bcde62528f2",
+      "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\Enhanced Native Trainer\\translation.ini": "25c711fd0c722d642690d3614f16b71f742285f518959a18f949776aefc1289a",
+      "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\Enhanced Native Trainer\\ent-config.xml": "5c4c4c4d2b4bf48533796b1e05ee74852be47c6b357bfb1856f0e8875bcbd8a0",
+      "C:\\Users\\KEYLUN\\AppData\\Roaming\\GTAV Enhanced Native Trainer\\ent.db": "f62d9eab4fb612931cda23a5bc27885d4c40e322eabc0fe8743046ef035bfd61",
+      "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\ScriptHookV.log": "ff4b0b5b8295cfb66aeef5262f3d8a233502265047e6218b210388f2c2147bd4"
+    },
+    "featureRopeGun": 0,
+    "installed_binary": "unchanged rc1, not this source revision"
+  },
+  "files": {
+    "NOTICE.md": "e8eaeb61b3996e43d4265c1e3fda456aa86ad3f86cf9fd0e3d0d2eb9c05dff1c",
+    "docs/time-stop-port-feasibility.md": "91608d9ed60817c78e4210d597a1ece06c64a56913cda8ffca9f6b8279ee5f25",
+    "docs/time-stop-v13-alignment.md": "15d2d485110fcd16c6ba877840157b0489a18b386cab777564313adf01013690",
+    "docs/time-stop.md": "0fa4737e5d2ddb1390016a154ecb42ae87e249e1f4d9cd3d4087dc2f10915c43",
+    "features/bodyguard_drive/bodyguard_drive.cpp": "e112da9161611111f4804b9a9045ddece4de0ea05f48526fbe108634fa70f5ea",
+    "features/time_stop/time_stop.cpp": "1b14fcd5b48d5917894567441754f2c27c3bb2cbade0463734cd9794c25e2a82",
+    "features/time_stop/time_stop.h": "cfeabbe5f0d4c815efc5dd681f351722e5dd6f10a5a37e0d716857bd0380fe2b",
+    "features/time_stop/time_stop_controller.cpp": "d9cc48fc7604d59b97f9ce8beae7ee9fb5b6a220dc02a36a136ecfdfd1313dbd",
+    "features/time_stop/time_stop_controller.h": "0d87b8aee38953e14b57c6f7211c9e5f05566d2e029f177d9805a551ada0bed4",
+    "features/time_stop/time_stop_layout.h": "cdf05a7c30b860d16eaf66e21f2222d3d1d8875d15280f99dcd17ef2036953b2",
+    "features/time_stop/time_stop_memory.cpp": "ec3a09e9905b026ae8dfb8bac23c8b921d001ed70c88fa2c955334acb7d1c5d9",
+    "features/time_stop/time_stop_memory.h": "6f26fbc992d79a7afc272dec773b92b7c264ecc727ea729e09cfb894cbc59949",
+    "features/time_stop/time_stop_menu.cpp": "59f707542c0d29431879443fd4706ea4b6bd28b1f76e58c34b3f8fa8050a2490",
+    "localization/context-bindings.json": "e4d84f9cb8f65684f06096bee6afa7deaf70ec086878d71687e1bf527dbde184",
+    "localization/translation.ini": "25c711fd0c722d642690d3614f16b71f742285f518959a18f949776aefc1289a",
+    "patches/menu-localization.patch": "24a8a19f2fac21d24e92575b4c7a21938c91a5124575acc50589bf89e9968b01",
+    "scripts/check_bodyguard_drive.py": "53abc4e5a2c129f38fe325bcb10305fc1885d7de4ee5b328f80574c23e2e7419",
+    "scripts/check_bodyguard_sdk.ps1": "e2cdebca5afc198100341f53fed38540ecd2dba1942024b965a033ce7694845a",
+    "scripts/check_localization.py": "b8464854e6bc65cdff70dc212ab9388c5a931a52018602a259830c276d93c768",
+    "scripts/check_rope_gun.py": "b21956861cd441cbbc45872d1ab20c85bed3148b22b24934227a59f3782c142d",
+    "scripts/check_time_stop.py": "68935171f8d51e04d3d533af5e9c849622131b454f38e5231bfd2806baa65373",
+    "scripts/inspect_time_stop_reference.py": "1373adb549d44f55d806fd55085cf2ff792c04b757980d7be869e2ba59d7b4df",
+    "scripts/integrate.py": "190f4d22260c215917ff14eb35365053a19c02f277c48696a0eb2e1cc510f002",
+    "scripts/integrate_bodyguard_drive.py": "2da25607e1b24ed8b28b1924b3606c24ef7b91eb2a9c8a9efb0375e339aa32fa",
+    "scripts/integrate_time_stop.py": "19da936e8b3dd3a6b97f5f966f7baeb8eba687a6eceb1c6531b2a8d6288694c8",
+    "scripts/prepare_time_stop_native_test.py": "549e12f1835719f73c379b2c3bf1423262c0dec7640c88edd3e61144edbec043",
+    "scripts/record_time_stop_alignment.py": "b273366a1b2f99d5a0b2ebe7ad219601ce36308bd78486182ab15a67824e8a95",
+    "scripts/record_time_stop_validation.py": "0478fd345ff399f315f555deebe046bb6c14f2441499b7fc2a72f1afaf963b77",
+    "scripts/test.ps1": "dc3bedac4c6944f25f7407e6bb3f94aaab5a0f2c9a54c585c247db05052cbe86",
+    "scripts/test_time_stop.ps1": "0501b200773cf8f5ab94055e8a83fa5f20d48a2a26d48c7a44180012831f7492",
+    "tests/bodyguard_drive_test.cpp": "be77ea44cddd18ad3b388ea6b6149bfb38d4fb875385ff27e1b62f5068879ee9",
+    "tests/time_stop_memory_test.cpp": "e4f2e990437994455c499a06f9b846fe168c37c4e202eadeb4cbaa64680bfbd6",
+    "tests/time_stop_memory_test.rc": "23b6e4b69ec123aec84054f70019c38eae05f0b045648a6a4aac1259a0621f6a",
+    "tests/time_stop_native_test.cpp": "b2bcdc122134e7721a97d2c5d869735d2e06019fa86780b67aba8274b453a487",
+    "tests/time_stop_test.cpp": "4d8879f0fcd7327b1e5e161a789ff2a171b8cde3936acdee213b97440ccb10c9",
+    "third-party-notices/time-stop-shvdne.txt": "5206d9fdcec48e09bd18b13cfb3fc60c4b4ee510c849901ac0e1915473718c56",
+    "validation/time-stop-upstream-materials.json": "8f739fb4ed67c5e885f57abd00e0a08c77609d4f0bf22a74b727dad10af969a9",
+    "validation/time-stop-v13-reference-inventory.json": "d54da2ca8b683de136b78b2fa602626b4aa7a43030f7922dc465374ea3ac3747"
+  },
+  "revision": "2026-12-10 V1.3 maintenance and momentum alignment",
+  "reference": {
+    "path": "validation/time-stop-v13-reference-inventory.json",
+    "sha256": "d54da2ca8b683de136b78b2fa602626b4aa7a43030f7922dc465374ea3ac3747",
+    "archive_sha256": "6f0a8fc10642c162cdbe5a0b198f09f61774283997369262b89112632d307f58",
+    "dll_sha256": "c544c24fa00255351bb0825f9a97684bc64bf4e8990f0a603322fce232f8a917",
+    "method_count": 101,
+    "method_bodies": 97,
+    "assembly_executed": false
+  },
+  "regression_before": {
+    "command": "build/tests/time-stop/time_stop_native_test.exe",
+    "returncode": 1,
+    "stdout": "FAIL: production NativeHost, 21 assertions, 7 failed cases; synthetic Native boundary, no GTA\n",
+    "stderr": "FAIL positionLock:107: fakeWorld[2].position.x==s.position.x\nFAIL noJitterBelowThreshold:108: fakeWorld[2].position.x==s.position.x\nFAIL pedMaintenance:109: fakeWorld[2].shootRate==0\nFAIL seatedPed:110: !fakeWorld[2].frozen\nFAIL playerMobile:111: !fakeWorld[1].frozen\nFAIL vehicleMomentum:112: fakeWorld[2].velocity.x==8\nFAIL everyFrameMaintenance:113: fakeWorld[i].moveRate==0\n",
+    "tested_host_sha256": "8c747815b0a07d50450cd2b60a6f6552626db721c1e539ab1f3ce47164e67079"
+  },
+  "historical_rc1_checkpoint": "validation/time-stop-source-validation-rc1.json"
+}

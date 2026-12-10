@@ -1,0 +1,121 @@
+{
+  "status": "installed_verified",
+  "version": "ENT-58.0-zh-CN-rope-first-shot-diag-rc1",
+  "prepared_at": "2026-12-08T11:48:48.692665+08:00",
+  "target": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\EnhancedNativeTrainer.asi",
+  "temporary_target": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\EnhancedNativeTrainer.asi.codex-diagnostic.tmp",
+  "source_artifact": "C:\\Users\\KEYLUN\\Documents\\ChatGPT\\gta5\\dist\\ENT-58.0-zh-CN-rope-first-shot-diag-rc1\\EnhancedNativeTrainer.asi",
+  "old_sha256": "1505b03abdaaa7b4e912d069909ba45d65dab68fd3ed5af32a38e789650cc4b8",
+  "new_sha256": "60f496593c276816163084a8ee9b237c52198b0bc8c323c7c4035028bdd398cf",
+  "backups": {
+    "EnhancedNativeTrainer.asi.bak": {
+      "original": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\EnhancedNativeTrainer.asi",
+      "backup": "C:\\Users\\KEYLUN\\Documents\\ChatGPT\\gta5\\dist\\ENT-58.0-zh-CN-rope-first-shot-diag-rc1\\pre-install-backup\\EnhancedNativeTrainer.asi.bak",
+      "sha256": "1505b03abdaaa7b4e912d069909ba45d65dab68fd3ed5af32a38e789650cc4b8",
+      "bytes": 13078016
+    },
+    "translation.ini": {
+      "original": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\Enhanced Native Trainer\\translation.ini",
+      "backup": "C:\\Users\\KEYLUN\\Documents\\ChatGPT\\gta5\\dist\\ENT-58.0-zh-CN-rope-first-shot-diag-rc1\\pre-install-backup\\translation.ini",
+      "sha256": "45ae49acbdeb3643ef888678378651eb1c3805bed847291cd3517a408b493cce",
+      "bytes": 112043
+    },
+    "ent-config.xml": {
+      "original": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\Enhanced Native Trainer\\ent-config.xml",
+      "backup": "C:\\Users\\KEYLUN\\Documents\\ChatGPT\\gta5\\dist\\ENT-58.0-zh-CN-rope-first-shot-diag-rc1\\pre-install-backup\\ent-config.xml",
+      "sha256": "5c4c4c4d2b4bf48533796b1e05ee74852be47c6b357bfb1856f0e8875bcbd8a0",
+      "bytes": 15745
+    },
+    "ent-log.txt": {
+      "original": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\Enhanced Native Trainer\\ent - log.txt",
+      "backup": "C:\\Users\\KEYLUN\\Documents\\ChatGPT\\gta5\\dist\\ENT-58.0-zh-CN-rope-first-shot-diag-rc1\\pre-install-backup\\ent-log.txt",
+      "sha256": "f573521e1d86f520aebaa67f9625f33bc8a0b582f42dcb0053ceaabb3ebe7f1a",
+      "bytes": 627209
+    },
+    "ScriptHookV.log": {
+      "original": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\ScriptHookV.log",
+      "backup": "C:\\Users\\KEYLUN\\Documents\\ChatGPT\\gta5\\dist\\ENT-58.0-zh-CN-rope-first-shot-diag-rc1\\pre-install-backup\\ScriptHookV.log",
+      "sha256": "275929969abf4d225bf9d610660f7aea11b33e02b59c63851cf792dfedff8b61",
+      "bytes": 1251
+    },
+    "asiloader.log": {
+      "original": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\asiloader.log",
+      "backup": "C:\\Users\\KEYLUN\\Documents\\ChatGPT\\gta5\\dist\\ENT-58.0-zh-CN-rope-first-shot-diag-rc1\\pre-install-backup\\asiloader.log",
+      "sha256": "07d94445d04a4f141b6f3ec873365c8dbbc132156817327676cde9a3d8d78fdf",
+      "bytes": 993
+    }
+  },
+  "game_started": false,
+  "in_game_validation": "not_run",
+  "crash_fixed": false,
+  "source_validation": {
+    "path": "validation/rope-first-shot-diagnostics.json",
+    "sha256": "b1eb9d68d4e90156fdc5d8f4c8fe3119dab552fbb4c085a041c9f75bf557362e"
+  },
+  "build": {
+    "version": "ENT-58.0-zh-CN-rope-first-shot-diag-rc1",
+    "created_at": "2026-12-08T11:48:17.548618+08:00",
+    "configuration": "Release/x64",
+    "platform_toolset": "v143",
+    "git_head": "0f3465d4f28a751a27651a0964e6db2241e6cf81",
+    "working_tree_dirty": true,
+    "source_validation_sha256": "b1eb9d68d4e90156fdc5d8f4c8fe3119dab552fbb4c085a041c9f75bf557362e",
+    "source_files_sha256": {
+      "features/rope_gun/rope_gun.cpp": "84c0c4045f0281fdfe0239162f7ee85880a34203f9832fa374936024e4cc3f3c",
+      "features/rope_gun/rope_gun_trace.cpp": "5d89de2acc0362fac5b272a9ca246a9145fdbf07621046b21a40d4ef047cc766",
+      "features/rope_gun/rope_gun_trace.h": "760ed3f514ead2940d131c7840e8f1d95613664edd6b9c2bf60aa0fd71901442",
+      "features/rope_gun/rope_gun_trace_file.h": "b7e369411dc87b46904d3cda64818194f53651aa9e4512048b17396484b413dc",
+      "scripts/check_rope_trace.py": "238b4362541a78f2dd56338d2ed178128e16fcfb2a17d3c5d5730860c4c78776",
+      "scripts/analyze_rope_trace.py": "88839498163e3d87d01a9a7f61ff7234db03a752901102822c97da26736d402a",
+      "scripts/check_rope_trace_flush.py": "b61475b611986f9394682d07bbf02c630dc682b246dd9c2dfed52e3f2a4b18d9",
+      "scripts/test_rope_trace_flush.ps1": "246ea233a05ab3529e5e87689e47696434daf36cd61302d08466d75d7ff35db7",
+      "scripts/check_rope_gun.py": "b3a067594883ac2ab9eb4b844ba7218f63f27e2725ba2b1128067050a324012d",
+      "scripts/test_rope_gun.ps1": "8323e8909838bb39cd22d9651e21014374187022fcb30465049d182f3b71fd91",
+      "scripts/check_bodyguard_sdk.ps1": "6ac8644d5315dfd9afdbb28cd149d31479fbac725f7493d41af33e759afbe25d",
+      "scripts/integrate.py": "9e2a9e253e9ed58f1e0a90ce87d83b318309ec42c3c8bc795ea5c1b93d4f78f2",
+      "scripts/integrate_rope_gun.py": "8b630567ade34ecab4c4b0e68b548e5f44a85769f8303105947b41f5dc0d34ab",
+      "scripts/integrate_bodyguard_drive.py": "0484012794c5e39bdc8000e7c8748ce78336352e8448519458a5fb473bf430f6",
+      "tests/rope_gun_test.cpp": "3f7e13c115ffe7bf4e66fbfa260e1f6724b19d4eafdca8bc79f457bb6d885cf5",
+      "tests/rope_trace_cases.h": "bc07f178d33f01fa0bb5f0aadbbed8b41094be0189b38f6208933440f522f1cf",
+      "tests/rope_trace_file_test.cpp": "8d213153d1ce49d34e420ea2bbe5c5befaa8f7b930dfb1d0a2103326e65ec42c",
+      "docs/rope-first-shot-diagnostics.md": "c34ca0d0605221607105c266d14a317c28994c0ff1daee8fe427c9d637c67d15",
+      "patches/menu-localization.patch": "ecaba6e5580a8ede98aca67a1b0c5d78c83dec99ad3feb2d6ad998f505cadaed",
+      "localization/context-bindings.json": "9569a0265f9991b00e890e5389a36ae6d8ec95bbecd0a8444011ec098201db1c"
+    },
+    "asi": {
+      "bytes": 13102592,
+      "sha256": "60f496593c276816163084a8ee9b237c52198b0bc8c323c7c4035028bdd398cf",
+      "machine": "0x8664",
+      "pe_magic": "0x20b",
+      "dll": true,
+      "markers_verified": [
+        "[rope-trace] stage=",
+        "rope-first-shot-trace.log",
+        "first-endpoint-save",
+        "terminal-hit",
+        "FlushFileBuffers",
+        "WriteFile",
+        "mouse_left_pressed=",
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09"
+      ]
+    },
+    "build_log_sha256": "65487b772ca90f749acd0df0b54c784aa75262cbea693818fedb48ba2b2184e8",
+    "gameplay_change_scope": "Existing 0f3465d physical-LMB teleport fix plus validated D01-D09 rope diagnostics; original rope gameplay tokens unchanged",
+    "in_game_validation": "not_run",
+    "installation": "pending"
+  },
+  "installed_at": "2026-12-08T11:48:49.099781+08:00",
+  "installed_bytes": 13102592,
+  "installed_sha256": "60f496593c276816163084a8ee9b237c52198b0bc8c323c7c4035028bdd398cf",
+  "preserved_file_count": 82,
+  "configuration_and_logs_preserved": true,
+  "artifact_manifest_sha256": "1ae630a6eb8a0156fa014367b1cd248628a28d0b94b0c4f5319c5d131d15cc5c"
+}

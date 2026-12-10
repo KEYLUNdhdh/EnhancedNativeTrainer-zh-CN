@@ -14,6 +14,7 @@ from integrate_bodyguard_drive import apply as apply_bodyguard_drive, write_proj
 from integrate_vehicle_seats import apply as apply_vehicle_seats
 from integrate_vehicle_teleport_gun import apply as apply_vehicle_teleport_gun
 from integrate_rope_gun import apply as apply_rope_gun
+from integrate_time_stop import apply as apply_time_stop
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = 'd1356bcbb96c61ea39e775bd286e51c8adb01ae2'
@@ -286,6 +287,11 @@ def main():
     apply_vehicle_seats(files, replace, add)
     apply_vehicle_teleport_gun(files, replace, add)
     apply_rope_gun(files, replace, add)
+    apply_time_stop(files, replace, add)
+    # Release must honor the upstream debug switch before opening/flushing logs.
+    replace('debug/debuglog.cpp',
+            '\t//if(!DEBUG_LOG_ENABLED){\n\t//\treturn;\n\t//}',
+            '\tif(!DEBUG_LOG_ENABLED){\n\t\treturn;\n\t}')
     write_project_files(args.upstream, args.output)
     changed_files = []
     for fn,text in files.items():
@@ -297,7 +303,9 @@ def main():
                 (target/fn).write_bytes((source/fn).read_bytes())
             continue
         # Targeting has no localized UI; ostringstream::str() is not tr().
-        if fn not in ('io/translation.h','io/translation.cpp','features/vehicle_teleport_targeting.cpp') and ('tr(' in text or 'tr_caption' in text):
+        if fn not in ('io/translation.h','io/translation.cpp','features/vehicle_teleport_targeting.cpp',
+                      'features/rope_gun_trace.cpp','features/rope_gun_trace.h','features/rope_gun_trace_file.h',
+                      'features/time_stop_controller.h','features/time_stop_controller.cpp','features/time_stop_memory.h','features/time_stop_memory.cpp','features/time_stop_layout.h') and ('tr(' in text or 'tr_caption' in text):
             # Most files already include this transitively, but a direct dependency
             # is clearer and avoids include-order accidents in standalone headers.
             if fn != 'io/translation.h' and 'translation.h"' not in text:

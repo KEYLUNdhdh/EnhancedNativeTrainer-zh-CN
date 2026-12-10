@@ -24,7 +24,9 @@ def export_patch():
         paths = ['EnhancedNativeTrainer/src/'+p for p in ledger['changed_source_files']]
         paths += ['EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj',
                   'EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters']
-        git('add','--',*paths)
+        # An inherited Debug/ ignore rule also matches tracked src/debug on Windows.
+        # Force only the exact generated manifest paths into this temporary index.
+        git('add','-f','--',*paths)
         patch = git('diff','--cached','--binary','--full-index','HEAD')
     assert patch
     path = ROOT/'patches/menu-localization.patch'

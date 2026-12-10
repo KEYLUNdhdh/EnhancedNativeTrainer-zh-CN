@@ -1,5 +1,5 @@
 diff --git a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
-index ea1887571f38dc6748054c1640621f73324e914f..fa2358992f4cf8615d2979aa1618054f80136383 100644
+index ea1887571f38dc6748054c1640621f73324e914f..15f09f6c0e9d51d21e75423f83b2e0044a591f52 100644
 --- a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
 +++ b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj
 @@ -1,4 +1,4 @@
@@ -8,7 +8,7 @@ index ea1887571f38dc6748054c1640621f73324e914f..fa2358992f4cf8615d2979aa1618054f
  <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
    <ItemGroup Label="ProjectConfigurations">
      <ProjectConfiguration Include="Debug|x64">
-@@ -16,6 +16,14 @@
+@@ -16,6 +16,19 @@
      <ClCompile Include="src\features\anims.cpp" />
      <ClCompile Include="src\features\area_effect.cpp" />
      <ClCompile Include="src\features\bodyguards.cpp" />
@@ -20,10 +20,15 @@ index ea1887571f38dc6748054c1640621f73324e914f..fa2358992f4cf8615d2979aa1618054f
 +    <ClCompile Include="src\features\rope_gun.cpp" />
 +    <ClCompile Include="src\features\rope_gun_keys.cpp" />
 +    <ClCompile Include="src\features\rope_gun_menu.cpp" />
++    <ClCompile Include="src\features\rope_gun_trace.cpp" />
++    <ClCompile Include="src\features\time_stop.cpp" />
++    <ClCompile Include="src\features\time_stop_controller.cpp" />
++    <ClCompile Include="src\features\time_stop_memory.cpp" />
++    <ClCompile Include="src\features\time_stop_menu.cpp" />
      <ClCompile Include="src\features\drive_to_marker.cpp" />
      <ClCompile Include="src\features\enginedegrade.cpp" />
      <ClCompile Include="src\features\fuel.cpp" />
-@@ -106,6 +114,17 @@
+@@ -106,6 +119,23 @@
      <ClInclude Include="src\features\anims.h" />
      <ClInclude Include="src\features\area_effect.h" />
      <ClInclude Include="src\features\bodyguards.h" />
@@ -38,11 +43,17 @@ index ea1887571f38dc6748054c1640621f73324e914f..fa2358992f4cf8615d2979aa1618054f
 +    <ClInclude Include="src\features\vehicle_teleport_seat_policy.h" />
 +    <ClInclude Include="src\features\rope_gun.h" />
 +    <ClInclude Include="src\features\rope_gun_policy.h" />
++    <ClInclude Include="src\features\rope_gun_trace.h" />
++    <ClInclude Include="src\features\rope_gun_trace_file.h" />
++    <ClInclude Include="src\features\time_stop.h" />
++    <ClInclude Include="src\features\time_stop_controller.h" />
++    <ClInclude Include="src\features\time_stop_memory.h" />
++    <ClInclude Include="src\features\time_stop_layout.h" />
      <ClInclude Include="src\features\drive_to_marker.h" />
      <ClInclude Include="src\features\enginedegrade.h" />
      <ClInclude Include="src\features\fuel.h" />
 diff --git a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
-index e76cd8653e289c980140bc42e7d988eb1548fb7b..759727d619e9bc3e0c67052620558d8060bc1ea1 100644
+index e76cd8653e289c980140bc42e7d988eb1548fb7b..dff418b20a0297ad611978d67972a683fe41009a 100644
 --- a/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
 +++ b/EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters
 @@ -1,4 +1,4 @@
@@ -51,7 +62,7 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..759727d619e9bc3e0c67052620558d80
  <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
    <ItemGroup>
      <ClCompile Include="src\xml\filestream.hpp">
-@@ -43,6 +43,30 @@
+@@ -43,6 +43,45 @@
      <ClCompile Include="src\features\bodyguards.cpp">
        <Filter>src\features</Filter>
      </ClCompile>
@@ -79,10 +90,25 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..759727d619e9bc3e0c67052620558d80
 +    <ClCompile Include="src\features\rope_gun_menu.cpp">
 +      <Filter>src\features</Filter>
 +    </ClCompile>
++    <ClCompile Include="src\features\rope_gun_trace.cpp">
++      <Filter>src\features</Filter>
++    </ClCompile>
++    <ClCompile Include="src\features\time_stop.cpp">
++      <Filter>src\features</Filter>
++    </ClCompile>
++    <ClCompile Include="src\features\time_stop_controller.cpp">
++      <Filter>src\features</Filter>
++    </ClCompile>
++    <ClCompile Include="src\features\time_stop_memory.cpp">
++      <Filter>src\features</Filter>
++    </ClCompile>
++    <ClCompile Include="src\features\time_stop_menu.cpp">
++      <Filter>src\features</Filter>
++    </ClCompile>
      <ClCompile Include="src\features\misc.cpp">
        <Filter>src\features</Filter>
      </ClCompile>
-@@ -207,6 +231,39 @@
+@@ -207,6 +246,57 @@
      <ClInclude Include="src\features\bodyguards.h">
        <Filter>inc\features</Filter>
      </ClInclude>
@@ -119,9 +145,49 @@ index e76cd8653e289c980140bc42e7d988eb1548fb7b..759727d619e9bc3e0c67052620558d80
 +    <ClInclude Include="src\features\rope_gun_policy.h">
 +      <Filter>inc\features</Filter>
 +    </ClInclude>
++    <ClInclude Include="src\features\rope_gun_trace.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
++    <ClInclude Include="src\features\rope_gun_trace_file.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
++    <ClInclude Include="src\features\time_stop.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
++    <ClInclude Include="src\features\time_stop_controller.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
++    <ClInclude Include="src\features\time_stop_memory.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
++    <ClInclude Include="src\features\time_stop_layout.h">
++      <Filter>inc\features</Filter>
++    </ClInclude>
      <ClInclude Include="src\datasets\data_props.h">
        <Filter>inc\features</Filter>
      </ClInclude>
+diff --git a/EnhancedNativeTrainer/src/debug/debuglog.cpp b/EnhancedNativeTrainer/src/debug/debuglog.cpp
+index eb0c953a8e4756a5b32d040fef86bfa7df6385ec..28b88f2db250e3b9142e77bb5d9f8073042774d6 100644
+--- a/EnhancedNativeTrainer/src/debug/debuglog.cpp
++++ b/EnhancedNativeTrainer/src/debug/debuglog.cpp
+@@ -1,3 +1,4 @@
++#include "../io/translation.h"
+ /*
+ Part of the Enhanced Native Trainer project.
+ https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
+@@ -39,9 +40,9 @@ static char *getDtTm(char *buff){
+ }
+ 
+ void write_text_to_log_file(const std::string &text){
+-	//if(!DEBUG_LOG_ENABLED){
+-	//	return;
+-	//}
++	if(!DEBUG_LOG_ENABLED){
++		return;
++	}
+ 
+ 	char tbuff[DTTMSZ];
+ 	std::ofstream log_file(GetLogFilePath(), std::ios_base::out | std::ios_base::app);
 diff --git a/EnhancedNativeTrainer/src/features/aimbot_esp.cpp b/EnhancedNativeTrainer/src/features/aimbot_esp.cpp
 index 9488111d1ff14df89245128ccdab8c086c0f73c2..2f87298b29dfd8f7c870f5f92b6c09bb1b538117 100644
 --- a/EnhancedNativeTrainer/src/features/aimbot_esp.cpp
@@ -410,14 +476,15 @@ index 537d268a9b547e20652624c8af1d545544349116..d0d1f7d46fd82a1d025712e6050950cd
  bool onconfirm_areaeffect_ped_menu(MenuItem<int> choice){
 diff --git a/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp b/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..cbe0b88e9372105da61573116621f0d204d8d63d
+index 0000000000000000000000000000000000000000..3ef245edc96a2f9cf37274150f7a2cc73d913e1f
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp
-@@ -0,0 +1,969 @@
+@@ -0,0 +1,971 @@
 +// ENT single-player bodyguard driving. Generated from features/bodyguard_drive/.
 +#include "bodyguard_drive.h"
 +#include "bodyguard_drive_policy.h"
 +#include "bodyguard_drive_points.h"
++#include "time_stop.h"
 +#include "bodyguards.h"
 +#include "vehicle_seats.h"
 +#include "drive_to_marker.h"
@@ -537,7 +604,7 @@ index 0000000000000000000000000000000000000000..cbe0b88e9372105da61573116621f0d2
 +bool confirmLatched = false;
 +
 +Hash navigationHash() { return session.actualTask; }
-+Tick now() { return static_cast<Tick>(MISC::GET_GAME_TIMER()); }
++Tick now() { return time_stop_logical_clock(static_cast<Tick>(MISC::GET_GAME_TIMER())); }
 +bool live(Ped p) { return p && ENTITY::DOES_ENTITY_EXIST(p) && !PED::IS_PED_DEAD_OR_DYING(p, true); }
 +bool registered(Ped p) {
 +    return std::find(spawnedENTBodyguards.begin(), spawnedENTBodyguards.end(), p) != spawnedENTBodyguards.end();
@@ -1261,6 +1328,7 @@ index 0000000000000000000000000000000000000000..cbe0b88e9372105da61573116621f0d2
 +    if (ped!=session.driver.ped) bodyguard_drive_before_dismiss(ped);
 +}
 +void maintain_bodyguard_drive() {
++    if (time_stop_world_active()) return;
 +    pollProbe();
 +    // Keyboard selection is already release-triggered. Only poll the level-
 +    // triggered controller accept; get_button_state would consume keyboard
@@ -2135,10 +2203,10 @@ index c1bd72f60bf03d07050e9d4767affd05945e224c..dd28de5cfd3cc1c0bd78e19e9fc357f1
  
  						if (canrefillKey && ammo > 0 && (outValue_jerrycan > 0 || VEH_FUELPRICE_VALUES[JerrycanPriceIndex] == 0)) {
 diff --git a/EnhancedNativeTrainer/src/features/hotkeys.h b/EnhancedNativeTrainer/src/features/hotkeys.h
-index d5f20ff2cda242e60c6b31c4ba0d560f19de327a..fe9edf1f65b8d8f8e5e08d0073b4d484d972890a 100644
+index d5f20ff2cda242e60c6b31c4ba0d560f19de327a..355edcf1a06e5dfbf1a6f41324aeb7dd7bdf56b3 100644
 --- a/EnhancedNativeTrainer/src/features/hotkeys.h
 +++ b/EnhancedNativeTrainer/src/features/hotkeys.h
-@@ -99,6 +99,15 @@ static const int HKEY_WANTEDLEVEL_FROZEN_TOGGLE = 163;
+@@ -99,6 +99,19 @@ static const int HKEY_WANTEDLEVEL_FROZEN_TOGGLE = 163;
  static const int HKEY_HUD_TOGGLE = 164;
  static const int HKEY_TRAFFIC_TOGGLE = 165;
  
@@ -2151,10 +2219,14 @@ index d5f20ff2cda242e60c6b31c4ba0d560f19de327a..fe9edf1f65b8d8f8e5e08d0073b4d484
 +static const int HKEY_ROPE_DELETELATEST = 172;
 +static const int HKEY_ROPE_DELETEALL = 173;
 +
++static const int HKEY_TIME_STOP_TOGGLE = 174;
++static const int HKEY_TIME_STOP_TARGET = 175;
++static const int HKEY_TIME_STOP_VEHICLE = 176;
++
  const std::vector<HOTKEY_DEF> HOTKEY_AVAILABLE_FUNCS{
  	{ "No Function", 0 },
  	{ "Fix Car", HKEY_FIX_CAR },
-@@ -160,6 +169,14 @@ const std::vector<HOTKEY_DEF> HOTKEY_AVAILABLE_FUNCS{
+@@ -160,6 +173,17 @@ const std::vector<HOTKEY_DEF> HOTKEY_AVAILABLE_FUNCS{
  	{ "Freeze/Unfreeze Wanted Level", HKEY_WANTEDLEVEL_FROZEN_TOGGLE },
  	{ "Hide/Show HUD", HKEY_HUD_TOGGLE },
  	{ "Traffic On/Off", HKEY_TRAFFIC_TOGGLE },
@@ -2166,6 +2238,9 @@ index d5f20ff2cda242e60c6b31c4ba0d560f19de327a..fe9edf1f65b8d8f8e5e08d0073b4d484
 +	{ "Rope: Delete Selected", HKEY_ROPE_DELETESELECTED },
 +	{ "Rope: Delete Latest", HKEY_ROPE_DELETELATEST },
 +	{ "Rope: Delete All", HKEY_ROPE_DELETEALL },
++	{ "Time Stop: Toggle World", HKEY_TIME_STOP_TOGGLE },
++	{ "Time Stop: Freeze/Release Target", HKEY_TIME_STOP_TARGET },
++	{ "Time Stop: Freeze/Release Own Vehicle", HKEY_TIME_STOP_VEHICLE },
  };
  
  void change_hotkey_function(int hotkey, int funcIndex);
@@ -2889,10 +2964,13 @@ index 721e5ccf3361277a1b50eb320003fe2540871a0b..0e34a1f6353831b9f9d4c19104684c33
  		{
 diff --git a/EnhancedNativeTrainer/src/features/rope_gun.cpp b/EnhancedNativeTrainer/src/features/rope_gun.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..95e7d603b20002529eec553342437478c36ba333
+index 0000000000000000000000000000000000000000..1ecfd48c3c73e8827514c7d2672a06e3e568c552
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/rope_gun.cpp
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,383 @@
++// ROPE_TRACE_BEGIN
++#include "rope_gun_trace.h"
++// ROPE_TRACE_END
 +#include "rope_gun.h"
 +#include "rope_gun_policy.h"
 +#include "../../inc/natives.h"
@@ -2929,14 +3007,24 @@ index 0000000000000000000000000000000000000000..95e7d603b20002529eec553342437478
 +Edge shot;
 +// Global settings: native/enhanced, break-on-shot, capacity, strength, m/s, scope.
 +std::array<int,6> settings{{1,1,20,3,15,0}};
-+Tick now(){return static_cast<Tick>(MISC::GET_GAME_TIMER());}
++Tick now(){return static_cast<Tick>(ROPE_TRACE_NATIVE("D01", MISC::GET_GAME_TIMER, ));}
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++std::string traceContext(){
++    std::ostringstream out;out<<"feature="<<featureRopeGun<<" weapon="<<lastWeapon<<" player="<<owner<<" player_model="<<ownerModel
++        <<" raw_vehicle="<<lastVehicle<<" seat="<<lastSeat<<" blocked="<<lastBlocked<<" offline="<<lastOffline
++        <<" probe="<<probe.handle<<" epoch="<<epoch<<" has_pending="<<hasPending<<" creation_active="<<creation.active<<" ropes="<<records.size()<<" context_cached=1";
++    return out.str();
++}
++#endif
++// ROPE_TRACE_END
 +Vec vec(Vector3 p){return {p.x,p.y,p.z};}
 +Hash anchorModel(){return MISC::GET_HASH_KEY("prop_golf_ball");}
 +void event(const char* text,std::uint64_t id=0){std::ostringstream out;out<<"[rope-gun] t="<<now()<<" event="<<text<<" id="<<id<<" count="<<records.size();write_text_to_log_file(out.str());}
 +void message(const char* key,const char* fallback){set_status_text(tr(key,fallback));}
-+bool livePlayer(){return owner&&PLAYER::PLAYER_PED_ID()==owner&&ENTITY::DOES_ENTITY_EXIST(owner)&&
-+    ENTITY::GET_ENTITY_MODEL(owner)==ownerModel&&!PED::IS_PED_DEAD_OR_DYING(owner,TRUE);}
-+bool owned(const Anchor& a){return a.entity&&ENTITY::DOES_ENTITY_EXIST(a.entity)&&ENTITY::GET_ENTITY_TYPE(a.entity)==3&&ENTITY::GET_ENTITY_MODEL(a.entity)==a.model;}
++bool livePlayer(){return owner&&ROPE_TRACE_NATIVE("D06", PLAYER::PLAYER_PED_ID, )==owner&&ROPE_TRACE_NATIVE("D06", ENTITY::DOES_ENTITY_EXIST, owner)&&
++    ROPE_TRACE_NATIVE("D06", ENTITY::GET_ENTITY_MODEL, owner)==ownerModel&&!ROPE_TRACE_NATIVE("D06", PED::IS_PED_DEAD_OR_DYING, owner,TRUE);}
++bool owned(const Anchor& a){return a.entity&&ROPE_TRACE_NATIVE("D06", ENTITY::DOES_ENTITY_EXIST, a.entity)&&ROPE_TRACE_NATIVE("D06", ENTITY::GET_ENTITY_TYPE, a.entity)==3&&ROPE_TRACE_NATIVE("D06", ENTITY::GET_ENTITY_MODEL, a.entity)==a.model;}
 +bool auxiliary(Entity e){
 +    if(owned(creation.record.aa)&&creation.record.aa.entity==e)return true;
 +    if(owned(creation.record.ab)&&creation.record.ab.entity==e)return true;
@@ -2945,11 +3033,11 @@ index 0000000000000000000000000000000000000000..95e7d603b20002529eec553342437478
 +}
 +bool endpointValid(const Endpoint& e){
 +    if(e.world)return coordinate(e.point);
-+    return e.entity&&ENTITY::DOES_ENTITY_EXIST(e.entity)&&ENTITY::GET_ENTITY_MODEL(e.entity)==e.model&&
-+        ENTITY::GET_ENTITY_TYPE(e.entity)==e.type&&!ENTITY::IS_ENTITY_DEAD(e.entity,FALSE)&&
-+        (e.type!=1||(PED::IS_PED_A_PLAYER(e.entity)!=FALSE)==e.player)&&(!e.player||PLAYER::PLAYER_PED_ID()==e.entity)&&coordinate(e.point);
++    return e.entity&&ROPE_TRACE_NATIVE("D06", ENTITY::DOES_ENTITY_EXIST, e.entity)&&ROPE_TRACE_NATIVE("D06", ENTITY::GET_ENTITY_MODEL, e.entity)==e.model&&
++        ROPE_TRACE_NATIVE("D06", ENTITY::GET_ENTITY_TYPE, e.entity)==e.type&&!ROPE_TRACE_NATIVE("D06", ENTITY::IS_ENTITY_DEAD, e.entity,FALSE)&&
++        (e.type!=1||(ROPE_TRACE_NATIVE("D06", PED::IS_PED_A_PLAYER, e.entity)!=FALSE)==e.player)&&(!e.player||ROPE_TRACE_NATIVE("D06", PLAYER::PLAYER_PED_ID, )==e.entity)&&coordinate(e.point);
 +}
-+Vec point(const Endpoint& e){return e.world?e.point:vec(ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(e.entity,static_cast<float>(e.point.x),static_cast<float>(e.point.y),static_cast<float>(e.point.z)));}
++Vec point(const Endpoint& e){return e.world?e.point:vec(ROPE_TRACE_NATIVE("D09", ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS, e.entity,static_cast<float>(e.point.x),static_cast<float>(e.point.y),static_cast<float>(e.point.z)));}
 +bool dynamic(const Endpoint& e){return !e.world&&!ENTITY::IS_ENTITY_STATIC(e.entity);}
 +bool ropeExists(int handle){return handle&&PHYSICS::DOES_ROPE_EXIST(&handle);}
 +void deleteAnchor(Anchor& a){if(owned(a))ENTITY::DELETE_ENTITY(&a.entity);a={};}
@@ -3020,25 +3108,46 @@ index 0000000000000000000000000000000000000000..95e7d603b20002529eec553342437478
 +    if(!coordinate(hit)){message("RopeGun.NoHit","No valid surface was hit.");return;}
 +    Endpoint e;e.point=hit;
 +    if(entity){
-+        if(!ENTITY::DOES_ENTITY_EXIST(entity)||auxiliary(entity)){message("RopeGun.NoHit","No valid surface was hit.");return;}
-+        e.world=false;e.entity=entity;e.type=ENTITY::GET_ENTITY_TYPE(entity);e.model=ENTITY::GET_ENTITY_MODEL(entity);
-+        e.player=e.type==1&&PED::IS_PED_A_PLAYER(entity);
++        if(!ROPE_TRACE_NATIVE("D06", ENTITY::DOES_ENTITY_EXIST, entity)||auxiliary(entity)){message("RopeGun.NoHit","No valid surface was hit.");return;}
++        e.world=false;e.entity=entity;e.type=ROPE_TRACE_NATIVE("D06", ENTITY::GET_ENTITY_TYPE, entity);e.model=ROPE_TRACE_NATIVE("D06", ENTITY::GET_ENTITY_MODEL, entity);
++        e.player=e.type==1&&ROPE_TRACE_NATIVE("D06", PED::IS_PED_A_PLAYER, entity);
 +        if(e.type<1||e.type>3)return;
-+        e.point=vec(ENTITY::GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS(entity,static_cast<float>(hit.x),static_cast<float>(hit.y),static_cast<float>(hit.z)));
++        e.point=vec(ROPE_TRACE_NATIVE("D07", ENTITY::GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS, entity,static_cast<float>(hit.x),static_cast<float>(hit.y),static_cast<float>(hit.z)));
 +    }
 +    if(!endpointValid(e))return;
-+    if(!hasPending){pending=e;hasPending=true;event("first-endpoint");}
++    if(!hasPending){
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++        std::ostringstream fields;fields<<"world="<<e.world<<" entity="<<e.entity<<" model="<<e.model<<" type="<<e.type
++            <<" point="<<e.point.x<<","<<e.point.y<<","<<e.point.z;
++        auto traceSave=rope_trace::pre("D08","first-endpoint-save",fields.str());
++#endif
++// ROPE_TRACE_END
++        pending=e;hasPending=true;event("first-endpoint");
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++        rope_trace::post("D08","first-endpoint-save",traceSave,"has_pending=1");
++        rope_trace::state.pendingAttempt=rope_trace::state.currentAttempt;rope_trace::state.markerFrames=2;
++#endif
++// ROPE_TRACE_END
++    }
 +    else connect(e);
 +}
 +void startProbe(bool select){
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++    rope_trace::shotStarted();rope_trace::Scope traceScope(true,rope_trace::state.queryAttempt);
++#endif
++// ROPE_TRACE_END
++
 +    if(probe.handle||creation.active){message("RopeGun.Busy","A rope query or creation is already in progress.");return;}
-+    Vec origin=vec(CAMERA::GET_GAMEPLAY_CAM_COORD()),rotation=vec(CAMERA::GET_GAMEPLAY_CAM_ROT(2));
++    Vec origin=vec(ROPE_TRACE_NATIVE("D03", CAMERA::GET_GAMEPLAY_CAM_COORD, )),rotation=vec(ROPE_TRACE_NATIVE("D03", CAMERA::GET_GAMEPLAY_CAM_ROT, 2));
 +    if(!coordinate(origin)||!finite(rotation))return;
 +    constexpr double radians=0.017453292519943295;
 +    double pitch=rotation.x*radians,yaw=rotation.z*radians;
 +    Vec direction{-std::sin(yaw)*std::cos(pitch),std::cos(yaw)*std::cos(pitch),std::sin(pitch)},end=origin+direction*RayRange;
 +    probe={};probe.select=select;probe.started=now();probe.epoch=epoch;probe.origin=origin;probe.direction=direction;
-+    probe.handle=SHAPETEST::START_SHAPE_TEST_LOS_PROBE(static_cast<float>(origin.x),static_cast<float>(origin.y),static_cast<float>(origin.z),
++    probe.handle=ROPE_TRACE_NATIVE("D04", SHAPETEST::START_SHAPE_TEST_LOS_PROBE, static_cast<float>(origin.x),static_cast<float>(origin.y),static_cast<float>(origin.z),
 +        static_cast<float>(end.x),static_cast<float>(end.y),static_cast<float>(end.z),31,owner,0);
 +    if(!probe.handle)message("RopeGun.NoHit","No valid surface was hit.");
 +}
@@ -3062,9 +3171,21 @@ index 0000000000000000000000000000000000000000..95e7d603b20002529eec553342437478
 +}
 +void pollProbe(){
 +    if(!probe.handle)return;
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++    rope_trace::Scope traceScope(true,rope_trace::state.queryAttempt);
++#endif
++// ROPE_TRACE_END
 +    if(!probe.expired&&now()-probe.started>=ResourceTimeout){probe.expired=true;message("RopeGun.QueryTimeout","Rope query timed out; waiting for the engine query to finish.");}
 +    BOOL hit=FALSE;Vector3 position{},normal{};Entity entity=0;
-+    int status=SHAPETEST::GET_SHAPE_TEST_RESULT(probe.handle,&hit,&position,&normal,&entity);
++    int status=ROPE_TRACE_NATIVE("D05", SHAPETEST::GET_SHAPE_TEST_RESULT, probe.handle,&hit,&position,&normal,&entity);
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++    if(status==2){std::ostringstream fields;fields<<"status=2 hit="<<hit<<" entity="<<entity
++        <<" position="<<position.x<<","<<position.y<<","<<position.z<<" normal="<<normal.x<<","<<normal.y<<","<<normal.z;
++        rope_trace::note("D05","terminal-hit",fields.str());}
++#endif
++// ROPE_TRACE_END
 +    if(status!=0&&status!=2)return; // outputs are not valid while pending
 +    bool valid=status==2&&!probe.expired&&probe.epoch==epoch&&featureRopeGun&&livePlayer();
 +    if(valid){
@@ -3112,7 +3233,7 @@ index 0000000000000000000000000000000000000000..95e7d603b20002529eec553342437478
 +        if(p.a)apply(p.r->a,p.f.a);if(p.b)apply(p.r->b,p.f.b);
 +    }
 +}
-+void draw(Vec a,Vec b){if(!coordinate(a)||!coordinate(b))return;GRAPHICS::DRAW_LINE(static_cast<float>(a.x),static_cast<float>(a.y),static_cast<float>(a.z),static_cast<float>(b.x),static_cast<float>(b.y),static_cast<float>(b.z),40,240,180,230);}
++void draw(Vec a,Vec b){if(!coordinate(a)||!coordinate(b))return;ROPE_TRACE_NATIVE("D09", GRAPHICS::DRAW_LINE, static_cast<float>(a.x),static_cast<float>(a.y),static_cast<float>(a.z),static_cast<float>(b.x),static_cast<float>(b.y),static_cast<float>(b.z),40,240,180,230);}
 +void highlight(){
 +    for(const auto& r:records)if(r.id==selected){int count=PHYSICS::GET_ROPE_VERTEX_COUNT(r.rope);if(count<2||count>MaxVertices)continue;
 +        Vec a=vec(PHYSICS::GET_ROPE_VERTEX_COORD(r.rope,0));for(int i=1;i<count;++i){Vec b=vec(PHYSICS::GET_ROPE_VERTEX_COORD(r.rope,i));draw(a,b);a=b;}}
@@ -3152,38 +3273,77 @@ index 0000000000000000000000000000000000000000..95e7d603b20002529eec553342437478
 +    else if(action==DeleteAll)clear("delete-all");
 +}
 +bool rope_gun_suppresses_fire(){
-+    Ped p=PLAYER::PLAYER_PED_ID();Hash weapon=0;
-+    return featureRopeGun&&ENTITY::DOES_ENTITY_EXIST(p)&&!PED::IS_PED_DEAD_OR_DYING(p,TRUE)&&
-+        WEAPON::GET_CURRENT_PED_WEAPON(p,&weapon,TRUE)&&weapon==MISC::GET_HASH_KEY("WEAPON_FLAREGUN");
++    Ped p=ROPE_TRACE_NATIVE("D01", PLAYER::PLAYER_PED_ID, );Hash weapon=0;
++    return featureRopeGun&&ROPE_TRACE_NATIVE("D01", ENTITY::DOES_ENTITY_EXIST, p)&&!ROPE_TRACE_NATIVE("D01", PED::IS_PED_DEAD_OR_DYING, p,TRUE)&&
++        ROPE_TRACE_NATIVE("D01", WEAPON::GET_CURRENT_PED_WEAPON, p,&weapon,TRUE)&&weapon==ROPE_TRACE_NATIVE("D01", MISC::GET_HASH_KEY, "WEAPON_FLAREGUN");
 +}
 +void suppress_rope_gun_fire(){
 +    if(!rope_gun_suppresses_fire())return;
-+    PLAYER::DISABLE_PLAYER_FIRING(PLAYER::PLAYER_ID(),TRUE);
-+    for(int group=0;group<=2;++group)for(int c:{INPUT_ATTACK,INPUT_ATTACK2,INPUT_VEH_ATTACK,INPUT_VEH_ATTACK2,INPUT_VEH_PASSENGER_ATTACK,INPUT_VEH_FLY_ATTACK,INPUT_VEH_FLY_ATTACK2,INPUT_VEH_FLY_ATTACK_CAMERA})PAD::DISABLE_CONTROL_ACTION(group,c,TRUE);
++    ROPE_TRACE_NATIVE("D01", PLAYER::DISABLE_PLAYER_FIRING, ROPE_TRACE_NATIVE("D01", PLAYER::PLAYER_ID, ),TRUE);
++    for(int group=0;group<=2;++group)for(int c:{INPUT_ATTACK,INPUT_ATTACK2,INPUT_VEH_ATTACK,INPUT_VEH_ATTACK2,INPUT_VEH_PASSENGER_ATTACK,INPUT_VEH_FLY_ATTACK,INPUT_VEH_FLY_ATTACK2,INPUT_VEH_FLY_ATTACK_CAMERA})ROPE_TRACE_NATIVE("D01", PAD::DISABLE_CONTROL_ACTION, group,c,TRUE);
 +}
 +void update_rope_gun(bool offline){
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++    rope_trace::state.context=rope_gun_local::traceContext();
++    rope_trace::frameStart(featureRopeGun);
++#endif
++// ROPE_TRACE_END
++
 +    using namespace rope_gun_local;
-+    Ped p=PLAYER::PLAYER_PED_ID();bool alive=ENTITY::DOES_ENTITY_EXIST(p)&&!PED::IS_PED_DEAD_OR_DYING(p,TRUE);
-+    Hash model=alive?ENTITY::GET_ENTITY_MODEL(p):0,weapon=0;if(alive)WEAPON::GET_CURRENT_PED_WEAPON(p,&weapon,TRUE);
++    Ped p=ROPE_TRACE_NATIVE("D01", PLAYER::PLAYER_PED_ID, );bool alive=ROPE_TRACE_NATIVE("D01", ENTITY::DOES_ENTITY_EXIST, p)&&!ROPE_TRACE_NATIVE("D01", PED::IS_PED_DEAD_OR_DYING, p,TRUE);
++    Hash model=alive?ROPE_TRACE_NATIVE("D01", ENTITY::GET_ENTITY_MODEL, p):0,weapon=0;if(alive)ROPE_TRACE_NATIVE("D01", WEAPON::GET_CURRENT_PED_WEAPON, p,&weapon,TRUE);
 +    bool blocked=!offline||rope_controls_blocked();std::uint64_t keys=rope_keys_signature();
-+    Vehicle vehicle=alive?PED::GET_VEHICLE_PED_IS_IN(p,FALSE):0;
-+    int seat=-2;if(vehicle&&ENTITY::DOES_ENTITY_EXIST(vehicle))for(int i=-1;i<VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(ENTITY::GET_ENTITY_MODEL(vehicle))-1;++i)if(VEHICLE::GET_PED_IN_VEHICLE_SEAT(vehicle,i,FALSE)==p){seat=i;break;}
++    Vehicle vehicle=alive?ROPE_TRACE_NATIVE("D01", PED::GET_VEHICLE_PED_IS_IN, p,FALSE):0;
++    int seat=-2;if(vehicle&&ROPE_TRACE_NATIVE("D01", ENTITY::DOES_ENTITY_EXIST, vehicle))for(int i=-1;i<ROPE_TRACE_NATIVE("D01", VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS, ROPE_TRACE_NATIVE("D01", ENTITY::GET_ENTITY_MODEL, vehicle))-1;++i)if(ROPE_TRACE_NATIVE("D01", VEHICLE::GET_PED_IN_VEHICLE_SEAT, vehicle,i,FALSE)==p){seat=i;break;}
 +    bool identityChanged=p!=owner||model!=ownerModel||alive!=lastAlive;
 +    bool reset=identityChanged||featureRopeGun!=lastEnabled||blocked!=lastBlocked||keys!=lastKeys||weapon!=lastWeapon||vehicle!=lastVehicle||seat!=lastSeat||offline!=lastOffline;
 +    if(identityChanged||(!offline&&lastOffline)||(!featureRopeGun&&lastEnabled))clear("player-feature-or-session-changed");
 +    else if(reset)cancelPending(weapon!=lastWeapon||vehicle!=lastVehicle||seat!=lastSeat||featureRopeGun!=lastEnabled);
 +    owner=p;ownerModel=model;lastAlive=alive;lastEnabled=featureRopeGun;lastBlocked=blocked;lastKeys=keys;lastWeapon=weapon;lastVehicle=vehicle;lastSeat=seat;lastOffline=offline;
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++    rope_trace::state.context=traceContext();
++    if(rope_trace::state.inputFrame)rope_trace::note("D01","input-context",rope_trace::state.context);
++#endif
++// ROPE_TRACE_END
 +    pollProbe(); // stale handles are drained even after cancellation/disable
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++    rope_trace::Scope postHitTrace(rope_trace::state.markerFrames>0,rope_trace::state.pendingAttempt);
++#endif
++// ROPE_TRACE_END
 +    if(!featureRopeGun||!alive||!offline)return;
 +    validate();advanceCreation();suppress_rope_gun_fire();
 +    bool fire=rope_gun_suppresses_fire(),held=false;
-+    for(int g=0;g<=2;++g)for(int c:{!vehicle?INPUT_ATTACK:(seat==-1?INPUT_VEH_ATTACK:INPUT_VEH_PASSENGER_ATTACK),!vehicle?INPUT_ATTACK2:(seat==-1?INPUT_VEH_ATTACK2:INPUT_VEH_PASSENGER_ATTACK)})held=PAD::IS_DISABLED_CONTROL_PRESSED(g,c)||held;
-+    if(shot.sample(held,reset||blocked||!fire))startProbe(false);
++    for(int g=0;g<=2;++g)for(int c:{!vehicle?INPUT_ATTACK:(seat==-1?INPUT_VEH_ATTACK:INPUT_VEH_PASSENGER_ATTACK),!vehicle?INPUT_ATTACK2:(seat==-1?INPUT_VEH_ATTACK2:INPUT_VEH_PASSENGER_ATTACK)})held=ROPE_TRACE_NATIVE("D02", PAD::IS_DISABLED_CONTROL_PRESSED, g,c)||held;
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++    std::ostringstream inputFields;inputFields<<traceContext()<<" held="<<held<<" reset="<<reset<<" fire="<<fire
++        <<" armed="<<shot.armed<<" physical_lmb="<<rope_trace::state.lastMouse;
++    bool traceInputChanged=inputFields.str()!=rope_trace::state.lastInput;
++    auto traceInput=traceInputChanged?rope_trace::pre("D02","shot.sample",inputFields.str(),true):0;
++    rope_trace::state.lastInput=inputFields.str();
++#endif
++// ROPE_TRACE_END
++    if(ROPE_TRACE_DECISION(shot.sample(held,reset||blocked||!fire)))startProbe(false);
 +    bool releaseGate=reset||blocked;
 +    std::array<bool,ActionCount> down{};
 +    for(int i=0;i<ActionCount;++i){down[i]=rope_action_held(i);bool trigger=edges[i].sample(down[i],releaseGate);if(i<2&&!down[i]&&!releaseGate)continuousReady[i]=true;if(trigger&&i>=Scope)rope_gun_action(i);}
-+    if(!blocked&&!reset){int direction=static_cast<int>(continuousReady[Loosen]&&down[Loosen])-static_cast<int>(continuousReady[Tighten]&&down[Tighten]);resize(direction,MISC::GET_FRAME_TIME());}
-+    if(frameStep(MISC::GET_FRAME_TIME())>0)forces();highlight();
++    if(!blocked&&!reset){int direction=static_cast<int>(continuousReady[Loosen]&&down[Loosen])-static_cast<int>(continuousReady[Tighten]&&down[Tighten]);resize(direction,ROPE_TRACE_NATIVE("D01", MISC::GET_FRAME_TIME, ));}
++    if(frameStep(ROPE_TRACE_NATIVE("D01", MISC::GET_FRAME_TIME, ))>0)forces();
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++    {rope_trace::Scope markerTrace(rope_trace::state.markerFrames>0,rope_trace::state.pendingAttempt);
++#endif
++// ROPE_TRACE_END
++    highlight();
++// ROPE_TRACE_BEGIN
++#if ENT_ROPE_DIAGNOSTICS
++    }if(rope_trace::state.markerFrames>0)--rope_trace::state.markerFrames;
++#endif
++// ROPE_TRACE_END
++
 +}
 +void add_rope_gun_settings(std::vector<StringPairSettingDBRow>* rows){for(int i=0;i<6;++i)rows->push_back({"rope_gun_"+std::to_string(i),std::to_string(rope_gun_setting(i))});}
 +void load_rope_gun_settings(std::vector<StringPairSettingDBRow>* rows){
@@ -3436,19 +3596,224 @@ index 0000000000000000000000000000000000000000..cbef0e048dba800cebb9dd2dbc55611c
 +    return {s*range,norm(w+u*s-v*t)};
 +}
 +}
+diff --git a/EnhancedNativeTrainer/src/features/rope_gun_trace.cpp b/EnhancedNativeTrainer/src/features/rope_gun_trace.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..138f10170ed67ae129d46ddaa118e84964ac1708
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/rope_gun_trace.cpp
+@@ -0,0 +1,69 @@
++#include "rope_gun_trace.h"
++#if ENT_ROPE_DIAGNOSTICS
++#include "rope_gun_trace_file.h"
++#include "../utils.h"
++#include <iomanip>
++
++namespace rope_trace {
++bool physicalLeftDown() noexcept {return (GetAsyncKeyState(VK_LBUTTON)&0x8000)!=0;}
++void write(const std::string& line) noexcept {
++    try {
++        // ENT's existing module-relative path; never use the game's CWD.
++        const std::string directory=GetCurrentModulePath()+"Enhanced Native Trainer";
++        if(!CreateDirectoryA(directory.c_str(),nullptr)&&GetLastError()!=ERROR_ALREADY_EXISTS){
++            OutputDebugStringA("[rope-trace] cannot create diagnostic log directory\n");return;
++        }
++        const std::string filename=directory+"\\rope-first-shot-trace.log";
++        int length=MultiByteToWideChar(CP_ACP,0,filename.c_str(),-1,nullptr,0);
++        if(!length){OutputDebugStringA("[rope-trace] log path conversion failed\n");return;}
++        std::wstring path(static_cast<std::size_t>(length),L'\0');
++        if(!MultiByteToWideChar(CP_ACP,0,filename.c_str(),-1,&path[0],length))return;
++        path.resize(static_cast<std::size_t>(length-1));
++        SYSTEMTIME time{};GetSystemTime(&time);
++        static const ULONGLONG session=GetTickCount64();
++        std::ostringstream out;out<<"utc="<<time.wYear<<"-"<<std::setfill('0')<<std::setw(2)<<time.wMonth<<"-"<<std::setw(2)<<time.wDay
++            <<"T"<<std::setw(2)<<time.wHour<<":"<<std::setw(2)<<time.wMinute<<":"<<std::setw(2)<<time.wSecond<<"."<<std::setw(3)<<time.wMilliseconds
++            <<"Z session="<<session<<" tick_ms="<<GetTickCount64()<<" pid="<<GetCurrentProcessId()<<" thread="<<GetCurrentThreadId()<<" "<<line<<"\r\n";
++        DWORD error=0;
++        if(!rope_trace_file::append(path,out.str(),error)){
++            std::ostringstream message;message<<"[rope-trace] durable log append failed error="<<error<<"\n";
++            OutputDebugStringA(message.str().c_str());
++        }
++    }catch(...){OutputDebugStringA("[rope-trace] diagnostic sink failed\n");}
++}
++// Hash table is derived from the pinned SDK, not obtained with another Native.
++const char* nativeHash(const char* name) noexcept {
++    struct Entry {const char* name;const char* hash;};
++    static const Entry entries[]={
++        {"CAMERA::GET_GAMEPLAY_CAM_COORD","0x14D6F5678D8F1B37"},
++        {"CAMERA::GET_GAMEPLAY_CAM_ROT","0x837765A25378F0BB"},
++        {"ENTITY::DOES_ENTITY_EXIST","0x7239B21A38F536BA"},
++        {"ENTITY::GET_ENTITY_MODEL","0x9F47B058362C84B5"},
++        {"ENTITY::GET_ENTITY_TYPE","0x8ACD366038D14505"},
++        {"ENTITY::GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS","0x2274BC1C4885E333"},
++        {"ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS","0x1899F328B0E12848"},
++        {"ENTITY::IS_ENTITY_DEAD","0x5F9532F3B5CC2551"},
++        {"GRAPHICS::DRAW_LINE","0x6B7256074AE34680"},
++        {"MISC::GET_FRAME_TIME","0x15C40837039FFAF7"},
++        {"MISC::GET_GAME_TIMER","0x9CD27B0045628463"},
++        {"MISC::GET_HASH_KEY","0xD24D37CC275948CC"},
++        {"PAD::DISABLE_CONTROL_ACTION","0xFE99B66D079CF6BC"},
++        {"PAD::IS_DISABLED_CONTROL_PRESSED","0xE2587F8CBBD87B1D"},
++        {"PED::GET_VEHICLE_PED_IS_IN","0x9A9112A0FE9A4713"},
++        {"PED::IS_PED_A_PLAYER","0x12534C348C6CB68B"},
++        {"PED::IS_PED_DEAD_OR_DYING","0x3317DEDB88C95038"},
++        {"PLAYER::DISABLE_PLAYER_FIRING","0x5E6CC07646BBEAB8"},
++        {"PLAYER::PLAYER_ID","0x4F8644AF03D0E0D6"},
++        {"PLAYER::PLAYER_PED_ID","0xD80958FC74E988A6"},
++        {"SHAPETEST::GET_SHAPE_TEST_RESULT","0x3D87450E15D98694"},
++        {"SHAPETEST::START_SHAPE_TEST_LOS_PROBE","0x7EE9F5D83DD4F90E"},
++        {"VEHICLE::GET_PED_IN_VEHICLE_SEAT","0xBB40DD2270B65366"},
++        {"VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS","0x2AD93716F184EDA4"},
++        {"WEAPON::GET_CURRENT_PED_WEAPON","0x3A87E44BB9A01D54"},
++    };
++    for(const auto& entry:entries)if(std::strcmp(name,entry.name)==0)return entry.hash;
++    return "n/a";
++}
++}
++
++#endif // ENT_ROPE_DIAGNOSTICS
+diff --git a/EnhancedNativeTrainer/src/features/rope_gun_trace.h b/EnhancedNativeTrainer/src/features/rope_gun_trace.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..515a8428552bf4464aba3ae997f73a3deae48745
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/rope_gun_trace.h
+@@ -0,0 +1,97 @@
++#pragma once
++
++// Production builds keep synchronous Native tracing disabled.
++#ifndef ENT_ROPE_DIAGNOSTICS
++#define ENT_ROPE_DIAGNOSTICS 0
++#endif
++#include <cstdint>
++#include <cstring>
++#include <sstream>
++#include <string>
++#include <tuple>
++#include <type_traits>
++
++// Diagnostic bookkeeping only. No GTA Native is called by this logger.
++namespace rope_trace {
++void write(const std::string& line) noexcept;
++bool physicalLeftDown() noexcept;
++const char* nativeHash(const char* name) noexcept;
++struct State {
++    bool enabled=ENT_ROPE_DIAGNOSTICS!=0,feature=false,lastFeature=false,lastMouse=false,inputFrame=false,force=false;
++    std::uint64_t frame=0,sequence=0,attemptSerial=0,inputAttempt=0,currentAttempt=0,queryAttempt=0,lastShotAttempt=0,pendingAttempt=0;
++    int markerFrames=0;
++    std::string context,lastInput;
++};
++inline State state;
++inline bool capturing(){return state.enabled&&(state.force||state.inputFrame);}
++inline std::string prefix(const char* stage,const char* edge,std::uint64_t call,const char* name){
++    std::ostringstream out;out<<"[rope-trace] stage="<<stage<<" edge="<<edge<<" call="<<call
++        <<" frame="<<state.frame<<" attempt="<<state.currentAttempt<<" native="<<name
++        <<" hash="<<nativeHash(name)<<" "<<state.context;return out.str();
++}
++inline std::uint64_t pre(const char* stage,const char* name,const std::string& args,bool force=false){
++    if(!capturing()&&!(force&&state.enabled))return 0;
++    auto id=++state.sequence;write(prefix(stage,"PRE",id,name)+" args=["+args+"]");return id;
++}
++inline void post(const char* stage,const char* name,std::uint64_t id,const std::string& result){
++    if(id)write(prefix(stage,"POST",id,name)+" "+result);
++}
++inline void note(const char* stage,const char* name,const std::string& fields,bool force=false){
++    if(capturing()||(force&&state.enabled))write(prefix(stage,"STATE",0,name)+" "+fields);
++}
++struct Scope {
++    bool oldForce;std::uint64_t oldAttempt;
++    explicit Scope(bool force=true,std::uint64_t attempt=0):oldForce(state.force),oldAttempt(state.currentAttempt){
++        state.force=state.force||force;if(attempt)state.currentAttempt=attempt;
++    }
++    ~Scope(){state.force=oldForce;state.currentAttempt=oldAttempt;}
++};
++inline void frameStart(bool feature){
++    ++state.frame;bool mouse=feature&&physicalLeftDown();
++    state.inputFrame=feature!=state.lastFeature||(feature&&mouse!=state.lastMouse);
++    if(feature&&mouse&&!state.lastMouse)state.inputAttempt=++state.attemptSerial;
++    state.feature=feature;state.currentAttempt=state.inputAttempt;
++    state.lastFeature=feature;state.lastMouse=mouse;
++}
++inline void shotStarted(){
++    if(!state.inputFrame||!state.lastMouse||state.inputAttempt==state.lastShotAttempt)state.inputAttempt=++state.attemptSerial;
++    state.currentAttempt=state.inputAttempt;state.lastShotAttempt=state.inputAttempt;state.queryAttempt=state.inputAttempt;
++}
++template<class T> void value(std::ostream& out,const T& v){
++    if constexpr(std::is_arithmetic_v<T>||std::is_pointer_v<T>||std::is_null_pointer_v<T>)out<<v;
++    else out<<"("<<v.x<<","<<v.y<<","<<v.z<<")";
++}
++template<class F,class... Args> auto call(const char* stage,const char* name,F fn,Args... args)->std::invoke_result_t<F,Args...>{
++    using Result=std::invoke_result_t<F,Args...>;
++    if(!capturing())return fn(args...);
++    std::ostringstream fields;int index=0;((fields<<(index++?",":""),value(fields,args)),...);(void)index;
++    auto id=pre(stage,name,fields.str());
++    if constexpr(std::is_void_v<Result>){fn(args...);post(stage,name,id,"returned=void");}
++    else {
++        auto result=fn(args...);std::ostringstream output;output<<"result=";value(output,result);
++        if constexpr(sizeof...(Args)==3&&std::is_integral_v<Result>){
++            using Second=std::tuple_element_t<1,std::tuple<Args...>>;
++            if constexpr(std::is_pointer_v<Second>&&std::is_integral_v<std::remove_pointer_t<Second>>){
++                if(std::strcmp(name,"WEAPON::GET_CURRENT_PED_WEAPON")==0&&result){
++                    auto weapon=std::get<1>(std::make_tuple(args...));if(weapon)output<<" weapon="<<*weapon;
++                }
++            }
++        }
++        post(stage,name,id,output.str());return result;
++    }
++}
++template<class F,class... Args> auto callArgs(const char* stage,const char* name,F fn,std::tuple<Args...> args)->std::invoke_result_t<F,Args...>{
++    return std::apply([&](auto... values){return call(stage,name,fn,values...);},args);
++}
++template<class F> bool decision(F fn,std::uint64_t id,bool& armed){
++    bool trigger=fn();post("D02","shot.sample",id,std::string("trigger=")+(trigger?"1":"0")+" armed_after="+(armed?"1":"0"));return trigger;
++}
++}
++#if ENT_ROPE_DIAGNOSTICS
++#define ROPE_TRACE_NATIVE(stage, native, ...) rope_trace::callArgs(stage, #native, native, std::make_tuple(__VA_ARGS__))
++#define ROPE_TRACE_DECISION(expression) rope_trace::decision([&](){return expression;},traceInput,shot.armed)
++
++#else
++#define ROPE_TRACE_NATIVE(stage, native, ...) native(__VA_ARGS__)
++#define ROPE_TRACE_DECISION(expression) (expression)
++#endif
+diff --git a/EnhancedNativeTrainer/src/features/rope_gun_trace_file.h b/EnhancedNativeTrainer/src/features/rope_gun_trace_file.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..9990eef0aba9273de37cb3daa3b837498661ba59
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/rope_gun_trace_file.h
+@@ -0,0 +1,20 @@
++#pragma once
++#include <windows.h>
++#include <string>
++
++namespace rope_trace_file {
++// No CRT stream or destructor is relied upon for persistence. Every completed
++// append has passed WriteFile and FlushFileBuffers before this function returns.
++inline bool append(const std::wstring& path,const std::string& payload,DWORD& error) noexcept {
++    HANDLE file=CreateFileW(path.c_str(),GENERIC_WRITE,FILE_SHARE_READ,nullptr,
++        OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH,nullptr);
++    if(file==INVALID_HANDLE_VALUE){error=GetLastError();return false;}
++    LARGE_INTEGER end{};
++    if(!SetFilePointerEx(file,end,nullptr,FILE_END)){error=GetLastError();CloseHandle(file);return false;}
++    DWORD written=0;BOOL ok=WriteFile(file,payload.data(),static_cast<DWORD>(payload.size()),&written,nullptr);
++    if(!ok||written!=payload.size()){error=ok?ERROR_WRITE_FAULT:GetLastError();CloseHandle(file);return false;}
++    ok=FlushFileBuffers(file);error=ok?ERROR_SUCCESS:GetLastError();
++    if(!CloseHandle(file)&&ok){error=GetLastError();return false;}
++    return ok!=FALSE;
++}
++}
 diff --git a/EnhancedNativeTrainer/src/features/script.cpp b/EnhancedNativeTrainer/src/features/script.cpp
-index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0fd0edf750 100644
+index 08598c62fb90e7d774c40ab0179a5909a5f66816..1e47dc3cea4bc36f0d582acfcc62d45d0f346687 100644
 --- a/EnhancedNativeTrainer/src/features/script.cpp
 +++ b/EnhancedNativeTrainer/src/features/script.cpp
-@@ -1,3 +1,7 @@
+@@ -1,3 +1,8 @@
 +#include "../io/translation.h"
++#include "time_stop.h"
 +#include "rope_gun.h"
 +#include "vehicle_teleport_gun.h"
 +#include "vehicle_seats.h"
  /*
  Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
  http://dev-c.com
-@@ -591,6 +595,7 @@ void update_features(){
+@@ -591,6 +596,7 @@ void update_features(){
  	Player player = PLAYER::PLAYER_ID();
  	Ped playerPed = PLAYER::PLAYER_PED_ID();
  	BOOL bPlayerExists = ENTITY::DOES_ENTITY_EXIST(playerPed);
@@ -3456,15 +3821,16 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	if(NETWORK::NETWORK_IS_GAME_IN_PROGRESS()){
  		if(!onlineWarningShown){
-@@ -603,6 +608,7 @@ void update_features(){
+@@ -603,6 +609,8 @@ void update_features(){
  	else{
  		onlineWarningShown = false;
  	}
 +	update_vehicle_teleport_gun();
++	update_time_stop();
  	/*
  	MISC::TERMINATE_ALL_SCRIPTS_WITH_THIS_NAME("shop_controller");
  
-@@ -896,6 +902,7 @@ void update_features(){
+@@ -896,13 +904,14 @@ void update_features(){
  
  	update_skin_features();
  
@@ -3472,7 +3838,15 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	update_teleport_features();
  
  	update_weapon_interior_feature();
-@@ -929,6 +936,8 @@ void update_features(){
+ 
+ 	check_player_model();
+ 
+-	maintain_bodyguards();
++	if (!time_stop_world_active()) maintain_bodyguards();
+ 
+ 	update_props_pending_dialogs();
+ 
+@@ -929,6 +938,8 @@ void update_features(){
  	update_vehmodmenu_features(bPlayerExists, playerPed);
  
  	update_veh_weapons_features();
@@ -3481,7 +3855,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	update_misc_features(bPlayerExists, playerPed);
  
-@@ -1847,7 +1856,7 @@ bool onconfirm_powerpunch_menu(MenuItem<int> choice)
+@@ -1847,7 +1858,7 @@ bool onconfirm_powerpunch_menu(MenuItem<int> choice)
  }
  
  void process_powerpunch_menu() {
@@ -3490,7 +3864,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1880,7 +1889,7 @@ void process_powerpunch_menu() {
+@@ -1880,7 +1891,7 @@ void process_powerpunch_menu() {
  	toggleItem->toggleValue = &featurePunchFireWeapons;
  	menuItems.push_back(toggleItem);
  
@@ -3499,7 +3873,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.PowerPunchStrength", "Power Punch Strength");
  	listItem->value = PowerPunchIndex;
-@@ -1896,7 +1905,7 @@ void process_powerpunch_menu() {
+@@ -1896,7 +1907,7 @@ void process_powerpunch_menu() {
  }
  
  bool process_player_life_menu(){
@@ -3508,7 +3882,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	std::vector<MenuItem<int> *> menuItems;
  	MenuItem<int> *item;
-@@ -1918,25 +1927,25 @@ bool process_player_life_menu(){
+@@ -1918,25 +1929,25 @@ bool process_player_life_menu(){
  	item->isLeaf = true;
  	menuItems.push_back(item);
  
@@ -3538,7 +3912,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.CharacterAbilityStats", "Character Ability Stats");
  	listItem->value = current_player_stats.value;
-@@ -1946,7 +1955,7 @@ bool process_player_life_menu(){
+@@ -1946,7 +1957,7 @@ bool process_player_life_menu(){
  }
  
  bool maxwantedlevel_menu() {
@@ -3547,7 +3921,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1960,7 +1969,7 @@ bool maxwantedlevel_menu() {
+@@ -1960,7 +1971,7 @@ bool maxwantedlevel_menu() {
  	toggleItem->toggleValue = &featureWantedLevelFrozen;
  	menuItems.push_back(toggleItem);
  
@@ -3556,7 +3930,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.MaxWantedLevel", "Max Wanted Level");
  	listItem->value = wanted_maxpossible_level.value;
-@@ -2006,7 +2015,7 @@ bool maxwantedlevel_menu() {
+@@ -2006,7 +2017,7 @@ bool maxwantedlevel_menu() {
  }
  
  bool mostwanted_menu() {
@@ -3565,7 +3939,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2020,13 +2029,13 @@ bool mostwanted_menu() {
+@@ -2020,13 +2031,13 @@ bool mostwanted_menu() {
  	toggleItem->toggleValue = &featurePlayerMostWanted;
  	menuItems.push_back(toggleItem);
  
@@ -3581,7 +3955,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.WantedStarsIfSeen", "Wanted Stars If Seen");
  	listItem->value = current_player_mostwanted;
-@@ -2042,7 +2051,7 @@ bool mostwanted_menu() {
+@@ -2042,7 +2053,7 @@ bool mostwanted_menu() {
  }
  
  bool player_movement_speed() {
@@ -3590,7 +3964,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2062,19 +2071,19 @@ bool player_movement_speed() {
+@@ -2062,19 +2073,19 @@ bool player_movement_speed() {
  	toggleItem->toggleValue = &featurePlayerFastRun;
  	menuItems.push_back(toggleItem);
  	
@@ -3613,7 +3987,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.RunningSpeed", "Running Speed:");
  	listItem->value = current_player_movement.value; 
-@@ -2091,7 +2100,7 @@ bool player_movement_speed() {
+@@ -2091,7 +2102,7 @@ bool player_movement_speed() {
  }
  
  bool process_ragdoll_menu() {
@@ -3622,7 +3996,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2099,7 +2108,7 @@ bool process_ragdoll_menu() {
+@@ -2099,7 +2110,7 @@ bool process_ragdoll_menu() {
  
  	int i = 0;
  
@@ -3631,7 +4005,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.NoRagdoll", "No Ragdoll");
  	listItem->value = current_no_ragdoll.value;
-@@ -2111,25 +2120,25 @@ bool process_ragdoll_menu() {
+@@ -2111,25 +2122,25 @@ bool process_ragdoll_menu() {
  	toggleItem->toggleValue = &featureRagdollIfInjured;
  	menuItems.push_back(toggleItem);
  
@@ -3661,7 +4035,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.ShakeCameraIfInjured", "Shake Camera If Injured");
  	listItem->value = feature_shake_injured.value;
-@@ -2139,7 +2148,7 @@ bool process_ragdoll_menu() {
+@@ -2139,7 +2150,7 @@ bool process_ragdoll_menu() {
  }
  
  bool process_player_prison_menu(){
@@ -3670,7 +4044,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2147,7 +2156,7 @@ bool process_player_prison_menu(){
+@@ -2147,7 +2158,7 @@ bool process_player_prison_menu(){
  
  	int i = 0;
  
@@ -3679,7 +4053,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.PlayerImprisonedIf", "Player Imprisoned If");
  	listItem->value = current_player_prison;
-@@ -2159,13 +2168,13 @@ bool process_player_prison_menu(){
+@@ -2159,13 +2170,13 @@ bool process_player_prison_menu(){
  	listItem->value = current_player_escapemoney;
  	menuItems.push_back(listItem);
  
@@ -3695,7 +4069,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.TimeToDischarge", "Time To Discharge");
  	listItem->value = current_player_discharge;
-@@ -2199,7 +2208,7 @@ bool process_player_prison_menu(){
+@@ -2199,7 +2210,7 @@ bool process_player_prison_menu(){
  }
  
  bool process_player_forceshield_menu() {
@@ -3704,7 +4078,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	std::vector<MenuItem<int> *> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -2213,7 +2222,7 @@ bool process_player_forceshield_menu() {
+@@ -2213,7 +2224,7 @@ bool process_player_forceshield_menu() {
  	item->isLeaf = false;
  	menuItems.push_back(item);
  
@@ -3713,7 +4087,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	listItem->wrap = false;
  	listItem->caption = tr("MainMenu.PlayerForceShield", "Player Force Shield");
  	listItem->value = current_player_forceshieldN;
-@@ -2288,53 +2297,53 @@ bool onconfirm_player_menu(MenuItem<int> choice){
+@@ -2288,53 +2299,53 @@ bool onconfirm_player_menu(MenuItem<int> choice){
  void process_player_menu(){
  	const int lineCount = 29;
  
@@ -3795,31 +4169,42 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	};
  
  	draw_menu_from_struct_def(lines, lineCount, &activeLineIndexPlayer, caption, onconfirm_player_menu);
-@@ -2494,6 +2503,7 @@ void process_main_menu(){
+@@ -2494,6 +2505,8 @@ void process_main_menu(){
  }
  
  void reset_globals(){
++	reset_time_stop();
 +	reset_rope_gun();
  	reset_skin_globals();
  
  	reset_vehicle_globals();
-@@ -2772,6 +2782,7 @@ void ScriptMain(){
+@@ -2772,6 +2785,8 @@ void ScriptMain(){
  
  		main();
  
 +		clear_rope_gun("script-main-ended");
++		clear_time_stop("script-main-ended");
  		write_text_to_log_file("ScriptMain ended");
  
  		#ifdef _DEBUG
-@@ -2783,6 +2794,7 @@ void ScriptMain(){
+@@ -2783,6 +2798,8 @@ void ScriptMain(){
  }
  
  void ScriptTidyUp(){
++	clear_time_stop("script-tidy-up");
 +	clear_rope_gun("script-tidy-up");
  	#ifdef _DEBUG
  	__try{
  		#endif
-@@ -2941,6 +2953,7 @@ std::vector<StringPairSettingDBRow> get_generic_settings(){
+@@ -2926,6 +2943,7 @@ std::vector<FeatureEnabledLocalDefinition> get_feature_enablements(){
+ std::vector<StringPairSettingDBRow> get_generic_settings(){
+ 	std::vector<StringPairSettingDBRow> settings;
+ 	add_time_generic_settings(&settings);
++	add_time_stop_settings(&settings);
+ 	add_world_generic_settings(&settings);
+ 	add_vehicle_generic_settings(&settings);
+ 	add_vehmodmenu_generic_settings(&settings);
+@@ -2941,6 +2959,7 @@ std::vector<StringPairSettingDBRow> get_generic_settings(){
  	add_hotkey_generic_settings(&settings);
  	add_props_generic_settings(&settings);
  	add_weapons_generic_settings(&settings);
@@ -3827,7 +4212,15 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  	add_areaeffect_generic_settings(&settings);
  
  	if(AIMBOT_INCLUDED){
-@@ -3044,6 +3057,7 @@ void handle_generic_settings(std::vector<StringPairSettingDBRow> settings){
+@@ -3024,6 +3043,7 @@ void handle_generic_settings(std::vector<StringPairSettingDBRow> settings){
+ 	//pass to anyone else, vehicles, weapons etc
+ 
+ 	handle_generic_settings_time(&settings);
++	load_time_stop_settings(&settings);
+ 
+ 	handle_generic_settings_teleportation(&settings);
+ 
+@@ -3044,6 +3064,7 @@ void handle_generic_settings(std::vector<StringPairSettingDBRow> settings){
  	handle_generic_settings_props(&settings);
  
  	handle_generic_settings_weapons(&settings);
@@ -3835,7 +4228,7 @@ index 08598c62fb90e7d774c40ab0179a5909a5f66816..f826f099e614edefc5bfe097c2e48d0f
  
  	handle_generic_settings_areaeffect(&settings);
  
-@@ -3090,6 +3104,7 @@ void load_settings(){
+@@ -3090,6 +3111,7 @@ void load_settings(){
  	write_text_to_log_file("Got generic pairs");
  
  	database->load_feature_enabled_pairs(get_feature_enablements());
@@ -4074,16 +4467,17 @@ index 7d2e45afcb102ee8b5b0f1622ea1e9cff18c7f89..fc2c7673dac425a0ad42533c8d286d7b
  		for (std::vector<SavedSkinDBRow*>::iterator it = savedSkins.begin(); it != savedSkins.end(); ++it)
  		{
 diff --git a/EnhancedNativeTrainer/src/features/teleportation.cpp b/EnhancedNativeTrainer/src/features/teleportation.cpp
-index 908363bcef3a592e33cf696398abbd20efe643c6..04725b7bd96b132c41e1b9169c3397a3ee42c450 100644
+index 908363bcef3a592e33cf696398abbd20efe643c6..a5d37e4e90a543e3764a733f8012dc1558459b4a 100644
 --- a/EnhancedNativeTrainer/src/features/teleportation.cpp
 +++ b/EnhancedNativeTrainer/src/features/teleportation.cpp
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,6 @@
 +#include "../io/translation.h"
++#include "time_stop.h"
 +#include "bodyguard_drive.h"
  /*
  Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
  http://dev-c.com
-@@ -1066,7 +1068,7 @@ bool onconfirm_3dmarker_menu(MenuItem<int> choice)
+@@ -1066,7 +1069,7 @@ bool onconfirm_3dmarker_menu(MenuItem<int> choice)
  }
  
  void set_3d_marker(){
@@ -4092,7 +4486,7 @@ index 908363bcef3a592e33cf696398abbd20efe643c6..04725b7bd96b132c41e1b9169c3397a3
  
  	std::vector<MenuItem<int>*> menuItems;
  	SelectFromListMenuItem *listItem;
-@@ -1108,7 +1110,7 @@ bool onconfirm_chauffeur_menu(MenuItem<int> choice)
+@@ -1108,7 +1111,7 @@ bool onconfirm_chauffeur_menu(MenuItem<int> choice)
  }
  
  void getTelChauffeurIndex(){
@@ -4101,7 +4495,7 @@ index 908363bcef3a592e33cf696398abbd20efe643c6..04725b7bd96b132c41e1b9169c3397a3
  
  	std::vector<MenuItem<int>*> menuItems;
  	MenuItem<int> *item;
-@@ -1141,7 +1143,7 @@ void getTelChauffeurIndex(){
+@@ -1141,7 +1144,7 @@ void getTelChauffeurIndex(){
  	listItem->value = TelChauffeur_altitude_Index;
  	menuItems.push_back(listItem);
  
@@ -4110,7 +4504,7 @@ index 908363bcef3a592e33cf696398abbd20efe643c6..04725b7bd96b132c41e1b9169c3397a3
  	listItem->wrap = false;
  	listItem->caption = tr("TeleportMenu.DrivingStyle", "Driving Style");
  	listItem->value = TelChauffeur_drivingstyles_Index;
-@@ -1445,7 +1447,7 @@ bool process_teleport_menu(int categoryIndex){
+@@ -1445,7 +1448,7 @@ bool process_teleport_menu(int categoryIndex){
  			menuItems.push_back(item);
  		}
  
@@ -4119,7 +4513,7 @@ index 908363bcef3a592e33cf696398abbd20efe643c6..04725b7bd96b132c41e1b9169c3397a3
  		return result;
  	}
  	else{
-@@ -1453,12 +1455,12 @@ bool process_teleport_menu(int categoryIndex){
+@@ -1453,12 +1456,12 @@ bool process_teleport_menu(int categoryIndex){
  
  		for (int i = 0; i < VOV_LOCATIONS[categoryIndex].size(); i++){
  			MenuItem<int> *item = new MenuItem<int>();
@@ -4134,15 +4528,15 @@ index 908363bcef3a592e33cf696398abbd20efe643c6..04725b7bd96b132c41e1b9169c3397a3
  	}
  }
  
-@@ -1659,6 +1661,7 @@ void update_teleport_features(){
+@@ -1659,6 +1662,7 @@ void update_teleport_features(){
  		altitude_reached = false;
  	}
  
-+	if (!bodyguard_drive_conflicts(driver_to_marker_pilot, curr_veh)) {
++	if (!time_stop_world_active() && !bodyguard_drive_conflicts(driver_to_marker_pilot, curr_veh)) {
  	if (!PED::IS_PED_IN_ANY_VEHICLE(driver_to_marker_pilot, false)) {
  		TASK::TASK_SMART_FLEE_PED(driver_to_marker_pilot, PLAYER::PLAYER_PED_ID(), 1000, -1, true, true);
  		ENTITY::SET_PED_AS_NO_LONGER_NEEDED(&driver_to_marker_pilot);
-@@ -1678,6 +1681,8 @@ void update_teleport_features(){
+@@ -1678,6 +1682,8 @@ void update_teleport_features(){
  		TASK::TASK_SMART_FLEE_PED(driver_to_marker_pilot, PLAYER::PLAYER_PED_ID(), 1000, -1, true, true);
  	}
  
@@ -4152,15 +4546,16 @@ index 908363bcef3a592e33cf696398abbd20efe643c6..04725b7bd96b132c41e1b9169c3397a3
  	if (featureTeleportAutomatically) {
  		Vector3 coords;
 diff --git a/EnhancedNativeTrainer/src/features/time.cpp b/EnhancedNativeTrainer/src/features/time.cpp
-index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1efb0f6617 100644
+index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701ee13284a4 100644
 --- a/EnhancedNativeTrainer/src/features/time.cpp
 +++ b/EnhancedNativeTrainer/src/features/time.cpp
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +#include "../io/translation.h"
++#include "time_stop.h"
  /*
  Some of this code began its life as a part of GTA V SCRIPT HOOK SDK.
  http://dev-c.com
-@@ -149,18 +150,18 @@ bool onconfirm_time_set_menu(MenuItem<int> choice){
+@@ -149,18 +151,18 @@ bool onconfirm_time_set_menu(MenuItem<int> choice){
  
  void onconfirm_time_flow_rate(MenuItem<int> choice) {
  	if (timeFlowRateLocked = !timeFlowRateLocked) {
@@ -4182,7 +4577,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  }
  
  void onchange_time_flow_rate_callback(int value, SelectFromListMenuItem *source) {
-@@ -227,13 +228,13 @@ void all_time_flow_rate() {
+@@ -227,13 +229,13 @@ void all_time_flow_rate() {
  		togItem->toggleValueUpdated = NULL;
  		menuItems.push_back(togItem);
  
@@ -4198,7 +4593,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  		listItem->wrap = false;
  		listItem->caption = tr("TimeMenu.GameSpeedWhileAiming", "Game Speed While Aiming");
  		listItem->value = timeSpeedIndexWhileAiming;
-@@ -246,7 +247,7 @@ void all_time_flow_rate() {
+@@ -246,7 +248,7 @@ void all_time_flow_rate() {
  		togItem->toggleValueUpdated = NULL;
  		menuItems.push_back(togItem);
  
@@ -4207,7 +4602,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  		listItem->caption = tr("TimeMenu.TimeFlowRate", "Time Flow Rate");
  		listItem->value = timeFlowRateIndex.value;
  		listItem->wrap = false;
-@@ -273,7 +274,7 @@ void all_time_flow_rate() {
+@@ -273,7 +275,7 @@ void all_time_flow_rate() {
  		togItem->toggleValueUpdated = NULL;
  		menuItems.push_back(togItem);
  
@@ -4216,7 +4611,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  	}
  	while (requireRefreshOfTime);
  }
-@@ -330,7 +331,7 @@ void process_time_set_menu(){
+@@ -330,7 +332,7 @@ void process_time_set_menu(){
  	item->isLeaf = true;
  	menuItems.push_back(item);
  
@@ -4225,16 +4620,31 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  }
  
  bool onconfirm_time_menu(MenuItem<int> choice){
-@@ -370,7 +371,7 @@ bool onconfirm_time_menu(MenuItem<int> choice){
+@@ -369,8 +371,10 @@ bool onconfirm_time_menu(MenuItem<int> choice){
+ 	return false;
  }
  
++void onconfirm_time_stop_item(MenuItem<int>) { process_time_stop_menu(); }
++
  void process_time_menu(){
 -	const std::string caption = "Time Options";
 +	const std::string caption = tr("MenuText.N0755.C01", "Time Options");
  
  	std::vector<MenuItem<int>*> menuItems;
  
-@@ -509,7 +510,7 @@ void movetime_day_forward(){
+@@ -436,6 +440,11 @@ void process_time_menu(){
+ 	item->isLeaf = false;
+ 	menuItems.insert(menuItems.end(), item);
+ 
++    item = new MenuItem<int>();
++    item->caption = tr("TimeStop.Label", "Time Stop (ZaWarudo behavior)");
++    item->isLeaf = false;
++    item->onConfirmFunction = onconfirm_time_stop_item;
++    menuItems.push_back(item);
+ 	draw_generic_menu<int>(menuItems, &activeLineIndexTime, caption, onconfirm_time_menu, nullptr, nullptr, nullptr);
+ }
+ 
+@@ -509,7 +518,7 @@ void movetime_day_forward(){
  	CLOCK::SET_CLOCK_TIME(gameHour, gameMins, 0);
  
  	std::ostringstream ss;
@@ -4243,7 +4653,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  	ss << std::setfill('0') << std::setw(2) << CLOCK::GET_CLOCK_DAY_OF_MONTH();
  	ss << ".";
  	ss << std::setfill('0') << std::setw(2) << CLOCK::GET_CLOCK_MONTH();
-@@ -563,7 +564,7 @@ void movetime_day_backward(){
+@@ -563,7 +572,7 @@ void movetime_day_backward(){
  	CLOCK::SET_CLOCK_TIME(gameHour, gameMins, 0);
  
  	std::ostringstream ss;
@@ -4252,7 +4662,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  	ss << std::setfill('0') << std::setw(2) << calDay;
  	ss << ".";
  	ss << std::setfill('0') << std::setw(2) << calMon;
-@@ -612,7 +613,7 @@ void set_date() {
+@@ -612,7 +621,7 @@ void set_date() {
  	}
  
  	std::ostringstream ss;
@@ -4261,7 +4671,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  	ss << std::setfill('0') << std::setw(2) << tmp_Day;
  	ss << ".";
  	ss << std::setfill('0') << std::setw(2) << tmp_Mon;
-@@ -749,19 +750,19 @@ std::string get_day_of_game_week(){
+@@ -749,19 +758,19 @@ std::string get_day_of_game_week(){
  	int day = CLOCK::GET_CLOCK_DAY_OF_WEEK();
  	switch(day){
  		case 0:
@@ -4288,7 +4698,15 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  	}
  	return std::string();
  }
-@@ -998,27 +999,27 @@ void update_time_features(Player player){
+@@ -788,6 +797,7 @@ void add_time_generic_settings(std::vector<StringPairSettingDBRow>* results){
+ }
+ 
+ void update_time_features(Player player){
++	if (time_stop_world_active()) { BUILTIN::SETTIMERA(0); return; }
+ 	// time sync
+ 	if(featureTimeSynced){
+ 		if(timeFlowRateIndex.value != DEFAULT_TIME_FLOW_RATE){
+@@ -998,27 +1008,27 @@ void update_time_features(Player player){
  		char year_to_show_char_modifiable[10];
  		sprintf(day_to_show_char_modifiable, "%d", calDay);
  		sprintf(year_to_show_char_modifiable, "%d", calYear);
@@ -4337,7 +4755,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  
  		// day of the week
  		HUD::SET_TEXT_FONT(4);
-@@ -1029,7 +1030,7 @@ void update_time_features(Player player){
+@@ -1029,7 +1039,7 @@ void update_time_features(Player player){
  		HUD::SET_TEXT_DROPSHADOW(10, 10, 10, 10, 100);
  		HUD::SET_TEXT_OUTLINE();
  		HUD::BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
@@ -4346,7 +4764,7 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.003, 0.210, 0);
  		// day of the month
  		HUD::SET_TEXT_FONT(4);
-@@ -1052,7 +1053,7 @@ void update_time_features(Player player){
+@@ -1052,7 +1062,7 @@ void update_time_features(Player player){
  		HUD::SET_TEXT_DROPSHADOW(10, 10, 10, 10, 100);
  		HUD::SET_TEXT_OUTLINE();
  		HUD::BEGIN_TEXT_COMMAND_DISPLAY_TEXT("STRING");
@@ -4355,6 +4773,1264 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..d22b20ad048aeb34f677fe3eb3410b1e
  		HUD::END_TEXT_COMMAND_DISPLAY_TEXT(0.003, 0.250, 0);
  		// year of the century
  		HUD::SET_TEXT_FONT(4);
+@@ -1108,3 +1118,11 @@ void update_time_features(Player player){
+ 	}
+ 
+ } // end of update_time_features
++
++void restore_time_stop_clock(){
++    timeFlowRateIndex.changed = true;
++    timeSinceAimingBegan = 0;
++    BUILTIN::SETTIMERA(0);
++    CLOCK::PAUSE_CLOCK(timeFlowRateIndex.value != DEFAULT_TIME_FLOW_RATE);
++    MISC::SET_TIME_SCALE(TIME_SPEED_VALUES.at(timeSpeedIndex));
++}
+diff --git a/EnhancedNativeTrainer/src/features/time_stop.cpp b/EnhancedNativeTrainer/src/features/time_stop.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a790a69a7
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/time_stop.cpp
+@@ -0,0 +1,519 @@
++#include "time_stop.h"
++#include "time_stop_memory.h"
++#include "vehicle_ride_state.h"
++#include "vehicle_seats.h"
++#include "vehicle_teleport_gun.h"
++#include "bodyguard_drive.h"
++#include "rope_gun.h"
++#include "airbrake.h"
++#include "propplacement.h"
++#include "time.h"
++#include "script.h"
++#include "../io/config_io.h"
++#include "../io/keyboard.h"
++#include "../io/controller.h"
++#include "../io/translation.h"
++#include "../debug/debuglog.h"
++#include <windows.h>
++#include <algorithm>
++#include <cmath>
++#include <map>
++#include <sstream>
++#include <string>
++#include <fstream>
++#ifdef min
++#undef min
++#endif
++#ifdef max
++#undef max
++#endif
++
++extern int functionIDs[9];
++extern bool featureGravityGun;
++extern ChangeTrackedValue<int> timeFlowRateIndex;
++extern bool featureTimeSynced;
++
++namespace time_stop_runtime {
++using namespace time_stop;
++constexpr int AnimationPoolFlag=292; // Same native flag as V1.3; see compatibility note.
++constexpr int BlockingEventsFlag=17,NoCriticalHitsFlag=2,KeepTasksFlag=16;
++constexpr const char* KeyNames[]={"time_stop_toggle","time_stop_target","time_stop_vehicle"};
++constexpr const char* ControllerNames[]={"KEY_TIME_STOP_TOGGLE","KEY_TIME_STOP_TARGET","KEY_TIME_STOP_VEHICLE"};
++constexpr const char* HotkeyNames[]={"hotkey_1","hotkey_2","hotkey_3","hotkey_4","hotkey_5","hotkey_6","hotkey_7","hotkey_8","hotkey_9"};
++constexpr int ActionBase=174;
++bool focused(){DWORD process=0;HWND window=GetForegroundWindow();return window&&GetWindowThreadProcessId(window,&process)&&process==GetCurrentProcessId();}
++Tick now(){return static_cast<Tick>(MISC::GET_GAME_TIMER());}
++Vec vec(Vector3 p){return {p.x,p.y,p.z};}
++bool keyHeld(int action){
++    if(!get_config())return false;
++    bool held=IsKeyDown(std::string(KeyNames[action]));
++    auto bind=controller_binds.find(ControllerNames[action]);
++    if(bind!=controller_binds.end()&&bind->second.primary!=CONTROLLER_BUTTON_NONE){
++        auto down=[&](int slot){return is_bind_pressed(ControllerNames[action],slot)||is_bind_disabled_pressed(ControllerNames[action],slot);};
++        held=held||(down(1)&&(bind->second.secondary==CONTROLLER_BUTTON_NONE||down(2)));
++    }
++    for(int i=0;i<9;++i)if(functionIDs[i]==ActionBase+action)held=held||IsKeyDown(std::string(HotkeyNames[i]));
++    return held;
++}
++std::uint64_t keySignature(){
++    if(!get_config())return 0;
++    std::uint64_t value=1469598103934665603ULL;
++    auto mix=[&](std::uint64_t v){value=(value^v)*1099511628211ULL;};
++    for(auto name:KeyNames){auto k=get_config()->get_key_config()->get_key(name);if(k){mix(k->keyCode);mix(k->modCtrl);mix(k->modAlt);mix(k->modShift);}}
++    for(int i=0;i<9;++i){mix(functionIDs[i]);auto k=get_config()->get_key_config()->get_key(HotkeyNames[i]);if(k){mix(k->keyCode);mix(k->modCtrl);mix(k->modAlt);mix(k->modShift);}}
++    for(auto name:ControllerNames){auto i=controller_binds.find(name);if(i!=controller_binds.end()){mix(i->second.primary);mix(i->second.secondary);}}
++    return value;
++}
++
++// Sparse state transitions only. Unlike the optional per-frame ENT debug log,
++// this remains available in Release without enabling rope/native trace output.
++void writeTimeStopStatus(const std::string& text){
++    const auto directory=GetCurrentModulePath()+"Enhanced Native Trainer";
++    CreateDirectoryA(directory.c_str(),nullptr);
++    std::ofstream out(directory+"\\time-stop-status.log",std::ios::app);
++    out<<text<<std::endl;
++}
++
++class NativeHost : public Host {
++    std::vector<Identity> cached;
++    Tick scanned=0;
++    bool haveScan=false,environmentOwned=false,mobilityOwned=false;
++    bool readerReported=false;
++    float wind=0,ocean=0;
++    int hour=0,minute=0,second=0,ownTimecycle=-1;
++    std::map<std::string,Tick> messages;
++    std::set<std::uintptr_t> playerItems;
++public:
++    FrozenReader reader;
++    Context latest;
++    Context context() override {
++        Context c;c.player=PLAYER::PLAYER_PED_ID();
++        c.safe=c.player&&ENTITY::DOES_ENTITY_EXIST(c.player)&&!PED::IS_PED_DEAD_OR_DYING(c.player,TRUE)&&
++            !NETWORK::NETWORK_IS_GAME_IN_PROGRESS()&&!STREAMING::IS_PLAYER_SWITCH_IN_PROGRESS()&&!CUTSCENE::IS_CUTSCENE_ACTIVE();
++        if(c.safe){
++            c.playerAddress=reader.address(c.player);
++            auto ride=vehicle_ride::resolve(c.player);if(ride.state==vehicle_ride::State::Seated)c.vehicle=ride.vehicle;
++        }
++        c.blocked=is_in_airbrake_mode()||is_in_prop_placement_mode()||featureGravityGun||featureRopeGun||vehicle_seat_change_busy()||vehicle_teleport_gun_busy();
++        if(c.playerAddress!=latest.playerAddress)playerItems.clear();
++        if(c.safe){auto held=WEAPON::GET_CURRENT_PED_WEAPON_ENTITY_INDEX(c.player,0);if(held)playerItems.insert(reader.address(held));}
++        latest=c;return c;
++    }
++    Probe probe() override{
++        auto result=reader.poll(latest.player,now());
++        if(result==Probe::Pending)readerReported=false;
++        else if(!readerReported){readerReported=true;event(result==Probe::Ready?"reader-ready":"reader-rejected");}
++        return result;
++    }
++    Tick frameNumber()const override{return static_cast<Tick>(MISC::GET_FRAME_COUNT());}
++    Identity identity(Entity e,Kind hint=Kind::Object){
++        Identity id;if(!e||!ENTITY::DOES_ENTITY_EXIST(e))return id;
++        int type=ENTITY::GET_ENTITY_TYPE(e);if(type<1||type>3)return id;
++        id.handle=e;id.model=ENTITY::GET_ENTITY_MODEL(e);id.address=reader.address(e);
++        id.kind=hint==Kind::Projectile?hint:static_cast<Kind>(type);return id;
++    }
++    bool same(const Identity& id) override {
++        return id.handle&&ENTITY::DOES_ENTITY_EXIST(id.handle)&&reader.address(id.handle)==id.address&&
++            ENTITY::GET_ENTITY_MODEL(id.handle)==id.model&&
++            ENTITY::GET_ENTITY_TYPE(id.handle)==(id.kind==Kind::Projectile?3:static_cast<int>(id.kind));
++    }
++    std::vector<Identity> entities() override {
++        Tick t=now();if(haveScan&&static_cast<Tick>(t-scanned)<100)return cached;
++        haveScan=true;scanned=t;cached.clear();
++        using Enumerate=int(*)(int*,int);
++        const Enumerate calls[]={worldGetAllPeds,worldGetAllVehicles,worldGetAllObjects};
++        for(auto enumerate:calls){
++            std::vector<int> handles(1024);int count=0;
++            for(;;){count=enumerate(handles.data(),static_cast<int>(handles.size()));if(count<static_cast<int>(handles.size())||handles.size()>=16384)break;handles.resize(handles.size()*2);}
++            if(count==static_cast<int>(handles.size()))event("pool-truncated");
++            count=std::max(0,std::min(count,static_cast<int>(handles.size())));
++            for(int i=0;i<count;++i){auto id=identity(handles[i]);if(id.address)cached.push_back(id);}
++        }
++        // The SDK has no complete projectile enumerator. Native queries below
++        // recover recognized projectiles; never pretend the object pool is one.
++        const char* weapons[]={"WEAPON_RPG","WEAPON_HOMINGLAUNCHER","WEAPON_GRENADELAUNCHER","WEAPON_GRENADE","WEAPON_STICKYBOMB","WEAPON_MOLOTOV","WEAPON_FLAREGUN"};
++        for(auto weapon:weapons){
++            Vector3 at{};Object e=0;
++            if(MISC::GET_PROJECTILE_OF_PROJECTILE_TYPE_WITHIN_DISTANCE(latest.player,MISC::GET_HASH_KEY(weapon),6000.0f,&at,&e,FALSE)){
++                auto id=identity(e,Kind::Projectile);if(id.address){
++                    auto found=std::find_if(cached.begin(),cached.end(),[&](const Identity& x){return x.handle==e;});
++                    if(found==cached.end())cached.push_back(id);else *found=id;
++                }
++            }
++            Object own=0;
++            if(MISC::GET_PROJECTILE_OF_PROJECTILE_TYPE_WITHIN_DISTANCE(latest.player,MISC::GET_HASH_KEY(weapon),6000.0f,&at,&own,TRUE)){
++                auto id=identity(own,Kind::Projectile);id.playerOwned=true;
++                if(id.address){
++                    auto found=std::find_if(cached.begin(),cached.end(),[&](const Identity& x){return x.handle==own;});
++                    if(found==cached.end())cached.push_back(id);else *found=id;
++                }
++            }
++        }
++        return cached;
++    }
++    std::vector<Identity> group(int target) override {
++        std::vector<Identity> ids;auto id=identity(target);if(!id.address)return ids;
++        if(id.kind==Kind::Ped&&PED::IS_PED_IN_ANY_VEHICLE(target,FALSE)){
++            Vehicle v=PED::GET_VEHICLE_PED_IS_IN(target,FALSE);if(v)return group(v);
++        }
++        ids.push_back(id);
++        if(id.kind==Kind::Vehicle){
++            int seats=std::min(64,VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(id.model));
++            for(int seat=-1;seat<seats-1;++seat){auto p=identity(VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,seat,FALSE));if(p.address)ids.push_back(p);}
++            Vehicle trailer=0;if(VEHICLE::GET_VEHICLE_TRAILER_VEHICLE(target,&trailer)){auto t=identity(trailer);if(t.address)ids.push_back(t);}
++        }
++        return ids;
++    }
++    bool eligible(const Identity& id,const Settings& s,bool world) override {
++        if(id.handle==latest.player)return false;
++        if(!same(id))return false;
++        // V1.3 relinquishes attached props; moving their coordinates would pull
++        // the parent or fight a held-item/attachment script.
++        if(id.kind==Kind::Object&&ENTITY::IS_ENTITY_ATTACHED(id.handle))return false;
++        if(vehicle_seat_change_reserves(id.handle)||vehicle_teleport_gun_reserves(id.handle))return false;
++        if(id.kind==Kind::Vehicle&&(vehicle_seat_change_in_vehicle(id.handle)||vehicle_teleport_gun_in_vehicle(id.handle)))return false;
++        if(!world&&(bodyguard_drive_controls(id.handle)||bodyguard_drive_owns_vehicle(id.handle)))return false;
++        if(id.kind==Kind::Ped){
++            if(PED::IS_PED_A_PLAYER(id.handle))return false;
++            if(s.excludeGroupMembers&&PED::IS_PED_GROUP_MEMBER(id.handle,PLAYER::GET_PLAYER_GROUP(PLAYER::PLAYER_ID())))return false;
++            if(!s.freezePlayerVehicle&&latest.vehicle&&PED::IS_PED_SITTING_IN_VEHICLE(id.handle,latest.vehicle))return false;
++        }
++        if(!s.freezePlayerVehicle&&id.handle==latest.vehicle)return false;
++        if(!s.freezePlayerThrownItems&&(id.kind==Kind::Object||id.kind==Kind::Projectile)){
++            if(ENTITY::IS_ENTITY_ATTACHED_TO_ENTITY(id.handle,latest.player)){playerItems.insert(id.address);return false;}
++            if(playerItems.count(id.address)||id.playerOwned)return false;
++        }
++        return true;
++    }
++    bool snapshot(const Identity& id,Snapshot& s) override {
++        if(!same(id))return false;
++        if(!reader.frozen(id.handle,s.wasFrozen)){event("snapshot-reader-failed",id.handle);return false;}
++        s.position=vec(ENTITY::GET_ENTITY_COORDS(id.handle,TRUE));s.velocity=vec(ENTITY::GET_ENTITY_VELOCITY(id.handle));s.angular=vec(ENTITY::GET_ENTITY_ROTATION_VELOCITY(id.handle));
++        ENTITY::GET_ENTITY_QUATERNION(id.handle,&s.quaternion[0],&s.quaternion[1],&s.quaternion[2],&s.quaternion[3]);
++        for(float q:s.quaternion)if(!std::isfinite(q))return false;
++        s.health=ENTITY::GET_ENTITY_HEALTH(id.handle);s.maxHealth=ENTITY::GET_ENTITY_MAX_HEALTH(id.handle);
++        if(id.kind==Kind::Ped){
++            s.pedAlive=!PED::IS_PED_DEAD_OR_DYING(id.handle,TRUE);s.canRagdoll=PED::CAN_PED_RAGDOLL(id.handle);
++            s.animationFlag=PED::GET_PED_CONFIG_FLAG(id.handle,AnimationPoolFlag,TRUE);
++            s.blockingEvents=PED::GET_PED_CONFIG_FLAG(id.handle,BlockingEventsFlag,TRUE);
++            s.noCriticalHits=PED::GET_PED_CONFIG_FLAG(id.handle,NoCriticalHitsFlag,TRUE);
++            s.keepTasks=PED::GET_PED_CONFIG_FLAG(id.handle,KeepTasksFlag,TRUE);
++            s.pedWasInVehicle=PED::IS_PED_IN_ANY_VEHICLE(id.handle,FALSE)!=FALSE;
++            s.armour=PED::GET_PED_ARMOUR(id.handle);
++        }else if(id.kind==Kind::Vehicle){
++            s.vehicleTrain=VEHICLE::IS_THIS_MODEL_A_TRAIN(id.model);s.vehicleHeli=VEHICLE::IS_THIS_MODEL_A_HELI(id.model);
++            s.engineHealth=VEHICLE::GET_VEHICLE_ENGINE_HEALTH(id.handle);s.bodyHealth=VEHICLE::GET_VEHICLE_BODY_HEALTH(id.handle);s.tankHealth=VEHICLE::GET_VEHICLE_PETROL_TANK_HEALTH(id.handle);
++            if(!std::isfinite(s.engineHealth)||!std::isfinite(s.bodyHealth)||!std::isfinite(s.tankHealth))return false;
++            // Runtime code may differ from its disk image. Only the admitted
++            // version + successful native probe + unique Enhanced instruction
++            // match + bounded float read can enable this optional field.
++            s.rotorKnown=s.vehicleHeli&&reader.rotorSpeed(id.handle,s.rotorSpeed);
++            if(s.vehicleHeli&&!s.rotorKnown)event("rotor-reader-unavailable",id.handle);
++        }
++        return true;
++    }
++    bool freeze(Snapshot& s) override {
++        const auto e=s.id.handle;
++        // External pre-frozen entities keep all their original flags and momentum.
++        if(s.wasFrozen)return true;
++        if(!s.pedWasInVehicle){
++            s.positionOwned=true;ENTITY::FREEZE_ENTITY_POSITION(e,TRUE);
++            ENTITY::SET_ENTITY_VELOCITY(e,0,0,0);ENTITY::SET_ENTITY_ANGULAR_VELOCITY(e,0,0,0);
++        }
++        if(s.id.kind==Kind::Ped&&s.pedAlive){
++            if(s.options.freezeAnimations){
++                s.animationsOwned=true;
++                if(!s.pedWasInVehicle)PED::SET_PED_CONFIG_FLAG(e,AnimationPoolFlag,TRUE);
++                PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS(e,TRUE);
++                PED::SET_PED_KEEP_TASK(e,TRUE);
++                PED::SET_PED_SHOOT_RATE(e,0);
++                PED::SET_PED_MOVE_RATE_OVERRIDE(e,0.0f);
++                PED::SET_PED_CAN_RAGDOLL(e,FALSE);
++            }
++            if(s.options.delayedDamage&&s.health>0&&s.maxHealth>0&&s.maxHealth<45000){
++                s.bufferMaxHealth=std::min(65000,std::max(s.maxHealth,s.health)+20000);
++                s.bufferHealth=s.bufferMaxHealth;
++                s.damageOwned=true;
++                PED::SET_PED_MAX_HEALTH(e,s.bufferMaxHealth);
++                ENTITY::SET_ENTITY_HEALTH(e,s.bufferHealth,0,0);
++                PED::SET_PED_SUFFERS_CRITICAL_HITS(e,FALSE);
++            }
++        }
++        if(s.vehicleTrain){VEHICLE::SET_TRAIN_CRUISE_SPEED(e,0);VEHICLE::SET_TRAIN_SPEED(e,0);}
++        if(s.vehicleHeli&&s.rotorKnown)VEHICLE::SET_HELI_BLADES_SPEED(e,0);
++        if(s.id.kind==Kind::Vehicle&&s.options.delayedDamage&&s.health>0&&s.engineHealth>0&&s.bodyHealth>0&&s.tankHealth>=0){
++            s.vehicleDamageOwned=true;
++            VEHICLE::SET_VEHICLE_ENGINE_HEALTH(e,std::max(s.engineHealth,1000.0f)+20000.0f);
++            VEHICLE::SET_VEHICLE_BODY_HEALTH(e,std::max(s.bodyHealth,1000.0f)+20000.0f);
++            VEHICLE::SET_VEHICLE_PETROL_TANK_HEALTH(e,std::max(s.tankHealth,1000.0f)+20000.0f);
++            s.engineBuffer=VEHICLE::GET_VEHICLE_ENGINE_HEALTH(e);s.bodyBuffer=VEHICLE::GET_VEHICLE_BODY_HEALTH(e);s.tankBuffer=VEHICLE::GET_VEHICLE_PETROL_TANK_HEALTH(e);
++            if(!std::isfinite(s.engineBuffer)||!std::isfinite(s.bodyBuffer)||!std::isfinite(s.tankBuffer))return false;
++        }
++        return true;
++    }
++    void maintain(Snapshot& s) override {
++        if(s.wasFrozen)return;
++        int e=s.id.handle;
++        auto actual=vec(ENTITY::GET_ENTITY_VELOCITY(e));
++        auto angular=vec(ENTITY::GET_ENTITY_ROTATION_VELOCITY(e));
++        if(finite(actual)&&lengthSquared(actual)>0.01f){s.impactVelocity=actual;s.impactAngular=angular;s.impactObserved=true;}
++        if(latest.vehicle&&latest.vehicle!=e&&ENTITY::IS_ENTITY_TOUCHING_ENTITY(e,latest.vehicle)){
++            auto impact=vec(ENTITY::GET_ENTITY_VELOCITY(latest.vehicle));
++            if(finite(impact)&&lengthSquared(impact)>1){s.impactVelocity=impact;s.impactObserved=true;}
++        }
++        if(s.damageOwned){
++            int health=ENTITY::GET_ENTITY_HEALTH(e);
++            if(health<=0||PED::IS_PED_DEAD_OR_DYING(e,TRUE)){s.bufferExhausted=true;event("damage-buffer-exhausted",e);}
++            else if(!s.bufferExhausted&&health<s.bufferHealth){s.damage+=s.bufferHealth-health;ENTITY::SET_ENTITY_HEALTH(e,s.bufferHealth,0,0);}
++        }
++        if(s.vehicleDamageOwned){
++            const float engine=VEHICLE::GET_VEHICLE_ENGINE_HEALTH(e),body=VEHICLE::GET_VEHICLE_BODY_HEALTH(e),tank=VEHICLE::GET_VEHICLE_PETROL_TANK_HEALTH(e);
++            if(std::isfinite(engine)&&engine<s.engineBuffer){s.engineDamage+=s.engineBuffer-engine;VEHICLE::SET_VEHICLE_ENGINE_HEALTH(e,s.engineBuffer);}
++            if(std::isfinite(body)&&body<s.bodyBuffer){s.bodyDamage+=s.bodyBuffer-body;VEHICLE::SET_VEHICLE_BODY_HEALTH(e,s.bodyBuffer);}
++            if(std::isfinite(tank)&&tank<s.tankBuffer){s.tankDamage+=s.tankBuffer-tank;VEHICLE::SET_VEHICLE_PETROL_TANK_HEALTH(e,s.tankBuffer);}
++        }
++        ++s.maintainedFrames;
++        const bool seated=s.id.kind==Kind::Ped&&PED::IS_PED_IN_ANY_VEHICLE(e,FALSE);
++        if(s.animationsOwned){
++            PED::SET_PED_MOVE_RATE_OVERRIDE(e,0.0f);
++            if(!s.pedWasInVehicle||s.maintainedFrames>=2)PED::SET_PED_CONFIG_FLAG(e,AnimationPoolFlag,TRUE);
++        }
++        if(s.vehicleTrain){VEHICLE::SET_TRAIN_SPEED(e,0);VEHICLE::SET_TRAIN_CRUISE_SPEED(e,0);}
++        if(s.vehicleHeli&&s.rotorKnown)VEHICLE::SET_HELI_BLADES_SPEED(e,0);
++        if(!seated){
++            bool frozen=false;
++            if(!reader.frozen(e,frozen)||!frozen)ENTITY::FREEZE_ENTITY_POSITION(e,TRUE);
++            s.positionOwned=true;
++            const auto position=vec(ENTITY::GET_ENTITY_COORDS(e,TRUE));
++            Vec drift{position.x-s.position.x,position.y-s.position.y,position.z-s.position.z};
++            const float threshold=s.id.kind==Kind::Projectile?0.0009f:0.0025f;
++            if(finite(position)&&lengthSquared(drift)>threshold&&!ENTITY::IS_ENTITY_ATTACHED(e)){
++                ENTITY::SET_ENTITY_COORDS_NO_OFFSET(e,s.position.x,s.position.y,s.position.z,FALSE,FALSE,FALSE);
++                ENTITY::SET_ENTITY_QUATERNION(e,s.quaternion[0],s.quaternion[1],s.quaternion[2],s.quaternion[3]);
++            }
++            ENTITY::SET_ENTITY_VELOCITY(e,0,0,0);ENTITY::SET_ENTITY_ANGULAR_VELOCITY(e,0,0,0);
++        }
++    }
++    void restore(Snapshot& s,bool settle) override {
++        if(s.wasFrozen)return;
++        int e=s.id.handle;
++        // Capture the last engine damage/impulse before restoring, including a
++        // release between scheduled maintenance samples.
++        maintain(s);
++        if(s.animationsOwned){
++            PED::SET_PED_CONFIG_FLAG(e,AnimationPoolFlag,s.animationFlag);
++            PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS(e,s.blockingEvents);
++            PED::SET_PED_KEEP_TASK(e,s.keepTasks);
++            PED::SET_PED_MOVE_RATE_OVERRIDE(e,1.0f);
++            // No shoot-rate getter exists in the pinned SDK. V1.3 likewise
++            // restores its documented neutral value of 100.
++            PED::SET_PED_SHOOT_RATE(e,100);
++            PED::SET_PED_CAN_RAGDOLL(e,s.canRagdoll);
++        }
++        if(s.damageOwned){
++            PED::SET_PED_MAX_HEALTH(e,s.maxHealth);
++            PED::SET_PED_SUFFERS_CRITICAL_HITS(e,!s.noCriticalHits);
++            if(!s.bufferExhausted)ENTITY::SET_ENTITY_HEALTH(e,s.health,0,0);
++            if(!settle&&!s.bufferExhausted)PED::SET_PED_ARMOUR(e,s.armour);
++            // Armour was consumed by the real engine while the buffer was active;
++            // apply health loss without consuming it for a second time.
++            if(settle&&!s.bufferExhausted&&s.damage>0){
++                int damage=static_cast<int>(std::min(1000000.0,s.damage*s.options.damageScale));
++                PED::APPLY_DAMAGE_TO_PED(e,damage,FALSE,0,0);
++            }
++        }
++        if(s.positionOwned)ENTITY::FREEZE_ENTITY_POSITION(e,FALSE);
++        if(s.vehicleDamageOwned){
++            float scale=settle?s.options.damageScale:0;
++            VEHICLE::SET_VEHICLE_ENGINE_HEALTH(e,std::max(-4000.0f,s.engineHealth-static_cast<float>(s.engineDamage)*scale));
++            VEHICLE::SET_VEHICLE_BODY_HEALTH(e,std::max(0.0f,s.bodyHealth-static_cast<float>(s.bodyDamage)*scale));
++            VEHICLE::SET_VEHICLE_PETROL_TANK_HEALTH(e,std::max(-4000.0f,s.tankHealth-static_cast<float>(s.tankDamage)*scale));
++        }
++        Vec velocity=settle&&s.impactObserved?s.impactVelocity:s.velocity;
++        Vec angular=settle&&s.impactObserved?s.impactAngular:s.angular;
++        if(!finite(velocity))velocity=s.velocity;if(!finite(angular))angular=s.angular;
++        if(s.vehicleTrain){
++            auto forward=vec(ENTITY::GET_ENTITY_FORWARD_VECTOR(e));
++            float speed=velocity.x*forward.x+velocity.y*forward.y+velocity.z*forward.z;
++            VEHICLE::SET_TRAIN_SPEED(e,speed);VEHICLE::SET_TRAIN_CRUISE_SPEED(e,speed);
++        }
++        if(s.vehicleHeli&&s.rotorKnown)VEHICLE::SET_HELI_BLADES_SPEED(e,s.rotorSpeed);
++        const bool seated=s.id.kind==Kind::Ped&&PED::IS_PED_IN_ANY_VEHICLE(e,FALSE);
++        s.resumeRagdoll=s.id.kind==Kind::Ped&&s.canRagdoll&&s.impactObserved&&settle&&!seated;
++        if(s.resumeRagdoll)PED::SET_PED_TO_RAGDOLL(e,2500,3000,0,FALSE,FALSE,FALSE);
++        // Seated peds inherit vehicle motion; writing their velocity can affect
++        // the entire occupied vehicle and undo the driver's restored momentum.
++        if(seated)return;
++        PHYSICS::ACTIVATE_PHYSICS(e);
++        ENTITY::SET_ENTITY_VELOCITY(e,velocity.x,velocity.y,velocity.z);
++        ENTITY::SET_ENTITY_ANGULAR_VELOCITY(e,angular.x,angular.y,angular.z);
++        if(settle){
++            s.resumeVelocity=velocity;s.resumeAngular=angular;
++            s.momentumFrames=s.id.kind==Kind::Vehicle?3u:(s.resumeRagdoll?4u:0u);
++        }
++    }
++    bool reapplyMomentum(Snapshot& s) override {
++        const auto e=s.id.handle;
++        if(!same(s.id)||vehicle_seat_change_reserves(e)||vehicle_teleport_gun_reserves(e)||
++           vehicle_seat_change_in_vehicle(e)||vehicle_teleport_gun_in_vehicle(e))return false;
++        bool frozen=false;if(!reader.frozen(e,frozen)||frozen)return false;
++        if(s.id.kind==Kind::Ped&&PED::IS_PED_IN_ANY_VEHICLE(e,FALSE))return false;
++        PHYSICS::ACTIVATE_PHYSICS(e);
++        if(s.resumeRagdoll&&!PED::IS_PED_DEAD_OR_DYING(e,TRUE)&&!PED::IS_PED_RAGDOLL(e))PED::SET_PED_TO_RAGDOLL(e,2500,3000,0,FALSE,FALSE,FALSE);
++        ENTITY::SET_ENTITY_VELOCITY(e,s.resumeVelocity.x,s.resumeVelocity.y,s.resumeVelocity.z);
++        ENTITY::SET_ENTITY_ANGULAR_VELOCITY(e,s.resumeAngular.x,s.resumeAngular.y,s.resumeAngular.z);
++        if(s.id.kind==Kind::Ped)s.resumeVelocity.z-=0.16f;
++        return true;
++    }
++    void environment(bool active,const Settings& s) override {
++        if(active){
++            if(environmentOwned)return;
++            environmentOwned=true;
++            wind=MISC::GET_WIND_SPEED();ocean=WATER::GET_DEEP_OCEAN_SCALER();
++            hour=CLOCK::GET_CLOCK_HOURS();minute=CLOCK::GET_CLOCK_MINUTES();second=CLOCK::GET_CLOCK_SECONDS();
++            MISC::SET_WIND_SPEED(0);WATER::SET_DEEP_OCEAN_SCALER(0);
++            if(s.effects&&GRAPHICS::GET_TIMECYCLE_MODIFIER_INDEX()<0){GRAPHICS::SET_TIMECYCLE_MODIFIER("hud_def_desatcrunch");GRAPHICS::SET_TIMECYCLE_MODIFIER_STRENGTH(s.effectStrength);ownTimecycle=GRAPHICS::GET_TIMECYCLE_MODIFIER_INDEX();}
++            if(s.sounds&&s.volume>0)AUDIO::PLAY_SOUND_FRONTEND(-1,"FocusIn","HintCamSounds",TRUE);
++            set_status_text(tr("TimeStop.Started","Time stopped."));
++        }else{
++            if(!environmentOwned)return;environmentOwned=false;
++            MISC::SET_WIND_SPEED(wind);WATER::SET_DEEP_OCEAN_SCALER(ocean);
++            if(ownTimecycle>=0&&GRAPHICS::GET_TIMECYCLE_MODIFIER_INDEX()==ownTimecycle)GRAPHICS::CLEAR_TIMECYCLE_MODIFIER();
++            ownTimecycle=-1;restore_time_stop_clock();mobilityOwned=false;
++            if(s.sounds&&s.volume>0)AUDIO::PLAY_SOUND_FRONTEND(-1,"FocusOut","HintCamSounds",TRUE);
++            set_status_text(tr("TimeStop.Restored","Time resumed."));
++        }
++    }
++    void maintainEnvironment(const Settings& s){
++        if(!environmentOwned)return;
++        ensurePlayerMobile();
++        MISC::SET_TIME_SCALE(1.0f);MISC::SET_WIND_SPEED(0);
++        CLOCK::PAUSE_CLOCK(TRUE);CLOCK::SET_CLOCK_TIME(hour,minute,second);
++        // Density overrides are per frame; no persistent population budgets or
++        // global pool writes are used. New loaded entities are still captured.
++        PED::SET_PED_DENSITY_MULTIPLIER_THIS_FRAME(0);
++        VEHICLE::SET_VEHICLE_DENSITY_MULTIPLIER_THIS_FRAME(0);
++        if(s.showText)set_status_text(tr("TimeStop.Active","Time stop active. Use the assigned toggle key to resume."),1);
++    }
++    void ensurePlayerMobile(){
++        if(!latest.safe)return;
++        mobilityOwned=true;
++        ENTITY::FREEZE_ENTITY_POSITION(latest.player,FALSE);
++        PED::SET_PED_MOVE_RATE_OVERRIDE(latest.player,1.0f);
++        PED::SET_PED_CONFIG_FLAG(latest.player,AnimationPoolFlag,FALSE);
++        MISC::SET_TIME_SCALE(1.0f);
++    }
++    void releasePlayerMobility(){
++        if(!mobilityOwned)return;
++        mobilityOwned=false;
++        if(!environmentOwned)restore_time_stop_clock();
++    }
++    void event(const char* reason,int handle=0) override {
++        Tick t=now();auto found=messages.find(reason);
++        if(found!=messages.end()&&static_cast<Tick>(t-found->second)<1000)return;
++        messages[reason]=t;std::ostringstream out;out<<"[time-stop] t="<<t<<" event="<<reason<<" entity="<<handle;
++        write_text_to_log_file(out.str());
++        const std::string name(reason);
++        if(name=="toggle-key"||name=="prepare"||name=="prepare-cancelled"||name=="reader-ready"||name=="reader-rejected"||name=="snapshot-reader-failed"||
++           name=="unsupported-reader"||name=="world-freeze"||name=="restore-start"||name=="restored"||name=="context-blocked"||name=="conflicting-feature"){
++            out<<" safe="<<latest.safe<<" blocked="<<latest.blocked<<" player="<<latest.player<<" player_address="<<latest.playerAddress<<" vehicle="<<latest.vehicle<<' '<<reader.diagnostics();
++            writeTimeStopStatus(out.str());
++        }
++        if(std::string(reason)=="unsupported-reader")set_status_text(tr("TimeStop.ReaderUnsupported","Time stop unavailable: the game-version read-only check failed."));
++        if(std::string(reason)=="capacity"||std::string(reason)=="pool-truncated")set_status_text(tr("TimeStop.Capacity","Some loaded entities exceed the time-stop capacity."));
++        if(std::string(reason)=="context-blocked"||std::string(reason)=="conflicting-feature")set_status_text(tr("TimeStop.Conflict","Exit airbrake/object placement and disable gravity/rope guns first."));
++    }
++};
++NativeHost host;
++Controller controller(host);
++std::uint64_t actionEpoch=0,rayEpoch=0;
++Settings getSettings(){return controller.settings();}
++bool setSettings(const Settings& s){return controller.configure(s);}
++std::size_t frozenCount(){return controller.count();}
++void releaseAll(){++actionEpoch;controller.clear("manual-restore",true,now());host.releasePlayerMobility();}
++KeyLatch keys[3];
++bool lastFocus=false,lastBlocked=false;
++bool inputReported=false,observedHeld[3]{};
++std::uint64_t lastKeys=0;
++int ray=0;bool rayCancelled=false;
++Tick rayAt=0;
++std::uintptr_t rayPlayer=0;
++
++void targetAction(){
++    if(!host.latest.safe)return;
++    if(host.latest.vehicle&&!PLAYER::IS_PLAYER_FREE_AIMING(PLAYER::PLAYER_ID())){
++        if(!controller.worldActive())controller.toggleTarget(host.latest.vehicle,now());
++        else controller.toggleTarget(host.latest.vehicle,now());
++        return;
++    }
++    Entity aim=0;
++    if(PLAYER::GET_ENTITY_PLAYER_IS_FREE_AIMING_AT(PLAYER::PLAYER_ID(),&aim)&&aim){controller.toggleTarget(aim,now());return;}
++    if(ray)return;
++    Vector3 p=CAMERA::GET_GAMEPLAY_CAM_COORD(),r=CAMERA::GET_GAMEPLAY_CAM_ROT(2);
++    if(!finite(vec(p))||!finite(vec(r)))return;
++    constexpr float rad=0.017453292519943295f;
++    float x=-std::sin(r.z*rad)*std::cos(r.x*rad),y=std::cos(r.z*rad)*std::cos(r.x*rad),z=std::sin(r.x*rad);
++    ray=SHAPETEST::START_SHAPE_TEST_LOS_PROBE(p.x,p.y,p.z,p.x+x*2000,p.y+y*2000,p.z+z*2000,511,host.latest.player,0);
++    rayAt=now();rayPlayer=host.latest.playerAddress;rayCancelled=false;rayEpoch=actionEpoch;
++}
++}
++void install_time_stop_key_defaults(KeyInputConfig* config){
++    using namespace time_stop_runtime;
++    const int defaults[]={VK_KEY_J,VK_KEY_G,VK_NOTHING};
++    for(int i=0;i<3;++i)config->keyConfigs[KeyNames[i]]=new KeyConfig(defaults[i]);
++}
++void set_time_stop(bool enabled){
++    using namespace time_stop_runtime;
++    bool preparing=controller.phase()==time_stop::Phase::Preparing&&!controller.worldActive();
++    ++actionEpoch;controller.requestWorld(enabled,now());
++    if(!enabled&&preparing&&!controller.count())host.reader.reset();
++}
++bool time_stop_world_active(){return time_stop_runtime::controller.worldActive();}
++bool time_stop_entity_frozen(Entity e){return time_stop_runtime::controller.frozen(e);}
++std::uint32_t time_stop_logical_clock(std::uint32_t real){return time_stop_runtime::controller.logicalClock(real);}
++void clear_time_stop(const char* reason){
++    using namespace time_stop_runtime;
++    ++actionEpoch;controller.clear(reason,true,now());host.releasePlayerMobility();host.reader.reset();rayCancelled=true;
++    for(auto& key:keys)key.armed=false;
++}
++void reset_time_stop(){clear_time_stop("script-reset");}
++void time_stop_hotkey_action(int action){
++    using namespace time_stop_runtime;
++    if(action==0){host.event("toggle-key");set_time_stop(!controller.worldRequested());}
++    else if(action==1)targetAction();
++    else if(action==2&&host.latest.vehicle)controller.toggleTarget(host.latest.vehicle,now());
++}
++void update_time_stop(){
++    using namespace time_stop_runtime;
++    auto c=host.context();bool focus=focused();
++    bool blocked=!get_config()||is_menu_showing()||keyboard_on_screen_already||HUD::IS_PAUSE_MENU_ACTIVE();
++    auto signature=keySignature();bool reset=focus!=lastFocus||blocked!=lastBlocked||signature!=lastKeys;
++    if(get_config()&&c.safe&&(!inputReported||signature!=lastKeys)){
++        inputReported=true;auto binding=get_config()->get_key_config()->get_key(KeyNames[0]);
++        std::ostringstream out;out<<"[time-stop] t="<<now()<<" event=input-ready toggle_vk="<<(binding?binding->keyCode:0)
++            <<" ctrl="<<(binding?binding->modCtrl:false)<<" alt="<<(binding?binding->modAlt:false)<<" shift="<<(binding?binding->modShift:false)
++            <<" focus="<<focus<<" menu_blocked="<<blocked<<' '<<host.reader.diagnostics();writeTimeStopStatus(out.str());
++    }
++    lastFocus=focus;lastBlocked=blocked;lastKeys=signature;
++    controller.tick(now());
++    if(!c.safe)host.reader.reset();
++    if(ray){
++        BOOL hit=FALSE;Vector3 end{},normal{};Entity entity=0;
++        int status=SHAPETEST::GET_SHAPE_TEST_RESULT(ray,&hit,&end,&normal,&entity);
++        if(!c.safe||!focus||blocked||c.playerAddress!=rayPlayer||rayEpoch!=actionEpoch||static_cast<Tick>(now()-rayAt)>2000)rayCancelled=true;
++        if(status==0||status==2){ray=0;if(status==2&&!rayCancelled)controller.toggleTarget(hit?entity:0,now());}
++    }
++    bool allowed=c.safe&&!c.blocked&&focus&&!blocked;
++    for(int i=0;i<3;++i){
++        const bool held=keyHeld(i);
++        if(held&&!observedHeld[i]&&(!allowed||reset)){
++            std::ostringstream out;out<<"[time-stop] t="<<now()<<" event=input-rejected action="<<i<<" safe="<<c.safe<<" conflict="<<c.blocked
++                <<" focus="<<focus<<" menu_blocked="<<blocked<<" latch_reset="<<reset;writeTimeStopStatus(out.str());
++        }
++        observedHeld[i]=held;
++        if(keys[i].sample(held,allowed,reset))time_stop_hotkey_action(i);
++    }
++    if(controller.worldActive())host.maintainEnvironment(controller.settings());
++    else if(controller.count())host.ensurePlayerMobile();
++    else host.releasePlayerMobility();
++}
+diff --git a/EnhancedNativeTrainer/src/features/time_stop.h b/EnhancedNativeTrainer/src/features/time_stop.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..78fe20717e5d489560d2fed527bdae40abb4365c
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/time_stop.h
+@@ -0,0 +1,19 @@
++#pragma once
++#include "../../inc/types.h"
++#include "time_stop_controller.h"
++#include <vector>
++class KeyInputConfig;
++struct StringPairSettingDBRow;
++void update_time_stop();
++void reset_time_stop();
++void clear_time_stop(const char* reason);
++void set_time_stop(bool enabled);
++bool time_stop_world_active();
++bool time_stop_entity_frozen(Entity entity);
++std::uint32_t time_stop_logical_clock(std::uint32_t real);
++void process_time_stop_menu();
++void install_time_stop_key_defaults(KeyInputConfig*);
++void add_time_stop_settings(std::vector<StringPairSettingDBRow>*);
++void load_time_stop_settings(std::vector<StringPairSettingDBRow>*);
++void time_stop_hotkey_action(int action);
++void restore_time_stop_clock();
+diff --git a/EnhancedNativeTrainer/src/features/time_stop_controller.cpp b/EnhancedNativeTrainer/src/features/time_stop_controller.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..083b82b2fa8406db5fed4314b325d0bd6e3e5887
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/time_stop_controller.cpp
+@@ -0,0 +1,202 @@
++#include "time_stop_controller.h"
++#include <algorithm>
++#include <cmath>
++#include <iterator>
++#include <utility>
++
++namespace time_stop {
++bool finite(Vec v){return std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z);}
++float lengthSquared(Vec v){return v.x*v.x+v.y*v.y+v.z*v.z;}
++bool Identity::operator==(const Identity& o)const{return handle==o.handle&&model==o.model&&address==o.address&&kind==o.kind;}
++Tick Controller::logicalClock(Tick real)const{
++    return real-paused-((haveClock&&worldOwned)?static_cast<Tick>(real-previous):0);
++}
++bool Controller::configure(const Settings& s){
++    if(worldOwned||!records.empty()||state!=Phase::Idle)return false;
++    if(!std::isfinite(s.damageScale)||s.damageScale<0||s.damageScale>10||
++       !std::isfinite(s.effectStrength)||s.effectStrength<0||s.effectStrength>1||
++       !std::isfinite(s.volume)||s.volume<0||s.volume>1||
++       s.durationSeconds>3600||s.cooldownSeconds>3600)return false;
++    options=s;return true;
++}
++void Controller::enqueue(const Identity& id){
++    if(!id.handle||id.handle==playerHandle||!id.address||records.count(id.handle)||queued.count(id.address))return;
++    if(records.size()+pending.size()>=MaxEntities){host.event("capacity",id.handle);return;}
++    queued.insert(id.address);pending.push_back(id);
++}
++bool Controller::desired(const Identity& id){
++    auto selected=singles.find(id.handle);
++    bool single=selected!=singles.end()&&selected->second==id;
++    Settings effective=options;if(single)effective.freezePlayerVehicle=true;
++    if(!host.eligible(id,effective,worldOwned))return false;
++    auto excluded=exemptions.find(id.handle);
++    if(excluded!=exemptions.end()&&excluded->second==id)return false;
++    return worldOwned||single;
++}
++void Controller::requestWorld(bool enable,Tick now){
++    if(enable){
++        if(requested||worldOwned||state==Phase::Restoring)return;
++        auto c=host.context();
++        if(!c.safe||c.blocked){host.event("context-blocked");return;}
++        if(haveEnded&&static_cast<Tick>(now-ended)<options.cooldownSeconds*1000u){host.event("cooldown");return;}
++        requested=true;state=Phase::Preparing;host.event("prepare");
++    }else{
++        requested=false;
++        if(worldOwned)releaseWorld(true);
++        else if(state==Phase::Preparing){state=Phase::Idle;host.event("prepare-cancelled");}
++    }
++}
++void Controller::releaseWorld(bool settle){
++    requested=false;state=Phase::Restoring;settling=settle;
++    pending.clear();queued.clear();exemptions.clear();
++    for(auto& item:records){auto s=singles.find(item.first);item.second.restoring=s==singles.end()||!(s->second==item.second.state.id);}
++    host.event("restore-start");
++}
++void Controller::finishWorld(){
++    if(!worldOwned)return;
++    for(auto& item:records)if(item.second.restoring)return;
++    host.environment(false,options);worldOwned=false;state=Phase::Idle;
++    ended=previous;haveEnded=true;host.event("restored");
++}
++void Controller::toggleTarget(int handle,Tick now){
++    if(state==Phase::Restoring)return;
++    auto c=host.context();if(!c.safe||c.blocked)return;
++    if(!handle){releaseSingles();return;}
++    auto ids=host.group(handle);
++    auto p=host.probe();
++    if(p==Probe::Pending){pendingTargets=ids;host.event("reader-not-ready");return;}
++    if(p==Probe::Unsupported){host.event("unsupported-reader");return;}
++    toggleGroup(ids);(void)now;
++}
++void Controller::toggleGroup(const std::vector<Identity>& ids){
++    bool release=false;
++    for(auto& id:ids)if(records.count(id.handle)&&records.at(id.handle).state.id==id){release=true;break;}
++    for(auto& id:ids){
++        if(release){
++            singles.erase(id.handle);if(worldOwned)exemptions[id.handle]=id;
++            auto r=records.find(id.handle);if(r!=records.end()&&r->second.state.id==id)r->second.restoring=true;
++        }else{
++            exemptions.erase(id.handle);singles[id.handle]=id;enqueue(id);
++        }
++    }
++    host.event(release?"target-release":"target-freeze",ids.empty()?0:ids.front().handle);
++}
++void Controller::releaseSingles(){
++    pendingTargets.clear();
++    singles.clear();
++    for(auto& item:records)if(!worldOwned)item.second.restoring=true;
++    if(!worldOwned){pending.clear();queued.clear();}
++    host.event("targets-release");
++}
++void Controller::capture(std::size_t budget){
++    while(budget--&&!pending.empty()){
++        auto id=pending.front();pending.pop_front();queued.erase(id.address);
++        if(!host.same(id)||!desired(id))continue;
++        Snapshot s;s.id=id;s.options=options;
++        if(!host.snapshot(id,s)){host.event("snapshot-rejected",id.handle);continue;}
++        if(!finite(s.position)||!finite(s.velocity)||!finite(s.angular)){host.event("nonfinite-snapshot",id.handle);continue;}
++        // The undo record exists before the first mutation, including partial freeze failure.
++        auto result=records.emplace(id.handle,Record{s,false});
++        if(!result.second)continue;
++        if(!host.freeze(result.first->second.state)){result.first->second.restoring=true;host.event("freeze-failed",id.handle);}
++    }
++}
++void Controller::drain(std::size_t budget){
++    for(auto it=records.begin();it!=records.end()&&budget;){
++        if(!it->second.restoring){++it;continue;}
++        --budget;auto& s=it->second.state;
++        if(host.same(s.id)){
++            host.restore(s,settling);
++            if(settling&&s.momentumFrames&&!s.wasFrozen)momentum[s.id.handle]=s;
++        }
++        else host.event("identity-lost",s.id.handle);
++        it=records.erase(it);
++    }
++    if(state==Phase::Restoring)finishWorld();
++}
++void Controller::processMomentum(){
++    if(momentum.empty())return;
++    const Tick frame=host.frameNumber();
++    if(haveMomentumFrame&&momentumFrame==frame)return;
++    haveMomentumFrame=true;momentumFrame=frame;
++    for(auto it=momentum.begin();it!=momentum.end();){
++        auto& s=it->second;
++        // Handle reuse, refreezing and a new seat/teleport owner cancel replay.
++        bool finished=records.count(it->first)||!host.same(s.id)||!host.reapplyMomentum(s);
++        if(!finished){--s.momentumFrames;finished=s.momentumFrames==0;}
++        if(finished)it=momentum.erase(it);else ++it;
++    }
++}
++void Controller::refresh(Tick now){
++    if(worldOwned&&requested)for(auto& id:host.entities())enqueue(id);
++    for(auto& item:singles)enqueue(item.second);
++    if(worldOwned&&requested&&options.durationSeconds&&static_cast<Tick>(now-began)>=options.durationSeconds*1000u)releaseWorld(true);
++}
++void Controller::tick(Tick now,std::size_t captureBudget,std::size_t maintainBudget){
++    if(haveClock&&worldOwned)paused+=static_cast<Tick>(now-previous);
++    previous=now;haveClock=true;
++    auto c=host.context();
++    bool identityChanged=havePlayer&&playerAddress!=c.playerAddress;
++    if(!c.safe||identityChanged){clear(identityChanged?"player-changed":"unsafe-session",false);havePlayer=false;return;}
++    playerAddress=c.playerAddress;playerHandle=c.player;havePlayer=true;
++    if(c.blocked&&(worldOwned||requested||!records.empty()||!momentum.empty())){clear("conflicting-feature",true);return;}
++    if(!pendingTargets.empty()){
++        auto p=host.probe();
++        if(p!=Probe::Pending){
++            auto ids=std::move(pendingTargets);pendingTargets.clear();
++            if(p==Probe::Ready){
++                bool valid=true;for(auto& id:ids)valid=host.same(id)&&valid;
++                if(valid)toggleGroup(ids);
++            }else host.event("unsupported-reader");
++        }
++    }
++    if(state==Phase::Preparing&&requested&&!worldOwned){
++        auto p=host.probe();
++        if(p==Probe::Unsupported){requested=false;state=Phase::Idle;host.event("unsupported-reader");return;}
++        if(p==Probe::Pending)return;
++        worldOwned=true;began=now;host.environment(true,options);host.event("world-freeze");
++    }
++    if(state!=Phase::Restoring)refresh(now);
++    // Entering a frozen vehicle must release its occupant group immediately,
++    // rather than waiting for the round-robin maintenance cursor.
++    if(worldOwned&&c.vehicle&&!options.freezePlayerVehicle){
++        for(auto& id:host.group(c.vehicle)){
++            auto r=records.find(id.handle);
++            auto s=singles.find(id.handle);
++            bool explicitlyFrozen=s!=singles.end()&&s->second==id;
++            if(!explicitlyFrozen&&r!=records.end()&&r->second.state.id==id)r->second.restoring=true;
++        }
++    }
++    if(state!=Phase::Restoring)capture(captureBudget);
++    if(state==Phase::Preparing&&worldOwned&&pending.empty())state=Phase::Frozen;
++    // Ped movement overrides last only one frame. Production visits EVERY
++    // tracked entity each tick; explicit smaller budgets are test-only seams.
++    if(!records.empty()){
++        auto it=records.begin();std::advance(it,static_cast<std::ptrdiff_t>(cursor%records.size()));
++        std::size_t count=std::min(maintainBudget,records.size());
++        while(count--){
++            auto current=it++;if(it==records.end())it=records.begin();
++            auto& r=current->second;
++            if(!r.restoring){
++                if(!host.same(r.state.id)||!desired(r.state.id))r.restoring=true;
++                else host.maintain(r.state);
++            }
++            ++cursor;
++        }
++    }
++    processMomentum();
++    drain(captureBudget);
++}
++void Controller::clear(const char* reason,bool settle){
++    pending.clear();queued.clear();singles.clear();exemptions.clear();pendingTargets.clear();momentum.clear();
++    for(auto& item:records)if(host.same(item.second.state.id))host.restore(item.second.state,settle);
++    records.clear();
++    if(worldOwned)host.environment(false,options);
++    worldOwned=false;requested=false;state=Phase::Idle;cursor=0;settling=true;haveMomentumFrame=false;
++    host.event(reason);
++}
++void Controller::clear(const char* reason,bool settle,Tick real){
++    if(haveClock&&worldOwned)paused+=static_cast<Tick>(real-previous);
++    previous=real;haveClock=true;clear(reason,settle);
++}
++}
+diff --git a/EnhancedNativeTrainer/src/features/time_stop_controller.h b/EnhancedNativeTrainer/src/features/time_stop_controller.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..71f1ebbf698025dee3e2543d3be333f23d561130
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/time_stop_controller.h
+@@ -0,0 +1,144 @@
++#pragma once
++// Independent ENT implementation of the published ZaWarudo 1.3 behavior.
++// No original ZaWarudo or CHRONO implementation is incorporated.
++#include <array>
++#include <cstdint>
++#include <deque>
++#include <map>
++#include <set>
++#include <vector>
++
++namespace time_stop {
++using Tick = std::uint32_t;
++struct Vec { float x=0, y=0, z=0; };
++bool finite(Vec v);
++float lengthSquared(Vec v);
++enum class Kind { Ped=1, Vehicle=2, Object=3, Projectile=4 };
++enum class Probe { Pending, Ready, Unsupported };
++enum class Phase { Idle, Preparing, Frozen, Restoring };
++struct Identity {
++    int handle=0;
++    std::uint32_t model=0;
++    std::uintptr_t address=0;
++    Kind kind=Kind::Object;
++    bool playerOwned=false;
++    bool operator==(const Identity& other) const;
++};
++struct Settings {
++    bool freezeAnimations=true, delayedDamage=true, freezePlayerVehicle=false;
++    bool freezePlayerThrownItems=false, excludeGroupMembers=false;
++    bool effects=true, sounds=true, showText=true;
++    unsigned durationSeconds=0, cooldownSeconds=0;
++    float damageScale=1.0f, effectStrength=0.3f, volume=0.8f;
++};
++struct Snapshot {
++    Identity id;
++    Vec position{}, velocity{}, angular{};
++    std::array<float,4> quaternion{{0,0,0,1}};
++    bool wasFrozen=false, canRagdoll=false, animationFlag=false, blockingEvents=false, noCriticalHits=false, keepTasks=false;
++    bool pedWasInVehicle=false, positionOwned=false;
++    unsigned maintainedFrames=0;
++    bool pedAlive=false, vehicleTrain=false, vehicleHeli=false;
++    int health=0, maxHealth=0, armour=0;
++    float engineHealth=0, bodyHealth=0, tankHealth=0, rotorSpeed=0;
++    float engineBuffer=0,bodyBuffer=0,tankBuffer=0;
++    double engineDamage=0,bodyDamage=0,tankDamage=0;
++    bool vehicleDamageOwned=false;
++    bool rotorKnown=false;
++    bool animationsOwned=false, damageOwned=false;
++    bool bufferExhausted=false;
++    int bufferHealth=0, bufferMaxHealth=0;
++    double damage=0;
++    Vec impactVelocity{}, impactAngular{};
++    bool impactObserved=false;
++    Vec resumeVelocity{},resumeAngular{};
++    unsigned momentumFrames=0;
++    bool resumeRagdoll=false;
++    Settings options;
++};
++struct Context {
++    bool safe=false, blocked=false;
++    std::uintptr_t playerAddress=0;
++    int player=0, vehicle=0;
++};
++// Both production natives and the deterministic test world implement this seam.
++class Host {
++public:
++    virtual ~Host()=default;
++    virtual Context context()=0;
++    virtual Probe probe()=0;
++    virtual Tick frameNumber()const{return 0;}
++    virtual std::vector<Identity> entities()=0;
++    virtual std::vector<Identity> group(int handle)=0;
++    virtual bool eligible(const Identity&,const Settings&,bool world)=0;
++    virtual bool same(const Identity&)=0;
++    virtual bool snapshot(const Identity&,Snapshot&)=0;
++    virtual bool freeze(Snapshot&)=0;
++    virtual void maintain(Snapshot&)=0;
++    virtual void restore(Snapshot&,bool settle)=0;
++    virtual bool reapplyMomentum(Snapshot&){return false;}
++    virtual void environment(bool active,const Settings&)=0;
++    virtual void event(const char* reason,int handle=0)=0;
++};
++class Controller {
++    struct Record { Snapshot state; bool restoring=false; };
++    Host& host;
++    Settings options;
++    Phase state=Phase::Idle;
++    bool requested=false, worldOwned=false, settling=true;
++    bool haveClock=false, havePlayer=false;
++    std::uintptr_t playerAddress=0;
++    int playerHandle=0;
++    Tick previous=0, paused=0, began=0, ended=0;
++    bool haveEnded=false;
++    bool haveMomentumFrame=false;
++    Tick momentumFrame=0;
++    std::map<int,Record> records;
++    std::map<int,Snapshot> momentum;
++    std::map<int,Identity> singles, exemptions;
++    std::vector<Identity> pendingTargets;
++    std::deque<Identity> pending;
++    std::set<std::uintptr_t> queued;
++    std::size_t cursor=0;
++    void enqueue(const Identity&);
++    bool desired(const Identity&);
++    void releaseWorld(bool settle);
++    void finishWorld();
++    void capture(std::size_t budget);
++    void refresh(Tick now);
++    void drain(std::size_t budget);
++    void processMomentum();
++    void toggleGroup(const std::vector<Identity>&);
++public:
++    static constexpr std::size_t MaxEntities=32768;
++    explicit Controller(Host& h):host(h){}
++    Controller(const Controller&)=delete;
++    Controller& operator=(const Controller&)=delete;
++    Phase phase()const{return state;}
++    bool worldActive()const{return worldOwned;}
++    bool worldRequested()const{return requested;}
++    bool busy()const{return state==Phase::Preparing||state==Phase::Restoring;}
++    std::size_t count()const{return records.size();}
++    std::size_t pendingCount()const{return pending.size();}
++    Tick logicalClock(Tick real)const;
++    bool frozen(int handle)const{return records.count(handle)!=0;}
++    const Settings& settings()const{return options;}
++    bool configure(const Settings&);
++    void requestWorld(bool enabled,Tick now);
++    void toggleTarget(int handle,Tick now);
++    void releaseSingles();
++    void tick(Tick now,std::size_t captureBudget=128,std::size_t maintainBudget=MaxEntities);
++    void clear(const char* reason,bool settle=true);
++    void clear(const char* reason,bool settle,Tick now);
++};
++// Physical key edge state; opening menus/focus/device changes requires release.
++struct KeyLatch {
++    bool armed=false;
++    bool sample(bool held,bool allowed,bool reset=false){
++        if(!allowed||reset){armed=false;return false;}
++        if(!held){armed=true;return false;}
++        if(!armed)return false;
++        armed=false;return true;
++    }
++};
++}
+diff --git a/EnhancedNativeTrainer/src/features/time_stop_layout.h b/EnhancedNativeTrainer/src/features/time_stop_layout.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fba34908e4f02b305ac4d45bd3a07ba7d4d4eee
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/time_stop_layout.h
+@@ -0,0 +1,21 @@
++#pragma once
++#include <cstddef>
++#include <cstdint>
++#include <cstring>
++
++namespace time_stop {
++// SHVDNE Enhanced rotor getter instruction shape. A match is evidence only on
++// an admitted executable version. Multiple/invalid matches are rejected.
++inline int rotorOffset(const unsigned char* bytes,std::size_t n){
++    int result=0;
++    if(!bytes)return 0;
++    for(std::size_t i=0;i+12<=n;++i){
++        if(bytes[i]!=0xf3||bytes[i+1]!=0x0f||bytes[i+2]!=0x10||bytes[i+3]!=0x96||
++           bytes[i+8]!=0xf3||bytes[i+9]!=0x0f||bytes[i+10]!=0x10||bytes[i+11]!=0x25)continue;
++        std::int32_t offset=0;std::memcpy(&offset,bytes+i+4,sizeof(offset));
++        if(result||offset<0x200||offset>0x4000||(offset%4))return -1;
++        result=offset;
++    }
++    return result;
++}
++}
+diff --git a/EnhancedNativeTrainer/src/features/time_stop_memory.cpp b/EnhancedNativeTrainer/src/features/time_stop_memory.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..e1d35da440ec6d9b196728f8a88afa6354b6620d
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/time_stop_memory.cpp
+@@ -0,0 +1,140 @@
++// Adapted read-only layout fact from SHVDN Enhanced, not its memory writers.
++// See third-party-notices/time-stop-shvdne.txt (zlib license and pinned source).
++/*
++Copyright (C) 2015 crosire, kagikn
++Copyright (C) 2025 Chiheb-Bacha
++
++This software is  provided 'as-is', without any express  or implied  warranty. In no event will the
++authors be held liable for any damages arising from the use of this software.
++Permission  is granted  to anyone  to use  this software  for  any  purpose,  including  commercial
++applications, and to alter it and redistribute it freely, subject to the following restrictions:
++
++  1. The origin of this software must not be misrepresented; you must not claim that you  wrote the
++     original  software. If you use this  software  in a product, an  acknowledgment in the product
++     documentation would be appreciated but is not required.
++  2. Altered source versions must  be plainly  marked as such, and  must not be  misrepresented  as
++     being the original software.
++  3. This notice may not be removed or altered from any source distribution.
++
++Altered version: ENT C++ read-only adapter with version admission, a native
++readback probe and checked process reads; no SHVDNE memory setters are used.
++*/
++#include "time_stop_memory.h"
++#include "time_stop_layout.h"
++#include "../../inc/main.h"
++#include "../../inc/natives.h"
++#include "../utils.h"
++#include <windows.h>
++#include <vector>
++#include <cmath>
++#include <sstream>
++#pragma comment(lib,"version.lib")
++
++namespace time_stop {
++namespace {
++bool readByte(std::uintptr_t location,unsigned char& value){
++    SIZE_T got=0;
++    return location&&ReadProcessMemory(GetCurrentProcess(),reinterpret_cast<LPCVOID>(location),&value,sizeof(value),&got)&&got==sizeof(value);
++}
++bool readBlock(std::uintptr_t location,void* destination,std::size_t n){
++    SIZE_T got=0;
++    return location&&ReadProcessMemory(GetCurrentProcess(),reinterpret_cast<LPCVOID>(location),destination,n,&got)&&got==n;
++}
++}
++bool FrozenReader::versionAllowed(){
++    if(!IsEnhanced()){statusReason="not-enhanced";return false;}
++    statusReason="executable-version-unavailable";
++    wchar_t path[MAX_PATH]{};
++    DWORD pathLength=GetModuleFileNameW(nullptr,path,MAX_PATH);
++    if(!pathLength||pathLength>=MAX_PATH)return false;
++    DWORD ignored=0;DWORD n=GetFileVersionInfoSizeW(path,&ignored);
++    if(!n||n>1024*1024)return false;
++    std::vector<unsigned char> data(n);
++    if(!GetFileVersionInfoW(path,0,n,data.data()))return false;
++    VS_FIXEDFILEINFO* info=nullptr;UINT length=0;
++    if(!VerQueryValueW(data.data(),L"\\",reinterpret_cast<void**>(&info),&length)||!info||length<sizeof(*info))return false;
++    std::ostringstream version;version<<HIWORD(info->dwFileVersionMS)<<'.'<<LOWORD(info->dwFileVersionMS)<<'.'<<HIWORD(info->dwFileVersionLS)<<'.'<<LOWORD(info->dwFileVersionLS);
++    detectedVersion=version.str();statusReason="unsupported-version";
++    // Layout is a candidate only: each running version must still pass the
++    // native readback probe. Unknown versions never read a guessed world field.
++    return HIWORD(info->dwFileVersionMS)==1&&LOWORD(info->dwFileVersionMS)==0&&
++        ((HIWORD(info->dwFileVersionLS)==1013&&LOWORD(info->dwFileVersionLS)==34)||
++         (HIWORD(info->dwFileVersionLS)==1158&&LOWORD(info->dwFileVersionLS)==16));
++}
++std::uintptr_t FrozenReader::address(Entity entity)const{
++    return entity?reinterpret_cast<std::uintptr_t>(getScriptHandleBaseAddress(entity)):0;
++}
++bool FrozenReader::frozen(Entity entity,bool& result)const{
++    if(status!=Probe::Ready)return false;
++    auto base=address(entity);unsigned char flags=0;
++    if(!base||!readByte(base+0x2e,flags))return false;
++    result=(flags&2u)!=0;return true;
++}
++void FrozenReader::findRotorField(){
++    rotorScanned=true;rotorField=0;
++    auto base=reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
++    IMAGE_DOS_HEADER dos{};IMAGE_NT_HEADERS64 nt{};
++    if(!readBlock(base,&dos,sizeof(dos))||dos.e_magic!=IMAGE_DOS_SIGNATURE||dos.e_lfanew<=0||dos.e_lfanew>1024*1024||
++       !readBlock(base+dos.e_lfanew,&nt,sizeof(nt))||nt.Signature!=IMAGE_NT_SIGNATURE||nt.OptionalHeader.Magic!=IMAGE_NT_OPTIONAL_HDR64_MAGIC||nt.FileHeader.NumberOfSections>128)return;
++    std::uintptr_t sections=base+dos.e_lfanew+sizeof(DWORD)+sizeof(IMAGE_FILE_HEADER)+nt.FileHeader.SizeOfOptionalHeader;
++    int found=0;
++    for(unsigned i=0;i<nt.FileHeader.NumberOfSections;++i){
++        IMAGE_SECTION_HEADER section{};
++        if(!readBlock(sections+i*sizeof(section),&section,sizeof(section)))return;
++        if(!(section.Characteristics&IMAGE_SCN_CNT_CODE))continue;
++        std::size_t n=section.Misc.VirtualSize;
++        if(!n||n>256u*1024u*1024u||section.VirtualAddress>=nt.OptionalHeader.SizeOfImage||n>nt.OptionalHeader.SizeOfImage-section.VirtualAddress)return;
++        std::vector<unsigned char> code(n);
++        if(!readBlock(base+section.VirtualAddress,code.data(),n))return;
++        int offset=rotorOffset(code.data(),code.size());
++        if(offset<0||(offset&&found))return;
++        if(offset)found=offset;
++    }
++    rotorField=found;
++}
++bool FrozenReader::rotorSpeed(Entity entity,float& result){
++    if(status!=Probe::Ready)return false;
++    if(!rotorScanned)findRotorField();
++    auto base=address(entity);
++    if(!rotorField||!base||!readBlock(base+rotorField,&result,sizeof(result)))return false;
++    return std::isfinite(result)&&result>=0&&result<=2;
++}
++void FrozenReader::dispose(){
++    if(probeEntity&&ENTITY::DOES_ENTITY_EXIST(probeEntity))ENTITY::DELETE_ENTITY(&probeEntity);
++    probeEntity=0;
++    if(probeModel)STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED(probeModel);
++    probeModel=0;
++}
++Probe FrozenReader::poll(Ped player,Tick now){
++    if(status!=Probe::Pending)return status;
++    if(!versionChecked){versionChecked=true;if(!versionAllowed()){status=Probe::Unsupported;return status;}}
++    if(!started){started=true;began=now;statusReason="loading-probe-model";probeModel=MISC::GET_HASH_KEY("prop_beachball_02");STREAMING::REQUEST_MODEL(probeModel);return status;}
++    if(static_cast<Tick>(now-began)>3000){dispose();statusReason="probe-model-timeout";status=Probe::Unsupported;return status;}
++    if(!STREAMING::HAS_MODEL_LOADED(probeModel))return status;
++    Vector3 p=ENTITY::GET_ENTITY_COORDS(player,TRUE);
++    probeEntity=OBJECT::CREATE_OBJECT_NO_OFFSET(probeModel,p.x,p.y,p.z-10.0f,FALSE,FALSE,FALSE,0);
++    if(!probeEntity){dispose();statusReason="probe-object-create-failed";status=Probe::Unsupported;return status;}
++    ENTITY::SET_ENTITY_VISIBLE(probeEntity,FALSE,FALSE);
++    ENTITY::SET_ENTITY_COLLISION(probeEntity,FALSE,FALSE);
++    ENTITY::FREEZE_ENTITY_POSITION(probeEntity,FALSE);
++    auto base=address(probeEntity);
++    bool ok=false;statusReason="probe-address-null";
++    if(base){statusReason="probe-baseline-read-failed";if(readByte(base+0x2e,probeBefore)){statusReason="probe-baseline-frozen";ok=!(probeBefore&2u);}}
++    if(ok){
++        ENTITY::FREEZE_ENTITY_POSITION(probeEntity,TRUE);
++        ok=readByte(base+0x2e,probeOn)&&(probeOn&2u);statusReason="probe-freeze-readback-failed";
++        ENTITY::FREEZE_ENTITY_POSITION(probeEntity,FALSE);
++        bool offOk=readByte(base+0x2e,probeOff)&&!(probeOff&2u);
++        if(ok&&!offOk)statusReason="probe-unfreeze-readback-failed";
++        ok=offOk&&ok;
++    }
++    if(ok)statusReason="ready";
++    dispose();status=ok?Probe::Ready:Probe::Unsupported;return status;
++}
++std::string FrozenReader::diagnostics()const{
++    std::ostringstream out;out<<"reader="<<(status==Probe::Ready?"ready":status==Probe::Pending?"pending":"unsupported")<<" reason="<<statusReason<<" exe_version="<<detectedVersion
++        <<" frozen_offset=0x2e mask=0x02 probe_bytes="<<static_cast<unsigned>(probeBefore)<<','<<static_cast<unsigned>(probeOn)<<','<<static_cast<unsigned>(probeOff);
++    return out.str();
++}
++void FrozenReader::reset(){dispose();status=Probe::Pending;started=false;versionChecked=false;rotorScanned=false;rotorField=0;statusReason="not-started";detectedVersion="unknown";probeBefore=probeOn=probeOff=0;}
++}
+diff --git a/EnhancedNativeTrainer/src/features/time_stop_memory.h b/EnhancedNativeTrainer/src/features/time_stop_memory.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f649f0265e456978fdcb184ae5e1b9610dc1c0e
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/time_stop_memory.h
+@@ -0,0 +1,35 @@
++#pragma once
++#include "../../inc/types.h"
++#include "time_stop_controller.h"
++#include <string>
++
++namespace time_stop {
++// Read-only CEntity layout access. Known exe version + a disposable native
++// freeze/read/unfreeze probe are BOTH required before reading world entities.
++class FrozenReader {
++    Probe status=Probe::Pending;
++    bool started=false, versionChecked=false;
++    Tick began=0;
++    Hash probeModel=0;
++    Entity probeEntity=0;
++    bool rotorScanned=false;
++    int rotorField=0;
++    const char* statusReason="not-started";
++    std::string detectedVersion="unknown";
++    unsigned char probeBefore=0,probeOn=0,probeOff=0;
++    bool versionAllowed();
++    void findRotorField();
++    void dispose();
++public:
++    FrozenReader()=default;
++    FrozenReader(const FrozenReader&)=delete;
++    FrozenReader& operator=(const FrozenReader&)=delete;
++    Probe poll(Ped player,Tick now);
++    bool frozen(Entity entity,bool& result)const;
++    std::uintptr_t address(Entity entity)const;
++    bool rotorSpeed(Entity entity,float& result);
++    const char* reason()const{return statusReason;}
++    std::string diagnostics()const;
++    void reset();
++};
++}
+diff --git a/EnhancedNativeTrainer/src/features/time_stop_menu.cpp b/EnhancedNativeTrainer/src/features/time_stop_menu.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..34d54a9f3e412a93e0577ed8b71485dde445e6bc
+--- /dev/null
++++ b/EnhancedNativeTrainer/src/features/time_stop_menu.cpp
+@@ -0,0 +1,118 @@
++#include "time_stop.h"
++#include "../io/translation.h"
++#include "../ui_support/menu_functions.h"
++#include "../storage/database.h"
++#include "script.h"
++#include <algorithm>
++#include <string>
++#include <exception>
++#ifdef min
++#undef min
++#endif
++#ifdef max
++#undef max
++#endif
++
++namespace time_stop_runtime {
++time_stop::Settings getSettings();
++bool setSettings(const time_stop::Settings&);
++std::size_t frozenCount();
++void releaseAll();
++}
++namespace time_stop_menu {
++enum class Setting { Animations,Damage,OwnVehicle,Thrown,Group,Effects,Sounds,Text,Duration,Cooldown,Scale };
++class ToggleWorld : public MenuItem<int> {
++public:
++    ToggleWorld(){caption=tr("TimeStop.Toggle","Toggle world time stop");}
++    bool onConfirm()override{time_stop_hotkey_action(0);return true;}
++};
++class Value : public MenuItem<int> {
++    Setting setting;
++public:
++    explicit Value(Setting s):setting(s){refresh();}
++    void refresh(){
++        auto s=time_stop_runtime::getSettings();std::string value;const char* key="";const char* label="";
++        bool boolean=true,flag=false;
++        switch(setting){
++        case Setting::Animations:key="TimeStop.Animations";label="Freeze animations (V1.3 native)";flag=s.freezeAnimations;break;
++        case Setting::Damage:key="TimeStop.Damage";label="Delayed NPC damage";flag=s.delayedDamage;break;
++        case Setting::OwnVehicle:key="TimeStop.OwnVehicle";label="Freeze player vehicle by default";flag=s.freezePlayerVehicle;break;
++        case Setting::Thrown:key="TimeStop.Thrown";label="Freeze player thrown items";flag=s.freezePlayerThrownItems;break;
++        case Setting::Group:key="TimeStop.Group";label="Exclude player group members";flag=s.excludeGroupMembers;break;
++        case Setting::Effects:key="TimeStop.Effects";label="Screen filter";flag=s.effects;break;
++        case Setting::Sounds:key="TimeStop.Sounds";label="Transition sounds";flag=s.sounds;break;
++        case Setting::Text:key="TimeStop.Text";label="Status text";flag=s.showText;break;
++        case Setting::Duration:key="TimeStop.Duration";label="Duration seconds (0 = unlimited)";value=std::to_string(s.durationSeconds);boolean=false;break;
++        case Setting::Cooldown:key="TimeStop.Cooldown";label="Cooldown seconds";value=std::to_string(s.cooldownSeconds);boolean=false;break;
++        case Setting::Scale:key="TimeStop.Scale";label="Deferred damage multiplier";value=std::to_string(s.damageScale);boolean=false;break;
++        }
++        caption=tr(key,label)+": "+(boolean?(flag?tr("TimeStop.On","On"):tr("TimeStop.Off","Off")):value);
++    }
++    void change(int direction){
++        auto s=time_stop_runtime::getSettings();
++        switch(setting){
++        case Setting::Animations:s.freezeAnimations=!s.freezeAnimations;break;
++        case Setting::Damage:s.delayedDamage=!s.delayedDamage;break;
++        case Setting::OwnVehicle:s.freezePlayerVehicle=!s.freezePlayerVehicle;break;
++        case Setting::Thrown:s.freezePlayerThrownItems=!s.freezePlayerThrownItems;break;
++        case Setting::Group:s.excludeGroupMembers=!s.excludeGroupMembers;break;
++        case Setting::Effects:s.effects=!s.effects;break;
++        case Setting::Sounds:s.sounds=!s.sounds;break;
++        case Setting::Text:s.showText=!s.showText;break;
++        case Setting::Duration:s.durationSeconds=static_cast<unsigned>(std::max(0,std::min(3600,static_cast<int>(s.durationSeconds)+direction*5)));break;
++        case Setting::Cooldown:s.cooldownSeconds=static_cast<unsigned>(std::max(0,std::min(3600,static_cast<int>(s.cooldownSeconds)+direction)));break;
++        case Setting::Scale:s.damageScale=std::max(0.0f,std::min(10.0f,s.damageScale+direction*0.25f));break;
++        }
++        if(!time_stop_runtime::setSettings(s))set_status_text(tr("TimeStop.SettingsBusy","Resume time and release single targets before changing settings."));
++        refresh();
++    }
++    bool isAbsorbingLeftAndRightEvents()override{return true;}
++    void handleLeftPress()override{change(-1);}
++    void handleRightPress()override{change(1);}
++    bool onConfirm()override{change(1);return true;}
++};
++class Release : public MenuItem<int> {
++public:Release(){caption=tr("TimeStop.Release","Restore all time-stop entities");}
++    bool onConfirm()override{time_stop_runtime::releaseAll();return true;}
++};
++}
++void process_time_stop_menu(){
++    static int line=0;std::vector<MenuItem<int>*> items;
++    items.push_back(new time_stop_menu::ToggleWorld());
++    for(int i=0;i<11;++i)items.push_back(new time_stop_menu::Value(static_cast<time_stop_menu::Setting>(i)));
++    items.push_back(new time_stop_menu::Release());
++    draw_generic_menu<int>(items,&line,tr("TimeStop.Label","Time Stop (ZaWarudo behavior)"),nullptr,nullptr,nullptr);
++}
++void add_time_stop_settings(std::vector<StringPairSettingDBRow>* rows){
++    auto s=time_stop_runtime::getSettings();
++    const char* names[]={"FreezeAnimations","DelayedDamage","FreezePlayerVehicle","FreezePlayerThrownItems","ExcludeGroupMembers","Effects","Sounds","ShowText"};
++    const bool values[]={s.freezeAnimations,s.delayedDamage,s.freezePlayerVehicle,s.freezePlayerThrownItems,s.excludeGroupMembers,s.effects,s.sounds,s.showText};
++    for(int i=0;i<8;++i)rows->push_back({std::string("TimeStop.")+names[i],values[i]?"1":"0"});
++    rows->push_back({"TimeStop.Duration",std::to_string(s.durationSeconds)});rows->push_back({"TimeStop.Cooldown",std::to_string(s.cooldownSeconds)});
++    rows->push_back({"TimeStop.DamageScale",std::to_string(s.damageScale)});
++}
++void load_time_stop_settings(std::vector<StringPairSettingDBRow>* rows){
++    auto s=time_stop_runtime::getSettings();
++    for(auto& row:*rows){
++        if(row.name.compare(0,9,"TimeStop.")!=0)continue;
++        try{
++            if(row.name=="TimeStop.Duration"||row.name=="TimeStop.Cooldown"){
++                std::size_t n=0;int v=std::stoi(row.value,&n);if(n!=row.value.size()||v<0||v>3600)continue;
++                if(row.name=="TimeStop.Duration")s.durationSeconds=static_cast<unsigned>(v);else s.cooldownSeconds=static_cast<unsigned>(v);
++            }else if(row.name=="TimeStop.DamageScale"){
++                std::size_t n=0;float v=std::stof(row.value,&n);if(n==row.value.size()&&v>=0&&v<=10)s.damageScale=v;
++            }else{
++                if(row.value!="0"&&row.value!="1")continue;bool v=row.value=="1";
++                if(row.name=="TimeStop.FreezeAnimations")s.freezeAnimations=v;
++                else if(row.name=="TimeStop.DelayedDamage")s.delayedDamage=v;
++                else if(row.name=="TimeStop.FreezePlayerVehicle")s.freezePlayerVehicle=v;
++                else if(row.name=="TimeStop.FreezePlayerThrownItems")s.freezePlayerThrownItems=v;
++                else if(row.name=="TimeStop.ExcludeGroupMembers")s.excludeGroupMembers=v;
++                else if(row.name=="TimeStop.Effects")s.effects=v;
++                else if(row.name=="TimeStop.Sounds")s.sounds=v;
++                else if(row.name=="TimeStop.ShowText")s.showText=v;
++            }
++        }catch(const std::exception&){/* Invalid persisted values keep defaults. */}
++    }
++    time_stop_runtime::setSettings(s);
++}
 diff --git a/EnhancedNativeTrainer/src/features/tyresmokemenu.cpp b/EnhancedNativeTrainer/src/features/tyresmokemenu.cpp
 index acd65fb69ccdb9899982e2c00e52cf58493e7763..db90ff66cf030dd7195f17ab0b8326b04ce201c0 100644
 --- a/EnhancedNativeTrainer/src/features/tyresmokemenu.cpp
@@ -7203,27 +8879,32 @@ index ae5d932cfd7faef5198d19145bdfe288904f7da5..74b2a426389920cd6078d6e88a687d2e
  }
 \ No newline at end of file
 diff --git a/EnhancedNativeTrainer/src/io/config_io.cpp b/EnhancedNativeTrainer/src/io/config_io.cpp
-index 3b4fbf357e2caa3b1ef525bc65b6ed95009b7326..1c2db319085d130214cc6b204051be642771523a 100644
+index 3b4fbf357e2caa3b1ef525bc65b6ed95009b7326..bdb50504c90df189b29dd4849f680bffadd59630 100644
 --- a/EnhancedNativeTrainer/src/io/config_io.cpp
 +++ b/EnhancedNativeTrainer/src/io/config_io.cpp
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,6 @@
 +#include "../io/translation.h"
++#include "../features/time_stop.h"
 +#include "../features/rope_gun.h"
  /*
  Part of the Enhanced Native Trainer project.
  https://github.com/gtav-ent/GTAV-EnhancedNativeTrainer
-@@ -505,6 +507,7 @@ TrainerConfig::TrainerConfig(){
+@@ -505,6 +508,8 @@ TrainerConfig::TrainerConfig(){
  }
  
  KeyInputConfig::KeyInputConfig(){
++	install_time_stop_key_defaults(this);
 +	install_rope_key_defaults(this);
  	this->keyConfigs[KeyConfig::KEY_TOGGLE_MAIN_MENU] = new KeyConfig(VK_F4);
  
  	this->keyConfigs[KeyConfig::KEY_MENU_UP] = new KeyConfig(VK_NUMPAD8);
-@@ -641,6 +644,14 @@ const std::string KeyConfig::KEY_HOT_9 = std::string("hotkey_9");
+@@ -641,6 +646,17 @@ const std::string KeyConfig::KEY_HOT_9 = std::string("hotkey_9");
  // unbound) - preserved as-is rather than silently "fixed" here.
  std::map<std::string, ControllerBind> controller_binds =
  {
++	{ "KEY_TIME_STOP_TOGGLE", { CONTROLLER_BUTTON_NONE, CONTROLLER_BUTTON_NONE } },
++	{ "KEY_TIME_STOP_TARGET", { CONTROLLER_BUTTON_NONE, CONTROLLER_BUTTON_NONE } },
++	{ "KEY_TIME_STOP_VEHICLE", { CONTROLLER_BUTTON_NONE, CONTROLLER_BUTTON_NONE } },
 +	{ "KEY_ROPE_TIGHTEN", { CONTROLLER_BUTTON_NONE, CONTROLLER_BUTTON_NONE } },
 +	{ "KEY_ROPE_LOOSEN", { CONTROLLER_BUTTON_NONE, CONTROLLER_BUTTON_NONE } },
 +	{ "KEY_ROPE_SCOPE", { CONTROLLER_BUTTON_NONE, CONTROLLER_BUTTON_NONE } },

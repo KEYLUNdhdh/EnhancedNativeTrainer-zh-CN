@@ -1,0 +1,68 @@
+{
+  "status": "installed_pair_verified",
+  "version": "ENT-58.0-zh-CN-time-stop-core-rc1",
+  "started_at": "2026-12-08T20:29:24.968649+08:00",
+  "completed_at": "2026-12-08T20:29:26.218925+08:00",
+  "user_authorization": "打包，替换掉游戏目录下面的asi和ini",
+  "game_directory": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced",
+  "files": [
+    {
+      "member": "EnhancedNativeTrainer.asi",
+      "installed_path": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\EnhancedNativeTrainer.asi",
+      "bytes": 13650944,
+      "sha256": "103eb701d7edbe89ddd2544cd8fb13c5ec5345cfb5085993a9321bcde62528f2",
+      "previous_sha256": "0a68ad8517fe5f797f4888b2c2f194aba452991a994b546086bd33601afd972e",
+      "backup_path": "C:\\Users\\KEYLUN\\Documents\\ChatGPT\\gta5\\dist\\ENT-58.0-zh-CN-time-stop-core-rc1\\pre-install-backup\\EnhancedNativeTrainer.asi.bak"
+    },
+    {
+      "member": "Enhanced Native Trainer/translation.ini",
+      "installed_path": "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\Enhanced Native Trainer\\translation.ini",
+      "bytes": 106287,
+      "sha256": "25c711fd0c722d642690d3614f16b71f742285f518959a18f949776aefc1289a",
+      "previous_sha256": "45ae49acbdeb3643ef888678378651eb1c3805bed847291cd3517a408b493cce",
+      "backup_path": "C:\\Users\\KEYLUN\\Documents\\ChatGPT\\gta5\\dist\\ENT-58.0-zh-CN-time-stop-core-rc1\\pre-install-backup\\translation.ini.bak"
+    }
+  ],
+  "archives": {
+    "ENT-58.0-zh-CN-time-stop-core-rc1.zip": "448bfa67eb78cf891102faf289105d82f58e1724b67df66441770d9523ac4ad6",
+    "ENT-58.0-zh-CN-time-stop-core-rc1-source.zip": "aad2520cd6ba3a18696bebc245b726e5672f1f18d6fd91de971a08e0a8205f71"
+  },
+  "source_base_head": "0f3465d4f28a751a27651a0964e6db2241e6cf81",
+  "source_has_uncommitted_changes": true,
+  "source_patch_sha256": "ee563c436bfa90cee2cc4abb37339a3f244f34fa940c6adb7d320c446ea003cb",
+  "package_manifest_sha256": "53500b9571f040fbc83957d7c69618d710f8c53fe4b5fe0606f1472c287b673d",
+  "protected_inventory_files": 241,
+  "changed_files": {
+    "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\Enhanced Native Trainer\\translation.ini": {
+      "before": "45ae49acbdeb3643ef888678378651eb1c3805bed847291cd3517a408b493cce",
+      "after": "25c711fd0c722d642690d3614f16b71f742285f518959a18f949776aefc1289a"
+    },
+    "D:\\SteamLibrary\\steamapps\\common\\Grand Theft Auto V Enhanced\\EnhancedNativeTrainer.asi": {
+      "before": "0a68ad8517fe5f797f4888b2c2f194aba452991a994b546086bd33601afd972e",
+      "after": "103eb701d7edbe89ddd2544cd8fb13c5ec5345cfb5085993a9321bcde62528f2"
+    }
+  },
+  "unchanged_files": 239,
+  "personal_xml_preserved": true,
+  "database_preserved": true,
+  "featureRopeGun": 0,
+  "game_started": false,
+  "in_game_validation": "not_run",
+  "time_stop_stage": {
+    "stage": "core_candidate",
+    "default_toggle_key": "J",
+    "open_gates": [
+      "complete projectile enumeration is unavailable in the current SDK and installed SHV exports",
+      "projectile fuse, lifetime and explosion timers are not guaranteed to stop",
+      "V1.3 ped native flag 292 needs Enhanced population/streaming validation",
+      "rotor read requires successful runtime version/probe/signature checks; current disk image has no match",
+      "native physics, extreme damage and precise collision impulse fidelity remain untested",
+      "original source/audio reuse authorization not obtained; no original binaries/assets redistributed"
+    ],
+    "game_validation": "not_run"
+  },
+  "runtime_diagnostics": {
+    "rope_diagnostics_compiled": false,
+    "runtime_debug_log_enabled": false
+  }
+}

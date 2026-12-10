@@ -8,6 +8,9 @@
 *.ps1 text eol=lf
 *.cpp text eol=lf
 *.h text eol=lf
+*.rc text eol=lf
+# Keep validation receipts byte-identical to their recorded SHA-256 snapshots.
+/validation/*.json -text whitespace=cr-at-eol
 .gitattributes text eol=lf
 .gitignore text eol=lf
 # Preserve the reviewed document and baseline bytes, including intentional separators.

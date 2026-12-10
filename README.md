@@ -1,10 +1,16 @@
 # Enhanced Native Trainer 简体中文菜单补丁
 
-**最新源码 V2（未构建 ASI）：** 在 `8c4e111` / 功能源码 `50db993` 上增加按需 Hybrid Ray-OBB 识别、驾驶座优先及独立尸体腾座阶段，分别验证后集成。保留原生成功目标、乘车三态、输入门槛、1000ms 事务/回滚与 P11 核心；不改绳索枪及 P11 核心策略。本次获后续授权提交并推送联合源码；不生成 ASI、不打包、不安装，也不启动游戏。现有候选包不包含 V2 或强制换座修订。见[完整实现、默认参数、限制和实机验收](docs/vehicle-teleport-gun-v2.md)及[源码验证记录](validation/bodyguard-driving-report.json)。
+**当前源码（2026-12-10，尚未构建为新 ASI）：** 增加独立实现的时停模块，并对照 ZaWarudo V1.3 DLL 的静态方法行为补齐位置约束、逐帧 Ped 维护、玩家移动保护及多帧动量恢复。默认 J，可通过 ENT 菜单和快捷键重绑定。新增生产 NativeHost 回归先复现 7 项失败，修正后 374 条断言通过；另有 339 条控制器断言、39 条读取器断言、23 单元 SDK 检查和 64 文件补丁重放。没有执行原 DLL、复制其实现或分发其音效。见[功能及限制](docs/time-stop.md)、[V1.3 对照报告](docs/time-stop-v13-alignment.md)和[当前源码验证](validation/time-stop-v13-alignment.json)。
 
-**本轮独立换座修订（仅源码）：** 普通 NPC、保镖和陌生驾驶员统一强制腾座，增加即时清任务、必要的车外坐标移动、实际腾座确认、临时限制释放及完整回滚诊断；正常/回滚各 1000ms。与传送枪共享原样提取的三态乘车判断，保留两者各自业务策略。现有 ASI 不包含本次修订。见[换座实现与验收](docs/vehicle-seat-exchange.md)和[联合验证记录](validation/bodyguard-driving-report.json)。
+**当前本机安装候选 `ENT-58.0-zh-CN-time-stop-core-rc1`：** 2026-12-08 获授权构建并替换 ASI 与配套 INI，个人 XML 和数据库保留、绳索枪关闭。该二进制早于上述 12 月 10 日修正，不能用它验证新源码。本仓库不跟踪本地 `dist/` 包；安装历史见[回执](validation/time-stop-core-install.json)，游戏内效果尚未验收。
 
-**最新候选 `ENT-58.0-zh-CN-teleport-ride-state-rc1`：** 2026-12-07 获授权构建并打包，功能源码固定为 `50db993`。修复传送枪把非零车辆 getter 误当作当前乘车的问题，统一区分步行、确认入座与上下车/状态矛盾，并补充玩家及 NPC 原始状态日志。Release/x64 构建及 2497 条控制器断言、2215 个翻译键测试通过。提供 ASI 与配套 INI，未安装到游戏，新构建仍待实测。见[构建记录](validation/build-report.json)、[乘车状态与验证说明](docs/vehicle-teleport-gun.md)和[源码验证记录](validation/bodyguard-driving-report.json)。
+**历史构建候选 `ENT-58.0-zh-CN-seat-force-v2-rc1`：** 以功能源码 `d53d732` 构建，包含普通 NPC/保镖/陌生司机强制换座、共享三态乘车判断、完整回滚诊断，以及传送枪 V2 Hybrid 识别和驾驶座优先。Release/x64 构建及 3298 条控制器断言、2215 个翻译键测试通过。提供 ASI 与配套 INI，并附对应源码包；该轮未安装、未启动游戏。历史检查见[独立验证记录](validation/seat-force-v2-package-verification.json)及[强制换座说明](docs/vehicle-seat-exchange.md)。
+
+**源码 V2（已用于 seat-force-v2-rc1）：** 在 `8c4e111` / 功能源码 `50db993` 上增加按需 Hybrid Ray-OBB 识别、驾驶座优先及独立尸体腾座阶段，分别验证后集成。保留原生成功目标、乘车三态、输入门槛、1000ms 事务/回滚与 P11 核心；不改绳索枪及 P11 核心策略。联合源码已提交为 `d53d732`，本次后续获授权构建并打包为 `seat-force-v2-rc1`；未安装、未启动游戏。旧 `50db993` 候选包不包含 V2 或强制换座修订。见[完整实现、默认参数、限制和实机验收](docs/vehicle-teleport-gun-v2.md)及[源码验证记录](validation/bodyguard-driving-report.json)。
+
+**强制换座修订：** 普通 NPC、保镖和陌生驾驶员统一强制腾座，增加即时清任务、必要的车外坐标移动、实际腾座确认、临时限制释放及完整回滚诊断；正常/回滚各 1000ms。与传送枪共享原样提取的三态乘车判断，保留两者各自业务策略。最新 `seat-force-v2-rc1` 构建包含本次修订。见[换座实现与验收](docs/vehicle-seat-exchange.md)和[联合验证记录](validation/bodyguard-driving-report.json)。
+
+**历史候选 `ENT-58.0-zh-CN-teleport-ride-state-rc1`：** 2026-12-07 获授权构建并打包，功能源码固定为 `50db993`。修复传送枪把非零车辆 getter 误当作当前乘车的问题，统一区分步行、确认入座与上下车/状态矛盾，并补充玩家及 NPC 原始状态日志。Release/x64 构建及 2497 条控制器断言、2215 个翻译键测试通过。提供 ASI 与配套 INI，未安装到游戏，新构建仍待实测。见[构建记录](validation/build-report.json)、[乘车状态与验证说明](docs/vehicle-teleport-gun.md)和[源码验证记录](validation/bodyguard-driving-report.json)。
 
 **已有候选 `ENT-58.0-zh-CN-teleport-ray-rc1`：** 包含 `f151f61` 的传送枪相机射线修复：按下时相机快照、2000 米异步射线、查询取消、松键重试与诊断日志。该旧包没有 `50db993` 乘车状态修复，保留作历史候选。
 
@@ -28,8 +34,8 @@
 
 | 内容 | 位置与状态 |
 |---|---|
-| 安装用 ASI 与翻译表 | `dist/ENT-58.0-zh-CN-teleport-ride-state-rc1.zip`，包含 `50db993` 乘车状态修复 ASI 和配套 2215 键 INI |
-| V2 源码接入补丁 | [`patches/menu-localization.patch`](patches/menu-localization.patch)，应用于固定上游提交；未构建为新 ASI |
+| 本地安装用 ASI 与翻译表 | `dist/ENT-58.0-zh-CN-time-stop-core-rc1.zip`，配套 2241 键 INI；未包含 12 月 10 日源码修正，`dist/` 不进入 Git |
+| 当前源码接入补丁 | [`patches/menu-localization.patch`](patches/menu-localization.patch)，应用于固定上游提交，包含 V2、强制换座、输入修复和当前时停源码 |
 | 每处上下文的处理记录 | [`localization/context-bindings.json`](localization/context-bindings.json) |
 | 构建和验证记录 | [`docs/实现与验证.md`](docs/实现与验证.md) |
 | 构建哈希与源码测试回执 | [`validation/build-report.json`](validation/build-report.json)保留现有候选构建；[当前源码验证](validation/bodyguard-driving-report.json)记录乘车状态基线失败、修复回归及历史功能证据 |
@@ -62,8 +68,8 @@ python scripts/verify_bodyguard_reproducibility.py
 - 原有审阅完整性检查通过；125条修订逐键核对。
 - 新键的格式占位符和 GTA 控制标记校核通过。
 - 274 个静态数据表保持原值，1 个热键表仅尾部追加；显示与游戏资源标识分开处理。
-- 实际生产 C++ 读取器对全部2215个键逐一核验，并测试 UTF-8、BOM、CRLF、空值回退、缺文件回退、空格保存及列表存储期。
-- 已发布 `50db993` 候选在发布时通过 Release/x64 编译、2497 条控制器断言、14 单元 SDK 语法检查与 46 文件补丁回放。当前 V2 仅做源码验证，当前计数和范围见源码验证记录，不能将旧 ASI 的构建证明套用于 V2。
+- 实际生产 C++ 读取器对当前全部2241个键逐一核验，并测试 UTF-8、BOM、CRLF、空值回退、缺文件回退、空格保存及列表存储期。
+- 已发布 `50db993` 候选在发布时通过 Release/x64 编译、2497 条控制器断言、14 单元 SDK 语法检查与 46 文件补丁回放。新 `seat-force-v2-rc1` 以 `d53d732` 完成 Release/x64 构建，3298 条控制器断言及 2215 个翻译键测试通过；实际包的构建证据见 `validation/build-report.json`，游戏验收仍待进行。
 - 保镖驾驶使用真实控制器源码进行模拟 native 测试，并校验重复生成、干净上游补丁回放和新源文件收录。
 - **游戏内测试未完成**，实机检查表见安装说明。
 

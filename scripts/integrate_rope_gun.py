@@ -35,7 +35,7 @@ ACTIONS=[('Tighten','Rope: Tighten (Hold)','绳索：收紧（按住）'),('Loos
 
 def apply(files,replace,add):
     for key,(en,zh) in MESSAGES.items():add('RopeGun.'+key,en,zh)
-    for name in ('rope_gun.cpp','rope_gun.h','rope_gun_policy.h','rope_gun_keys.cpp','rope_gun_menu.cpp'):
+    for name in ('rope_gun.cpp','rope_gun.h','rope_gun_policy.h','rope_gun_keys.cpp','rope_gun_menu.cpp','rope_gun_trace.cpp','rope_gun_trace.h','rope_gun_trace_file.h'):
         files['features/'+name]=(ROOT/'features/rope_gun'/name).read_text(encoding='utf-8')
     fn='features/script.cpp'
     files[fn]='#include "rope_gun.h"\n'+files[fn]

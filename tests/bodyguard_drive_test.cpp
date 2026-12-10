@@ -369,6 +369,10 @@ bool vehicle_seat_change_in_vehicle(Vehicle);
 bool vehicle_seat_change_keeps_passenger(Ped,Vehicle);
 #include "vehicle_seats.h"
 #include "vehicle_teleport_gun.h"
+bool timeStopPaused=false;
+std::uint32_t timeStopPausedMs=0;
+bool time_stop_world_active(){return timeStopPaused;}
+std::uint32_t time_stop_logical_clock(std::uint32_t real){return real-timeStopPausedMs;}
 #include "bodyguard_drive_under_test.cpp"
 #include "vehicle_seats_under_test.cpp"
 #include "vehicle_teleport_gun.h"
@@ -383,6 +387,7 @@ bool vehicle_seat_change_keeps_passenger(Ped,Vehicle);
 int checks=0;
 #define CHECK(x) do { ++checks; if(!(x)) throw std::runtime_error(std::string(__func__)+":"+std::to_string(__LINE__)+": " #x); } while(false)
 void setup(Mode mode=Mode::Destination) {
+    timeStopPaused=false;timeStopPausedMs=0;
     fake::keyboard=false;fake::foreground=true;fake::foreignProcess=fake::mouseLeft=fake::mouseRight=false;fake::mouseLowBits=0;
     vehicle_teleport_local::tx=vehicle_teleport_local::Transaction{};
     vehicle_teleport_local::aimQuery=vehicle_teleport_local::TargetQuery{};
@@ -936,6 +941,22 @@ void rolloverTests(){
     CHECK(watch.observe(4000,7)==Recovery::None);CHECK(watch.observe(4400,7)==Recovery::None);
     CHECK(watch.observe(4800,7)==Recovery::Reissue);
 }
+void timeStopDrivingPauseTest(){
+    begin(Mode::Wander);
+    auto phaseBefore=session.phase;
+    int navBefore=fake::navCalls;
+    auto pausedAt=fake::time;
+    timeStopPaused=true;
+    tick(300000);
+    CHECK(session.phase==phaseBefore);CHECK(fake::navCalls==navBefore);
+    timeStopPausedMs+=fake::time-pausedAt;
+    timeStopPaused=false;
+    tick(400);
+    CHECK(session.phase==Phase::Driving);
+    CHECK(fake::navCalls==navBefore);
+    CHECK(!session.probeFault);
+    setup();
+}
 #include "vehicle_teleport_gun_cases.h"
 #include "vehicle_teleport_ray_cases.h"
 #include "vehicle_teleport_input_cases.h"
@@ -962,7 +983,7 @@ int main(int argc,char** argv){
         if(argc>1 && std::string(argv[1])=="occupancy-source") {gunOccupancyRequestReproTest(argc>2 ? std::stoi(argv[2]) : 20);std::cout<<"PASS: teleport source occupancy, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="occupancy") {gunOccupancyAllTests();std::cout<<"PASS: teleport occupancy, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="ray") {gunRayAllTests();std::cout<<"PASS: teleport ray acquisition and lifecycle, "<<checks<<" assertions\n";return 0;}
-        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();int seatStart=checks;seatTests();int seatChecks=checks-seatStart;menuTests();rolloverTests();
+        rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();timeStopDrivingPauseTest();int seatStart=checks;seatTests();int seatChecks=checks-seatStart;menuTests();rolloverTests();
         int gunStartChecks=checks;gunOccupancyAllTests();gunRayAllTests();gunPhysicalInputAllTests();gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();
         int legacyChecks=checks;gunGeometryTests();gunHybridAllTests();gunDriverAllTests();gunV2IntegrationTests();int gunChecks=checks-gunStartChecks;
         int forceStart=checks;seatForceAllTests();int forceChecks=checks-forceStart;

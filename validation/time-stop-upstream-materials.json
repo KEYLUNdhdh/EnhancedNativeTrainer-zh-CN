@@ -1,0 +1,58 @@
+{
+  "status": "release_package_acquired_and_statically_inspected",
+  "date": "2026-12-08",
+  "source_page": "https://www.gta5-mods.com/scripts/freeze-time-mod",
+  "download_page": "https://www.gta5-mods.com/scripts/freeze-time-mod/download/203248",
+  "download_url": "https://files.gta5-mods.com/uploads/freeze-time-mod/2414ac-FreezeTime.zip",
+  "archive_sha256": "6f0a8fc10642c162cdbe5a0b198f09f61774283997369262b89112632d307f58",
+  "archive_bytes": 2600751,
+  "files": [
+    {
+      "name": "scripts/ZaWarudo.dll",
+      "bytes": 67584,
+      "sha256": "c544c24fa00255351bb0825f9a97684bc64bf4e8990f0a603322fce232f8a917"
+    },
+    {
+      "name": "scripts/ZaWarudo/ZaWarudo.ini",
+      "bytes": 2831,
+      "sha256": "c6995908762d5fbfeb304e97d8362763abd62e438be88f2a67f8f0d1154f2d3f"
+    },
+    {
+      "name": "scripts/ZaWarudo/README.md",
+      "bytes": 5485,
+      "sha256": "52f48f940c7ab90363c12e809be7fdfd682d35ef10a97a9b6e062aa3d8e533a7"
+    },
+    {
+      "name": "scripts/ZaWarudo/sounds/clock.wav",
+      "bytes": 2734244,
+      "sha256": "95e3d0d9fb9a53b2d701d4a1e6d932d070c822c9db64a33942fdfc1517329b58"
+    },
+    {
+      "name": "scripts/ZaWarudo/sounds/resume.wav",
+      "bytes": 149984,
+      "sha256": "12703d8147ba210ce3114ac000bfd608aa4df7d24daa193c452c604de477c89b"
+    },
+    {
+      "name": "scripts/ZaWarudo/sounds/stinger.wav",
+      "bytes": 299924,
+      "sha256": "fe886674979c5213ce19582f3a941f0dc024c9cf239bd2c8ebd541b568f9196c"
+    }
+  ],
+  "official_source_in_package": false,
+  "explicit_port_or_asset_redistribution_permission_found": false,
+  "code_copied_from_v13": false,
+  "dll_executed": false,
+  "installed": false,
+  "adapted_behavior_evidence": [
+    "package INI and README defaults",
+    "static native/member interface inventory, no reconstructed source incorporation"
+  ],
+  "licensed_layout_reference": {
+    "repository": "Chiheb-Bacha/ScriptHookVDotNetEnhanced",
+    "commit": "d8e474fb2779f12a0c04282645d561a1d675ec77",
+    "license": "zlib",
+    "notice": "third-party-notices/time-stop-shvdne.txt"
+  },
+  "game_exe_static_profile": "build/research/time-stop-20261208/enhanced-exe-profile.json",
+  "shv_export_inventory": "build/research/time-stop-20261208/scripthook-exports.json"
+}

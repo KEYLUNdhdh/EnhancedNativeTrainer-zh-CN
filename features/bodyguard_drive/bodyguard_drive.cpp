@@ -2,6 +2,7 @@
 #include "bodyguard_drive.h"
 #include "bodyguard_drive_policy.h"
 #include "bodyguard_drive_points.h"
+#include "time_stop.h"
 #include "bodyguards.h"
 #include "vehicle_seats.h"
 #include "drive_to_marker.h"
@@ -121,7 +122,7 @@ bool selectionInitialized = false;
 bool confirmLatched = false;
 
 Hash navigationHash() { return session.actualTask; }
-Tick now() { return static_cast<Tick>(MISC::GET_GAME_TIMER()); }
+Tick now() { return time_stop_logical_clock(static_cast<Tick>(MISC::GET_GAME_TIMER())); }
 bool live(Ped p) { return p && ENTITY::DOES_ENTITY_EXIST(p) && !PED::IS_PED_DEAD_OR_DYING(p, true); }
 bool registered(Ped p) {
     return std::find(spawnedENTBodyguards.begin(), spawnedENTBodyguards.end(), p) != spawnedENTBodyguards.end();
@@ -845,6 +846,7 @@ void bodyguard_drive_release_seat_passenger(Ped ped) {
     if (ped!=session.driver.ped) bodyguard_drive_before_dismiss(ped);
 }
 void maintain_bodyguard_drive() {
+    if (time_stop_world_active()) return;
     pollProbe();
     // Keyboard selection is already release-triggered. Only poll the level-
     // triggered controller accept; get_button_state would consume keyboard

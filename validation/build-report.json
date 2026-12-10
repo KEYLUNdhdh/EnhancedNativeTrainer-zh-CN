@@ -1,8 +1,9 @@
 {
-  "version": "ENT-58.0-zh-CN-teleport-ride-state-rc1",
+  "version": "ENT-58.0-zh-CN-time-stop-core-rc1",
   "status": "candidate_pending_in_game_validation",
-  "source_commit": "7abd367e35408619bac52dcdf316767c7a8b8ae7",
-  "created_at": "2026-12-07T11:17:27.700910+08:00",
+  "working_tree_dirty": true,
+  "source_commit": "0f3465d4f28a751a27651a0964e6db2241e6cf81",
+  "created_at": "2026-12-08T20:29:12.629962+08:00",
   "upstream_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
   "review_commit": "e0ac25bac85c20451617d94f52815477b52091df",
   "build": {
@@ -20,7 +21,7 @@
   },
   "validation": {
     "status": "passed",
-    "ini_keys": 2215,
+    "ini_keys": 2241,
     "revised_existing_keys": 125,
     "reviewed_contexts": 1536,
     "integrated_contexts": 1410,
@@ -37,150 +38,203 @@
     "inherited_token_mismatches": [],
     "in_game_validation": "not_run"
   },
-  "runtime_test": "PASS: production loader, all 2215 translations, UTF-8, BOM/CRLF, whitespace, persistence, context separation, owned lists, missing-file and blank fallback",
+  "runtime_test": "PASS: production loader, all 2241 translations, UTF-8, BOM/CRLF, whitespace, persistence, context separation, owned lists, missing-file and blank fallback",
   "bodyguard_test": {
     "status": "passed",
     "game_validation": "not_run",
     "files": {
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
-      "scripts/integrate_vehicle_seats.py": "f3b814009c308cde5f62efedb2e574c58039073fbe49492afcc5fdbccbed98d2",
-      "tests/vehicle_teleport_ray_cases.h": "096a41249c02a01a16280a8869984fae4573f19140b688b2ee7acfb7b4a2d23c",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
-      "features/vehicle_teleport_gun/vehicle_teleport_gun.cpp": "0d7be13b8412547e40964715a346de80bddfef2b5af935ce163b9b6a4332cc1f",
-      "build/source/EnhancedNativeTrainer/src/features/vehicles.cpp": "faa971639d118143394089877325707c7f5fb9cf31976861630baee68953b383",
-      "build/source/EnhancedNativeTrainer/src/features/teleportation.cpp": "31b508e81e8942ff97601e136b46e64ac9cb0c78a9b326b2dd8e6990561a0f25",
-      "tests/vehicle_teleport_gun_cases.h": "e44a68025ef947c445522a20f81b822cf6337c8ce01bb2ea6133ca2f4dcca218",
-      "scripts/test_bodyguard_drive.ps1": "d264d791dcf7725baa653f7ca622fcffef5dce088eb07b3c63fc492142198575",
-      "scripts/integrate_vehicle_teleport_gun.py": "ff0d024757dce9574e604e2f9b3cf45494892a708455e72025acbd001f6f6b1f",
-      "scripts/check_bodyguard_drive.py": "9dbe4d0f1524df62addac9fe74ab8288883e86dfddbd527376ba73a23caa478f",
-      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "b01e2c881cc739d17bf62436deb99be20cdaf11f07e273c8417e4c27ae768f64",
-      "features/bodyguard_drive/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
-      "features/bodyguard_drive/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "6f97eb7734544b6af7636ec5388fc7f22c4f3ecdd9c7b6b44a2ffaab146d8fe4",
-      "scripts/integrate_bodyguard_drive.py": "b84d6fb05c23ce0b689abd3c5be0bd9a9ebe6d879f8301bd7889d915d26064d5",
-      "scripts/integrate.py": "2ab8b784bedf0b84fc9fdaadac98f3e242287439c125613e919540fe9909e845",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
-      "build/source/EnhancedNativeTrainer/src/features/weapons.cpp": "6f1f4ffc998a51287d2b8603c2e87bd3539eeba6d1eab040ac2a8e5d0cc20dce",
-      "features/vehicle_seats/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
-      "features/bodyguard_drive/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
-      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
-      "tests/vehicle_teleport_occupancy_cases.h": "d01dcc892ca274fafa3274f9bb8ad81942ed95429a719e6dec3f13becf19b2ba",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "0d7be13b8412547e40964715a346de80bddfef2b5af935ce163b9b6a4332cc1f",
+      "tests/vehicle_teleport_hybrid_cases.h": "d88cf6fc342bc35528128420f069347ff2f496189ae1517eb178ea3df71e4ccd",
+      "tests/vehicle_teleport_gun_cases.h": "b43f2edfdf7df49688a829807b84561279bace45753c14a7806b2b4f6c23bf8e",
       "features/vehicle_teleport_gun/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
-      "scripts/check_vehicle_teleport_gun.py": "6d551de9e5a83e9e763b5110ec11f4278310c0e0965e344fe864c6c0e02ddb01",
-      "tests/bodyguard_drive_test.cpp": "261d478defb83eef6e080b8ebec5ea8b6d98a08f0e0086594e5630152760d32a",
-      "features/bodyguard_drive/tour_points.json": "a95329a0b3c5bbbcd45f72b020adfcbb5db64b64f0a0c094352a2e15d9140416",
+      "tests/vehicle_teleport_geometry_cases.h": "3350a895de9f499f886a463871881d94b0e968287ff3a900c356963c6b97e9b0",
+      "features/bodyguard_drive/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.cpp": "108f5b9ac721c7bdff2a25f97251ec77bb5b0085642eb8560e69c8c18afe76b0",
+      "build/source/EnhancedNativeTrainer/src/features/weapons.cpp": "6f1f4ffc998a51287d2b8603c2e87bd3539eeba6d1eab040ac2a8e5d0cc20dce",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "e112da9161611111f4804b9a9045ddece4de0ea05f48526fbe108634fa70f5ea",
+      "features/vehicle_teleport_gun/vehicle_teleport_targeting.h": "2df7d5eef74ee0b2ba6425d6f20a9fc08913896591a59a7b782d714fd9dc44a4",
+      "features/vehicle_seats/vehicle_ride_state.h": "2d73ff0415d71ac1939308ead2aa385b7eab0661524c0d9382e4c81fed77db23",
+      "features/bodyguard_drive/bodyguard_drive.cpp": "e112da9161611111f4804b9a9045ddece4de0ea05f48526fbe108634fa70f5ea",
+      "build/source/EnhancedNativeTrainer/src/features/vehicles.cpp": "faa971639d118143394089877325707c7f5fb9cf31976861630baee68953b383",
+      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "2ecba3555c57d434cf4fee1d3642aaabcb85d7e7dd3d51ae746b9c9248d368de",
+      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.h": "2df7d5eef74ee0b2ba6425d6f20a9fc08913896591a59a7b782d714fd9dc44a4",
+      "tests/vehicle_teleport_driver_cases.h": "a1b3cb6d35b8492069dac96fe584afbb4b92745d42e4c41ada17e9cd2be64772",
+      "scripts/test_bodyguard_drive.ps1": "1c7267758a457d462b45df7049b56e58dae6d3422b7418c98b593fc432c32568",
+      "build/source/EnhancedNativeTrainer/src/features/teleportation.cpp": "704ea2e13194f0a5dcf95931a114116ba8c070af2ff75bd565a4ef1c6553a242",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "ff3dc55d050ec6069d9184d60e0e338ae3bf397fc319bf39375de7dc4023f91f",
+      "scripts/integrate_vehicle_seats.py": "49c80864fd7a3e6fef0177d2efbf44377ac55705d8aa76f592da736ec656ce8f",
+      "tests/vehicle_teleport_v2_cases.h": "e3315b446694f5f61e75fe887058063aa262613f0dab795c85fb9f943bbf4019",
+      "scripts/integrate_vehicle_teleport_gun.py": "1e5727119eeaecc34886090f5d4dbd0a76f7762327d105a2b0eca7f223bb968d",
+      "tests/vehicle_teleport_ray_cases.h": "90da355bb1c1ae37b66c8a62724fcdfa989827f64f7a4dddc61d374e3fbcc70e",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "cabfb98bfcd5d82f68330a682c620ddb1b965a1e9307ac2505d27ec65f03a79d",
+      "tests/vehicle_teleport_occupancy_cases.h": "d01dcc892ca274fafa3274f9bb8ad81942ed95429a719e6dec3f13becf19b2ba",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_geometry.h": "ed5ddb25266834f889efe78d320c1f8c668d0f74631719814fc8c62418e7b0ad",
+      "features/vehicle_teleport_gun/vehicle_teleport_geometry.h": "ed5ddb25266834f889efe78d320c1f8c668d0f74631719814fc8c62418e7b0ad",
+      "features/vehicle_teleport_gun/vehicle_teleport_targeting.cpp": "108f5b9ac721c7bdff2a25f97251ec77bb5b0085642eb8560e69c8c18afe76b0",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.cpp": "13ae3538df6ab12c0e0132f9d7a2f6bc063f3d156076b47645e5c9df026221f6",
+      "features/vehicle_teleport_gun/vehicle_teleport_gun.cpp": "ff3dc55d050ec6069d9184d60e0e338ae3bf397fc319bf39375de7dc4023f91f",
+      "tests/vehicle_teleport_input_cases.h": "6e39c9a9606c2a3fc9b9e27e1795bde2e8a5e2cdbcebb9b59c975fd72e7816bc",
+      "tests/vehicle_seat_force_cases.h": "70d62d7c61f304b329cf99367b241326be2577de2c491468a84c7b212c05b699",
+      "features/vehicle_seats/vehicle_seats.cpp": "c27dc3dc5b1ac78e05cc3252105394f5584da9f53785b0045d92bd97e398d425",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_ride_state.h": "2d73ff0415d71ac1939308ead2aa385b7eab0661524c0d9382e4c81fed77db23",
+      "features/bodyguard_drive/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
       "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive_points.h": "66010def1de8528ff527e7d983489571b603c5a8a15169e5c4192838516ed9cd",
+      "scripts/integrate.py": "190f4d22260c215917ff14eb35365053a19c02f277c48696a0eb2e1cc510f002",
+      "scripts/check_vehicle_teleport_gun.py": "cd68ce82d01b9d7c74d39b88887b4e6904566e368cdd161088d2abb5f22758f1",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
+      "scripts/integrate_bodyguard_drive.py": "2da25607e1b24ed8b28b1924b3606c24ef7b91eb2a9c8a9efb0375e339aa32fa",
+      "scripts/check_bodyguard_drive.py": "53abc4e5a2c129f38fe325bcb10305fc1885d7de4ee5b328f80574c23e2e7419",
+      "features/bodyguard_drive/tour_points.json": "a95329a0b3c5bbbcd45f72b020adfcbb5db64b64f0a0c094352a2e15d9140416",
       "features/vehicle_seats/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f"
+      "features/vehicle_teleport_gun/vehicle_teleport_seat_policy.h": "b29c251141790c2906127776bb47cee01bffe3bc39aba8608fc39e27e478f6f0",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c27dc3dc5b1ac78e05cc3252105394f5584da9f53785b0045d92bd97e398d425",
+      "tests/vehicle_teleport_v2_integration_cases.h": "2f2df215d273e25f0b39d09ec4960a9e3eb16a2a0787b4f09e4202e5bf2404ef",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.h": "b29c251141790c2906127776bb47cee01bffe3bc39aba8608fc39e27e478f6f0",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
+      "tests/bodyguard_drive_test.cpp": "be77ea44cddd18ad3b388ea6b6149bfb38d4fb875385ff27e1b62f5068879ee9",
+      "features/vehicle_teleport_gun/vehicle_teleport_seat_policy.cpp": "13ae3538df6ab12c0e0132f9d7a2f6bc063f3d156076b47645e5c9df026221f6"
     },
-    "result": "PASS: production bodyguard + seat + teleport controllers, 1915 assertions (709 P11 regression + 146 seat + 1060 teleport); mocked natives, no in-game validation"
+    "result": "PASS: production bodyguard + seat + teleport controllers, 2867 assertions (715 P11 regression + 146 seat + 1732 teleport + 274 forced seat); legacy_total=2066; mocked natives, no in-game validation"
   },
   "rope_test": {
     "status": "passed",
     "game_validation": "not_run",
     "files": {
-      "build/source/EnhancedNativeTrainer/src/features/../io/config_io.cpp": "1eab75c55d116405b2d85370a7bcedf34cc96764dd57bf75bd1785e24de4752b",
-      "scripts/integrate_bodyguard_drive.py": "b84d6fb05c23ce0b689abd3c5be0bd9a9ebe6d879f8301bd7889d915d26064d5",
-      "build/source/EnhancedNativeTrainer/src/features/rope_gun_policy.h": "b564f7a43e7b885768a8227311774b55bd87f587eb1de98dfd411192830e3c39",
-      "tests/rope_gun_test.cpp": "b8fa9b28e702b4cef3438ce744dd75e8e6023189907762f3778947c98917b07d",
-      "scripts/check_rope_gun.py": "910314a864d899e65c44ad7d26c219e81a6511e48d330de120e299e4d5253c70",
-      "features/rope_gun/rope_gun.h": "57b1a35912f44a9d25c9818c44a5fe297606c0967b70902673ec7d0b3a9252ee",
-      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "b01e2c881cc739d17bf62436deb99be20cdaf11f07e273c8417e4c27ae768f64",
-      "build/source/EnhancedNativeTrainer/src/features/misc.cpp": "1e9b2f6e7f2a3462f971779e0139ce9adab30cfa23b46aa7ed2b7ab5c88c66a1",
-      "build/source/EnhancedNativeTrainer/src/features/rope_gun.cpp": "27586f778730cb6f39f9c128de33a4f08ae7a9d21a66fb9da406d6aa9a6ab3d9",
-      "features/rope_gun/rope_gun.cpp": "27586f778730cb6f39f9c128de33a4f08ae7a9d21a66fb9da406d6aa9a6ab3d9",
-      "scripts/integrate_rope_gun.py": "6cba82e00b731c71ac71a5720958dc31d76163592a96a41f6d40561472e98375",
-      "build/source/EnhancedNativeTrainer/src/features/hotkeys.h": "5dd2b45653b92ec123ec12755757ee8c27d00fd974c74fb3fd7f7026ada16bf6",
-      "build/source/EnhancedNativeTrainer/src/features/weapons.cpp": "6f1f4ffc998a51287d2b8603c2e87bd3539eeba6d1eab040ac2a8e5d0cc20dce",
-      "scripts/test.ps1": "3227f9030b23a236df12440259902b865e068a25663a4a67cc212c6dda2f8a23",
-      "scripts/test_rope_gun.ps1": "8112f43243601038c03243d590b991f5cf3f2e0b5b2464c27244b3047140db59",
-      "build/source/EnhancedNativeTrainer/src/features/rope_gun_keys.cpp": "d4a2d4c620c09929be563ef9e3052d2a22c3e58b31e0284d8f21e1998019b8c7",
-      "features/rope_gun/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
-      "build/source/EnhancedNativeTrainer/src/features/hotkeys.cpp": "f156daab51fa46728d2aa4c81cf730f353603967b50981759138db94a95b158a",
-      "scripts/check_localization.py": "cdc2f79398d38aa37734513d7db2466338afaf5767d0c89276575439f4f9cd5b",
-      "build/source/EnhancedNativeTrainer/src/features/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
-      "scripts/integrate.py": "2ab8b784bedf0b84fc9fdaadac98f3e242287439c125613e919540fe9909e845",
-      "build/source/EnhancedNativeTrainer/src/features/rope_gun.h": "57b1a35912f44a9d25c9818c44a5fe297606c0967b70902673ec7d0b3a9252ee",
-      "scripts/record_bodyguard_validation.py": "c10b9011a3017d1af720ae48b6ea4857b6d80ecedd16d4b083740cfd3c14f6af",
       "features/rope_gun/rope_gun_keys.cpp": "d4a2d4c620c09929be563ef9e3052d2a22c3e58b31e0284d8f21e1998019b8c7",
-      "scripts/check_vehicle_teleport_gun.py": "6d551de9e5a83e9e763b5110ec11f4278310c0e0965e344fe864c6c0e02ddb01",
-      "scripts/check_bodyguard_sdk.ps1": "a86c9394f37bdd67f8881ec01e19cf9251b10a7894c9c12371a48940fadf7a00",
-      "features/rope_gun/rope_gun_policy.h": "b564f7a43e7b885768a8227311774b55bd87f587eb1de98dfd411192830e3c39"
+      "tests/rope_trace_cases.h": "bc07f178d33f01fa0bb5f0aadbbed8b41094be0189b38f6208933440f522f1cf",
+      "tests/rope_gun_test.cpp": "f7aaba3590b2ddc0a7e6c8165344b65140b5b44c4edb873ecf15b49e517f31d7",
+      "features/rope_gun/rope_gun_trace.cpp": "8f7e465f3264be492684b0eb0e6e70fb62342086a34f88903720274e34cfb6f2",
+      "scripts/test.ps1": "dc3bedac4c6944f25f7407e6bb3f94aaab5a0f2c9a54c585c247db05052cbe86",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun.h": "57b1a35912f44a9d25c9818c44a5fe297606c0967b70902673ec7d0b3a9252ee",
+      "features/rope_gun/rope_gun_trace_file.h": "b7e369411dc87b46904d3cda64818194f53651aa9e4512048b17396484b413dc",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_trace_file.h": "b7e369411dc87b46904d3cda64818194f53651aa9e4512048b17396484b413dc",
+      "scripts/integrate_rope_gun.py": "8b630567ade34ecab4c4b0e68b548e5f44a85769f8303105947b41f5dc0d34ab",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
+      "features/rope_gun/rope_gun_policy.h": "b564f7a43e7b885768a8227311774b55bd87f587eb1de98dfd411192830e3c39",
+      "build/source/EnhancedNativeTrainer/src/features/../io/config_io.cpp": "996966dbfd5cfef87d9d2799d75ee66c426f319c8a3f4e87732358ba7a4a1833",
+      "features/rope_gun/rope_gun.h": "57b1a35912f44a9d25c9818c44a5fe297606c0967b70902673ec7d0b3a9252ee",
+      "features/rope_gun/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
+      "scripts/check_localization.py": "b8464854e6bc65cdff70dc212ab9388c5a931a52018602a259830c276d93c768",
+      "scripts/record_bodyguard_validation.py": "55f92807f47e50aaac7a72ada63ad082b5680722f8298bfae2e34e0c50d31510",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_trace.h": "012b5a2df6351b3c8cf49dd8165b87c91275096dac32520673aaeb1a1470de0e",
+      "scripts/test_rope_gun.ps1": "3f0b9f2580bf6cd9d839aa14bbd1890a547831aa39e785744fe57551d8a26441",
+      "build/source/EnhancedNativeTrainer/src/features/misc.cpp": "1e9b2f6e7f2a3462f971779e0139ce9adab30cfa23b46aa7ed2b7ab5c88c66a1",
+      "build/source/EnhancedNativeTrainer/src/features/hotkeys.cpp": "f156daab51fa46728d2aa4c81cf730f353603967b50981759138db94a95b158a",
+      "features/rope_gun/rope_gun.cpp": "79f6ffe610587f1c843926884c37d04744f7f5e2ce41c90a0c9bee19d37f4a1f",
+      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "2ecba3555c57d434cf4fee1d3642aaabcb85d7e7dd3d51ae746b9c9248d368de",
+      "build/source/EnhancedNativeTrainer/src/features/weapons.cpp": "6f1f4ffc998a51287d2b8603c2e87bd3539eeba6d1eab040ac2a8e5d0cc20dce",
+      "build/source/EnhancedNativeTrainer/src/features/hotkeys.h": "ed4d586c932f5b51171642852359896acfea60dbbe3b168b8c41d05ca37278e8",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_keys.cpp": "d4a2d4c620c09929be563ef9e3052d2a22c3e58b31e0284d8f21e1998019b8c7",
+      "scripts/check_rope_gun.py": "b21956861cd441cbbc45872d1ab20c85bed3148b22b24934227a59f3782c142d",
+      "scripts/integrate.py": "190f4d22260c215917ff14eb35365053a19c02f277c48696a0eb2e1cc510f002",
+      "scripts/check_vehicle_teleport_gun.py": "cd68ce82d01b9d7c74d39b88887b4e6904566e368cdd161088d2abb5f22758f1",
+      "scripts/integrate_bodyguard_drive.py": "2da25607e1b24ed8b28b1924b3606c24ef7b91eb2a9c8a9efb0375e339aa32fa",
+      "scripts/check_rope_trace.py": "238b4362541a78f2dd56338d2ed178128e16fcfb2a17d3c5d5730860c4c78776",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_policy.h": "b564f7a43e7b885768a8227311774b55bd87f587eb1de98dfd411192830e3c39",
+      "scripts/check_bodyguard_sdk.ps1": "e2cdebca5afc198100341f53fed38540ecd2dba1942024b965a033ce7694845a",
+      "features/rope_gun/rope_gun_trace.h": "012b5a2df6351b3c8cf49dd8165b87c91275096dac32520673aaeb1a1470de0e",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun.cpp": "79f6ffe610587f1c843926884c37d04744f7f5e2ce41c90a0c9bee19d37f4a1f",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_trace.cpp": "8f7e465f3264be492684b0eb0e6e70fb62342086a34f88903720274e34cfb6f2"
     },
-    "result": "PASS: production rope controller, keys, menu and math (all), 582 assertions; mocked natives, no in-game validation"
+    "release_result": "PASS: production rope controller, keys, menu and math (all), 583 assertions; mocked natives, no in-game validation",
+    "result": "PASS: production rope controller, keys, menu and math (all), 5482 assertions; mocked natives, no in-game validation"
   },
   "sdk_syntax_check": {
-    "status": "passed",
-    "output": "bodyguard_drive.cpp\nvehicle_seats.cpp\nvehicle_teleport_gun.cpp\nrope_gun.cpp\nrope_gun_keys.cpp\nrope_gun_menu.cpp\nweapons.cpp\nvehicles.cpp\nbodyguards.cpp\ndrive_to_marker.cpp\nscript.cpp\nhotkeys.cpp\nmisc.cpp\nconfig_io.cpp",
-    "kind": "MSVC x64 syntax only, no linking or ASI",
-    "files": {
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "6f97eb7734544b6af7636ec5388fc7f22c4f3ecdd9c7b6b44a2ffaab146d8fe4",
-      "build/source/EnhancedNativeTrainer/src/features/rope_gun_keys.cpp": "d4a2d4c620c09929be563ef9e3052d2a22c3e58b31e0284d8f21e1998019b8c7",
-      "build/source/EnhancedNativeTrainer/src/features/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
-      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "b01e2c881cc739d17bf62436deb99be20cdaf11f07e273c8417e4c27ae768f64",
-      "build/source/EnhancedNativeTrainer/src/features/vehicles.cpp": "faa971639d118143394089877325707c7f5fb9cf31976861630baee68953b383",
-      "build/source/EnhancedNativeTrainer/src/features/rope_gun.cpp": "27586f778730cb6f39f9c128de33a4f08ae7a9d21a66fb9da406d6aa9a6ab3d9",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "0d7be13b8412547e40964715a346de80bddfef2b5af935ce163b9b6a4332cc1f",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
-      "build/source/EnhancedNativeTrainer/src/features/weapons.cpp": "6f1f4ffc998a51287d2b8603c2e87bd3539eeba6d1eab040ac2a8e5d0cc20dce",
-      "build/source/EnhancedNativeTrainer/src/features/misc.cpp": "1e9b2f6e7f2a3462f971779e0139ce9adab30cfa23b46aa7ed2b7ab5c88c66a1",
-      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
-      "build/source/EnhancedNativeTrainer/src/features/hotkeys.cpp": "f156daab51fa46728d2aa4c81cf730f353603967b50981759138db94a95b158a",
-      "build/source/EnhancedNativeTrainer/src/features/../io/config_io.cpp": "1eab75c55d116405b2d85370a7bcedf34cc96764dd57bf75bd1785e24de4752b",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
-      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
-      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2"
-    },
-    "source_sha256": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
     "units": [
       "bodyguard_drive.cpp",
       "vehicle_seats.cpp",
       "vehicle_teleport_gun.cpp",
+      "vehicle_teleport_targeting.cpp",
+      "vehicle_teleport_seat_policy.cpp",
       "rope_gun.cpp",
       "rope_gun_keys.cpp",
       "rope_gun_menu.cpp",
+      "rope_gun_trace.cpp",
+      "time_stop.cpp",
+      "time_stop_controller.cpp",
+      "time_stop_memory.cpp",
+      "time_stop_menu.cpp",
+      "time.cpp",
       "weapons.cpp",
       "vehicles.cpp",
       "bodyguards.cpp",
       "drive_to_marker.cpp",
+      "teleportation.cpp",
       "script.cpp",
       "hotkeys.cpp",
       "misc.cpp",
       "../io/config_io.cpp"
-    ]
+    ],
+    "status": "passed",
+    "output": "bodyguard_drive.cpp\nvehicle_seats.cpp\nvehicle_teleport_gun.cpp\nvehicle_teleport_targeting.cpp\nvehicle_teleport_seat_policy.cpp\nrope_gun.cpp\nrope_gun_keys.cpp\nrope_gun_menu.cpp\nrope_gun_trace.cpp\ntime_stop.cpp\ntime_stop_controller.cpp\ntime_stop_memory.cpp\ntime_stop_menu.cpp\ntime.cpp\nweapons.cpp\nvehicles.cpp\nbodyguards.cpp\ndrive_to_marker.cpp\nteleportation.cpp\nscript.cpp\nhotkeys.cpp\nmisc.cpp\nconfig_io.cpp",
+    "files": {
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_ride_state.h": "2d73ff0415d71ac1939308ead2aa385b7eab0661524c0d9382e4c81fed77db23",
+      "build/source/EnhancedNativeTrainer/src/features/time_stop.cpp": "8c747815b0a07d50450cd2b60a6f6552626db721c1e539ab1f3ce47164e67079",
+      "build/source/EnhancedNativeTrainer/src/features/time_stop_controller.cpp": "67df975e9746a6abaa97a02a9f82dd0b7422793c51c374afc53689cff583da37",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "ff3dc55d050ec6069d9184d60e0e338ae3bf397fc319bf39375de7dc4023f91f",
+      "build/source/EnhancedNativeTrainer/src/features/time_stop_memory.cpp": "d62c5786666b896ce81162135225ec39028c51021ad33630f195076b1e7c9a85",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
+      "build/source/EnhancedNativeTrainer/src/features/time.cpp": "392d82f9e186102bbd9b81b52bd33a992f083cb043439fde118ec5300d7cb3ec",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_trace.cpp": "8f7e465f3264be492684b0eb0e6e70fb62342086a34f88903720274e34cfb6f2",
+      "build/source/EnhancedNativeTrainer/src/features/../io/config_io.cpp": "996966dbfd5cfef87d9d2799d75ee66c426f319c8a3f4e87732358ba7a4a1833",
+      "build/source/EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
+      "build/source/EnhancedNativeTrainer/src/features/vehicles.cpp": "faa971639d118143394089877325707c7f5fb9cf31976861630baee68953b383",
+      "build/source/EnhancedNativeTrainer/src/features/weapons.cpp": "6f1f4ffc998a51287d2b8603c2e87bd3539eeba6d1eab040ac2a8e5d0cc20dce",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_trace_file.h": "b7e369411dc87b46904d3cda64818194f53651aa9e4512048b17396484b413dc",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_keys.cpp": "d4a2d4c620c09929be563ef9e3052d2a22c3e58b31e0284d8f21e1998019b8c7",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "e112da9161611111f4804b9a9045ddece4de0ea05f48526fbe108634fa70f5ea",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.cpp": "13ae3538df6ab12c0e0132f9d7a2f6bc063f3d156076b47645e5c9df026221f6",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.h": "2df7d5eef74ee0b2ba6425d6f20a9fc08913896591a59a7b782d714fd9dc44a4",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_geometry.h": "ed5ddb25266834f889efe78d320c1f8c668d0f74631719814fc8c62418e7b0ad",
+      "build/source/EnhancedNativeTrainer/src/features/time_stop_menu.cpp": "59f707542c0d29431879443fd4706ea4b6bd28b1f76e58c34b3f8fa8050a2490",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun.cpp": "79f6ffe610587f1c843926884c37d04744f7f5e2ce41c90a0c9bee19d37f4a1f",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.cpp": "108f5b9ac721c7bdff2a25f97251ec77bb5b0085642eb8560e69c8c18afe76b0",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguards.cpp": "cabfb98bfcd5d82f68330a682c620ddb1b965a1e9307ac2505d27ec65f03a79d",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.h": "b29c251141790c2906127776bb47cee01bffe3bc39aba8608fc39e27e478f6f0",
+      "build/source/EnhancedNativeTrainer/src/features/misc.cpp": "1e9b2f6e7f2a3462f971779e0139ce9adab30cfa23b46aa7ed2b7ab5c88c66a1",
+      "build/source/EnhancedNativeTrainer/src/features/teleportation.cpp": "704ea2e13194f0a5dcf95931a114116ba8c070af2ff75bd565a4ef1c6553a242",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c27dc3dc5b1ac78e05cc3252105394f5584da9f53785b0045d92bd97e398d425",
+      "build/source/EnhancedNativeTrainer/src/features/hotkeys.cpp": "f156daab51fa46728d2aa4c81cf730f353603967b50981759138db94a95b158a",
+      "build/source/EnhancedNativeTrainer/src/features/rope_gun_trace.h": "012b5a2df6351b3c8cf49dd8165b87c91275096dac32520673aaeb1a1470de0e",
+      "build/source/EnhancedNativeTrainer/src/features/script.cpp": "2ecba3555c57d434cf4fee1d3642aaabcb85d7e7dd3d51ae746b9c9248d368de",
+      "build/source/EnhancedNativeTrainer/src/features/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
+      "build/source/EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5"
+    },
+    "source_sha256": "e112da9161611111f4804b9a9045ddece4de0ea05f48526fbe108634fa70f5ea",
+    "kind": "MSVC x64 syntax only, no linking or ASI"
   },
   "reproducibility": {
     "status": "passed",
     "upstream_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
-    "generated_file_count": 46,
+    "generated_file_count": 64,
     "idempotent": true,
     "patch_replay_byte_identical": true,
     "clean_pin_generation_byte_identical": true,
     "real_index_preserved": true,
-    "patch_sha256": "1c8a07941c5cf803cd7ebbba55d99216f4f6cb3169c23158c13e341d97ec28d4",
+    "patch_sha256": "ee563c436bfa90cee2cc4abb37339a3f244f34fa940c6adb7d320c446ea003cb",
     "files": {
+      "EnhancedNativeTrainer/src/debug/debuglog.cpp": "e30a3a50d89cc5fb0e4ae2bad697710c06028f306fe5c9f49c8d590a76adae2a",
       "EnhancedNativeTrainer/src/features/aimbot_esp.cpp": "01955a031d2eb3a09873cb0b19c0c44dec25a599e469821fe9b97feb1ad33934",
       "EnhancedNativeTrainer/src/features/airbrake.cpp": "e42f794a6f165914beab740754fe1dd3eef31dd7f25cf0334d9f50860776209e",
       "EnhancedNativeTrainer/src/features/anims.cpp": "6732f4e18be197cb3cb655d9fc31c5cddc6e3ce75e1221dfc0ca9a2980a55fbe",
       "EnhancedNativeTrainer/src/features/area_effect.cpp": "25f1d3025b4dd08bf31af6d51f4689c533cd5be7a7a14adb4ce3afb7f6dcb31c",
-      "EnhancedNativeTrainer/src/features/bodyguards.cpp": "6f97eb7734544b6af7636ec5388fc7f22c4f3ecdd9c7b6b44a2ffaab146d8fe4",
+      "EnhancedNativeTrainer/src/features/bodyguards.cpp": "cabfb98bfcd5d82f68330a682c620ddb1b965a1e9307ac2505d27ec65f03a79d",
       "EnhancedNativeTrainer/src/features/drive_to_marker.cpp": "3c17cc89259aee7298ce584526c3656a40eea2b8b2b91757352ccee2603e3bb5",
       "EnhancedNativeTrainer/src/features/drive_to_marker.h": "938d0d1e3323bfcccd49c1ece226c86e785e647e8b8ffea7b1aebba8788995c8",
       "EnhancedNativeTrainer/src/features/fuel.cpp": "311e96f290d57c676a8b6d3128e596cede6c856f7200c15b7242021bbf77f6ef",
-      "EnhancedNativeTrainer/src/features/hotkeys.h": "5dd2b45653b92ec123ec12755757ee8c27d00fd974c74fb3fd7f7026ada16bf6",
+      "EnhancedNativeTrainer/src/features/hotkeys.h": "ed4d586c932f5b51171642852359896acfea60dbbe3b168b8c41d05ca37278e8",
       "EnhancedNativeTrainer/src/features/misc.cpp": "1e9b2f6e7f2a3462f971779e0139ce9adab30cfa23b46aa7ed2b7ab5c88c66a1",
       "EnhancedNativeTrainer/src/features/neonlightsmenu.cpp": "866dfe27335289cee146dddefddd28b452c5b54703a07d93322a50a30afc4468",
       "EnhancedNativeTrainer/src/features/paintmenu.cpp": "014198382af397128df78d2a598d6444780fba5fa25cdf2c4d3186b721b1495d",
       "EnhancedNativeTrainer/src/features/propplacement.cpp": "503b7cb6fc9939f4857ca2c81f4090cbcd429ac02c00b02b3a130d4b82fd1d7f",
       "EnhancedNativeTrainer/src/features/props.cpp": "db4f51097ea2f33c73a615981c55a628df7bc4b48a263d6afa4834bc0587bb98",
-      "EnhancedNativeTrainer/src/features/script.cpp": "b01e2c881cc739d17bf62436deb99be20cdaf11f07e273c8417e4c27ae768f64",
+      "EnhancedNativeTrainer/src/features/script.cpp": "2ecba3555c57d434cf4fee1d3642aaabcb85d7e7dd3d51ae746b9c9248d368de",
       "EnhancedNativeTrainer/src/features/skins.cpp": "a519c258fbdac1bceee63f3a2ef66a1033c96bf36b4a5f7dc7c230a2f135c6df",
-      "EnhancedNativeTrainer/src/features/teleportation.cpp": "31b508e81e8942ff97601e136b46e64ac9cb0c78a9b326b2dd8e6990561a0f25",
-      "EnhancedNativeTrainer/src/features/time.cpp": "b93d0741b98ea89b7fed58670a0510168a5f0ec47dd1fccde0dda3b4de2691d4",
+      "EnhancedNativeTrainer/src/features/teleportation.cpp": "704ea2e13194f0a5dcf95931a114116ba8c070af2ff75bd565a4ef1c6553a242",
+      "EnhancedNativeTrainer/src/features/time.cpp": "392d82f9e186102bbd9b81b52bd33a992f083cb043439fde118ec5300d7cb3ec",
       "EnhancedNativeTrainer/src/features/tyresmokemenu.cpp": "3dd3f5c3b480fd4e93ebf12bbc1c930345e723c76403b52ed5dafc08f7cdbea1",
       "EnhancedNativeTrainer/src/features/vehicles.cpp": "faa971639d118143394089877325707c7f5fb9cf31976861630baee68953b383",
       "EnhancedNativeTrainer/src/features/vehicle_weapons.cpp": "88a7c78d28b2d58ab274854d03c4fb4f93d2a9c493897b24eea6f3875253cc71",
@@ -189,35 +243,105 @@
       "EnhancedNativeTrainer/src/features/weapons.cpp": "6f1f4ffc998a51287d2b8603c2e87bd3539eeba6d1eab040ac2a8e5d0cc20dce",
       "EnhancedNativeTrainer/src/features/world.cpp": "d39f33f0def33a86d2cc5f7e5e2982ce8670331316e5b44dfb5059869051a335",
       "EnhancedNativeTrainer/src/features/xenonColourMenu.cpp": "4e878c68a74316ec1f47e53aff03924ceeb2b25c950f4555c51eedfe139cd3c7",
-      "EnhancedNativeTrainer/src/io/config_io.cpp": "1eab75c55d116405b2d85370a7bcedf34cc96764dd57bf75bd1785e24de4752b",
+      "EnhancedNativeTrainer/src/io/config_io.cpp": "996966dbfd5cfef87d9d2799d75ee66c426f319c8a3f4e87732358ba7a4a1833",
       "EnhancedNativeTrainer/src/io/translation.cpp": "cebeef1cf73195f0be3f6cf52055e56bd0255f06232d816cd02512a056e4eb49",
       "EnhancedNativeTrainer/src/io/translation.h": "778e557977d2b426b4ce147f76db6d73a1b0d549daa1133699fad2df21570e58",
       "EnhancedNativeTrainer/src/ui_support/menu_functions.cpp": "508b088c65a81edc33483feffd5a89e9082e0503015cce8cf9053b2f6b5dac76",
       "EnhancedNativeTrainer/src/ui_support/menu_functions.h": "e1ffadae50cac06947a245646ad0975b9ecc9af932a834c500e828d3b2023e2a",
-      "EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
+      "EnhancedNativeTrainer/src/features/bodyguard_drive.cpp": "e112da9161611111f4804b9a9045ddece4de0ea05f48526fbe108634fa70f5ea",
       "EnhancedNativeTrainer/src/features/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
       "EnhancedNativeTrainer/src/features/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
       "EnhancedNativeTrainer/src/features/bodyguard_drive_points.h": "66010def1de8528ff527e7d983489571b603c5a8a15169e5c4192838516ed9cd",
-      "EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
+      "EnhancedNativeTrainer/src/features/vehicle_seats.cpp": "c27dc3dc5b1ac78e05cc3252105394f5584da9f53785b0045d92bd97e398d425",
       "EnhancedNativeTrainer/src/features/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
-      "EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "0d7be13b8412547e40964715a346de80bddfef2b5af935ce163b9b6a4332cc1f",
+      "EnhancedNativeTrainer/src/features/vehicle_ride_state.h": "2d73ff0415d71ac1939308ead2aa385b7eab0661524c0d9382e4c81fed77db23",
+      "EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp": "ff3dc55d050ec6069d9184d60e0e338ae3bf397fc319bf39375de7dc4023f91f",
       "EnhancedNativeTrainer/src/features/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
-      "EnhancedNativeTrainer/src/features/rope_gun.cpp": "27586f778730cb6f39f9c128de33a4f08ae7a9d21a66fb9da406d6aa9a6ab3d9",
+      "EnhancedNativeTrainer/src/features/vehicle_teleport_geometry.h": "ed5ddb25266834f889efe78d320c1f8c668d0f74631719814fc8c62418e7b0ad",
+      "EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.cpp": "108f5b9ac721c7bdff2a25f97251ec77bb5b0085642eb8560e69c8c18afe76b0",
+      "EnhancedNativeTrainer/src/features/vehicle_teleport_targeting.h": "2df7d5eef74ee0b2ba6425d6f20a9fc08913896591a59a7b782d714fd9dc44a4",
+      "EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.cpp": "13ae3538df6ab12c0e0132f9d7a2f6bc063f3d156076b47645e5c9df026221f6",
+      "EnhancedNativeTrainer/src/features/vehicle_teleport_seat_policy.h": "b29c251141790c2906127776bb47cee01bffe3bc39aba8608fc39e27e478f6f0",
+      "EnhancedNativeTrainer/src/features/rope_gun.cpp": "79f6ffe610587f1c843926884c37d04744f7f5e2ce41c90a0c9bee19d37f4a1f",
       "EnhancedNativeTrainer/src/features/rope_gun.h": "57b1a35912f44a9d25c9818c44a5fe297606c0967b70902673ec7d0b3a9252ee",
       "EnhancedNativeTrainer/src/features/rope_gun_policy.h": "b564f7a43e7b885768a8227311774b55bd87f587eb1de98dfd411192830e3c39",
       "EnhancedNativeTrainer/src/features/rope_gun_keys.cpp": "d4a2d4c620c09929be563ef9e3052d2a22c3e58b31e0284d8f21e1998019b8c7",
       "EnhancedNativeTrainer/src/features/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
-      "EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj": "23ccd2493606a91bda2abf3a35e9776c230746c39b17bd255df48e8bec7af2b3",
-      "EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters": "bac93023a512d27e79c2eaa7434f59bc3096cfb9b40776bc99a2734a1a1d5fdb"
+      "EnhancedNativeTrainer/src/features/rope_gun_trace.cpp": "8f7e465f3264be492684b0eb0e6e70fb62342086a34f88903720274e34cfb6f2",
+      "EnhancedNativeTrainer/src/features/rope_gun_trace.h": "012b5a2df6351b3c8cf49dd8165b87c91275096dac32520673aaeb1a1470de0e",
+      "EnhancedNativeTrainer/src/features/rope_gun_trace_file.h": "b7e369411dc87b46904d3cda64818194f53651aa9e4512048b17396484b413dc",
+      "EnhancedNativeTrainer/src/features/time_stop.cpp": "8c747815b0a07d50450cd2b60a6f6552626db721c1e539ab1f3ce47164e67079",
+      "EnhancedNativeTrainer/src/features/time_stop.h": "cfeabbe5f0d4c815efc5dd681f351722e5dd6f10a5a37e0d716857bd0380fe2b",
+      "EnhancedNativeTrainer/src/features/time_stop_controller.cpp": "67df975e9746a6abaa97a02a9f82dd0b7422793c51c374afc53689cff583da37",
+      "EnhancedNativeTrainer/src/features/time_stop_controller.h": "a1a8f84374773bd51e4785bba0019c3f6644633afcf7316ec1b4b4ba40baf2fe",
+      "EnhancedNativeTrainer/src/features/time_stop_memory.cpp": "d62c5786666b896ce81162135225ec39028c51021ad33630f195076b1e7c9a85",
+      "EnhancedNativeTrainer/src/features/time_stop_memory.h": "73d68df00250c9245b1281530389566330861296241e86fd603132ce859568d1",
+      "EnhancedNativeTrainer/src/features/time_stop_menu.cpp": "59f707542c0d29431879443fd4706ea4b6bd28b1f76e58c34b3f8fa8050a2490",
+      "EnhancedNativeTrainer/src/features/time_stop_layout.h": "cdf05a7c30b860d16eaf66e21f2222d3d1d8875d15280f99dcd17ef2036953b2",
+      "EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj": "901ecbf8109fd7172bf2eada9fd00a0a061c6951587b5b2e9ee9c8d31cab3eee",
+      "EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters": "8178653db28bc37f4d777b434fd2fe552040b16ad8a244dded7120584f1a7064"
     },
-    "verification_tree": "build\\patch-verification-33f055e7531f4129815644a04c661a03"
+    "verification_tree": "build\\patch-verification-96edca0dd4be4d26aa1a62d3dcd89d0a"
+  },
+  "time_stop_test": {
+    "game_validation": "not_run",
+    "unknown_version_result": "PASS: production checked reader, 2 assertions; synthetic Native host, no GTA process",
+    "files": {
+      "features/time_stop/time_stop_controller.cpp": "67df975e9746a6abaa97a02a9f82dd0b7422793c51c374afc53689cff583da37",
+      "tests/time_stop_memory_test.rc": "23b6e4b69ec123aec84054f70019c38eae05f0b045648a6a4aac1259a0621f6a",
+      "scripts/test_time_stop.ps1": "b90327e358066810e096e9df5e629509604a8a59d5fbbdd63a233fdfaaab10a9",
+      "scripts/check_time_stop.py": "81a24b0222f2b4f5f8184b81fafa2189446cf6431f01f5a966c2a98a4e02d18a",
+      "tests/time_stop_test.cpp": "4d8879f0fcd7327b1e5e161a789ff2a171b8cde3936acdee213b97440ccb10c9",
+      "features/time_stop/time_stop_memory.h": "73d68df00250c9245b1281530389566330861296241e86fd603132ce859568d1",
+      "features/time_stop/time_stop_memory.cpp": "d62c5786666b896ce81162135225ec39028c51021ad33630f195076b1e7c9a85",
+      "features/time_stop/time_stop.cpp": "8c747815b0a07d50450cd2b60a6f6552626db721c1e539ab1f3ce47164e67079",
+      "features/time_stop/time_stop_controller.h": "a1a8f84374773bd51e4785bba0019c3f6644633afcf7316ec1b4b4ba40baf2fe",
+      "features/time_stop/time_stop.h": "cfeabbe5f0d4c815efc5dd681f351722e5dd6f10a5a37e0d716857bd0380fe2b",
+      "features/time_stop/time_stop_menu.cpp": "59f707542c0d29431879443fd4706ea4b6bd28b1f76e58c34b3f8fa8050a2490",
+      "tests/time_stop_memory_test.cpp": "c0e51a2e6b91f13622d65bb09b78b26764de980752f3e60b53228be6cc72b1ff",
+      "features/time_stop/time_stop_layout.h": "cdf05a7c30b860d16eaf66e21f2222d3d1d8875d15280f99dcd17ef2036953b2"
+    },
+    "kind": "offline test executables only; no ASI build",
+    "memory_result": "PASS: production checked reader, 29 assertions; synthetic Native host, no GTA process",
+    "status": "passed",
+    "result": "PASS: production time-stop controller, 339 assertions; native physics not run"
+  },
+  "time_stop_source_checkpoint": {
+    "path": "validation/time-stop-source-validation.json",
+    "sha256": "8dda6a9ddf4b2343cfac08696d1a0d968abc2347284a5fa8edc271de3bcfa4e5"
+  },
+  "time_stop": {
+    "stage": "core_candidate",
+    "default_toggle_key": "J",
+    "open_gates": [
+      "complete projectile enumeration is unavailable in the current SDK and installed SHV exports",
+      "projectile fuse, lifetime and explosion timers are not guaranteed to stop",
+      "V1.3 ped native flag 292 needs Enhanced population/streaming validation",
+      "rotor read requires successful runtime version/probe/signature checks; current disk image has no match",
+      "native physics, extreme damage and precise collision impulse fidelity remain untested",
+      "original source/audio reuse authorization not obtained; no original binaries/assets redistributed"
+    ],
+    "game_validation": "not_run"
+  },
+  "diagnostics": {
+    "rope_diagnostics_compiled": false,
+    "runtime_debug_log_enabled": false
   },
   "controller_assertions": {
-    "bodyguard_seat_teleport": 1915,
-    "rope": 582
+    "bodyguard_seat_teleport": 2867,
+    "rope": 5482
   },
-  "gameplay_commit": "50db9938981c7e44456d3071481cf22b1c15f874",
-  "requested_gameplay_commit": "50db9938981c7e44456d3071481cf22b1c15f874",
+  "controller_assertions_breakdown": {
+    "bodyguard_and_seat_and_teleport": 2716,
+    "P11": 709,
+    "seat_legacy": 146,
+    "teleport": 1587,
+    "seat_force": 274,
+    "rope": 582,
+    "total": 3298
+  },
+  "gameplay_commit": "0f3465d4f28a751a27651a0964e6db2241e6cf81",
+  "requested_gameplay_commit": null,
   "teleport_camera_targeting": {
     "baseline_regression": {
       "baseline": "eff3a4006c74908e7416edfa29747a306a662dcd",
@@ -240,6 +364,7 @@
       "actual_source_seat"
     ],
     "query_budget": 1,
+    "native_probes_per_request_max": 2,
     "release_handle": "only_on_native_status_0_or_2",
     "pending_outputs": "never_read",
     "query_reserves_seats": false,
@@ -256,12 +381,13 @@
     ],
     "game_validation": "not_run",
     "protected_production_sections": {
-      "seat_priority": "0e12c3e0f99bb9f063223c22c070f00290b6d4db9d94498ccf6c77985d7709e2",
-      "ray_and_transaction_limits": "57c6ec2917ccbc7a41906892213e08b386d447b04a2d5668049bbeda51f281cd",
+      "ride_state_resolution": "2d73ff0415d71ac1939308ead2aa385b7eab0661524c0d9382e4c81fed77db23",
+      "P11_transient_association": "e398a0179153d6c374da68908e09882ce087fd7c1e8ada7b21f776d32f5febe6",
       "camera_ray_geometry": "e916f0315aaf863b14203609847d1cb3d8a23846094efca47b4b8c9357de5799",
-      "seat_reservations": "f114910593f9d1788a016be67bf28a4f350ec41b45ca7bf8f9c158bfd6af2d2e",
-      "shooting_suppression": "24a126fa169152fcfcb6e11edde3113759f9b797b86ec706e0f53e6b4ee9ef45"
-    }
+      "shooting_suppression": "24a126fa169152fcfcb6e11edde3113759f9b797b86ec706e0f53e6b4ee9ef45",
+      "input_and_release_gate": "6fd1bd09ce15b40cb765c9892e32492cb2f95bdbf0b850a5826efead4f1ae8fb"
+    },
+    "ride_state_resolution_extracted_without_logic_change": true
   },
   "teleport_ride_state": {
     "functional_base": "f151f61b2eb2545837629bb819522ec59e6afa5b",
@@ -364,80 +490,364 @@
       "on_foot_target_ped_with_stale_handle_rejected",
       "P11_rollback_membership_lag_and_999_1000ms_deadline"
     ],
-    "game_validation": "not_run"
+    "game_validation": "not_run",
+    "baseline_user_report": "normal teleport works; raw Native flags and original 1026 cause not independently remeasured"
+  },
+  "teleport_v2": {
+    "baseline_regression": {
+      "baseline": "8c4e1111c2345ea8192c9866916ad2265b534570",
+      "source_sha256": "0d7be13b8412547e40964715a346de80bddfef2b5af935ce163b9b6a4332cc1f",
+      "production_source_unchanged": true,
+      "runs": [
+        {
+          "mode": "hybrid-repro",
+          "exit_code": 1,
+          "output": "gunHybridReproTest:5: fake::a(1).car==20\n"
+        },
+        {
+          "mode": "driver-repro",
+          "exit_code": 1,
+          "output": "gunDriverPriorityReproTest:8: fake::a(1).seat==-1\n"
+        }
+      ]
+    },
+    "baseline_functional_commit": "50db9938981c7e44456d3071481cf22b1c15f874",
+    "baseline_in_game_status": "user_reports_normal_teleport; not_retested_by_agent",
+    "legacy_controller_assertions": 1915,
+    "legacy_with_rope_assertions": 2497,
+    "module_tests": {
+      "geometry": {
+        "status": "passed",
+        "assertions": 33,
+        "output": "PASS: geometry, 33 assertions"
+      },
+      "hybrid": {
+        "status": "passed",
+        "assertions": 211,
+        "output": "PASS: hybrid picking, 211 assertions"
+      },
+      "driver": {
+        "status": "passed",
+        "assertions": 241,
+        "output": "PASS: driver seating, 241 assertions"
+      },
+      "v2-integration": {
+        "status": "passed",
+        "assertions": 42,
+        "output": "PASS: V2 integration, 42 assertions"
+      }
+    },
+    "new_assertions": 527,
+    "independent_module_A_checkpoint": {
+      "status": "passed",
+      "modes": {
+        "geometry": "PASS: geometry, 33 assertions",
+        "hybrid": "PASS: hybrid picking, 185 assertions"
+      },
+      "files": {
+        "features/vehicle_teleport_gun/vehicle_teleport_geometry.h": "02a59ad4aac651af3be1c7c3080c6f53f5e1b6f78427a48de9b7f5eec2f6c4f4",
+        "features/vehicle_teleport_gun/vehicle_teleport_gun.cpp": "025104c5cc7e4c154a407bdcb55823e752e7b591f2947d89d107986b7a4a8410",
+        "features/vehicle_teleport_gun/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
+        "features/vehicle_teleport_gun/vehicle_teleport_targeting.cpp": "b009b4e7539aa861f4147a2dce601ca1bef4187dd308c8df862623a338514fd8",
+        "features/vehicle_teleport_gun/vehicle_teleport_targeting.h": "fb4f6074118cb037edc627300c35cd54f0977597c619bf6f93399e319e1bcdf8"
+      }
+    },
+    "dead_driver_red_checkpoint": {
+      "checkpoint": "empty-driver-first-before-corpse-support",
+      "source_sha256": "668b214e314fdb768dbcbd12ae9740e3ac3921a761c489a4e516453b27b4510a",
+      "exit_code": 1,
+      "output": "gunDeadDriverReproTest:12: fake::a(1).seat==-1\n"
+    },
+    "module_A": {
+      "method": "native_then_request_only_linear_Ray_OBB_slabs",
+      "ray_range_m": 2000,
+      "deadline_ms": 2000,
+      "single_engine_handle": true,
+      "max_native_probes": 2,
+      "verification_uses_original_deadline": true,
+      "native_valid_vehicle_always_wins": true,
+      "no_retarget_on_seat_failure": true,
+      "pool_api": "worldGetAllVehicles",
+      "pool_initial_capacity": 128,
+      "pool_max_capacity": 4096,
+      "pool_full_at_max": "reject_as_possibly_truncated",
+      "model_cache_capacity": 256,
+      "cached": "model_local_bounds_only",
+      "poses": "fresh_for_every_request_and_commit_revalidation",
+      "broad_phase": "origin_enclosing_sphere_with_Gram_matrix_norm_bound; conservative_for_off_centre_large_models",
+      "selected": "smallest_entry_depth_then_handle; reject_closest_if_occluded_or_not_targetable",
+      "occlusion": "full_box_exit_plus_0.1m_before_known_blocker; current_source_and_loaded_wrecks_can_veto",
+      "precommit": "single_verification_ray_and_fresh_geometries_of_original_complete_pool; never_reselect",
+      "diagnostics": [
+        "detection_method",
+        "pool_count",
+        "pool_truncated",
+        "broad_phase_candidates",
+        "obb_tests",
+        "obb_hits",
+        "blocker_depth",
+        "selected_entry_depth",
+        "selected_vehicle",
+        "scan_elapsed_ms",
+        "verification_elapsed_ms",
+        "rejection_reason"
+      ]
+    },
+    "module_B": {
+      "priority": [
+        "free_driver",
+        "dead_driver_after_confirmed_vacating",
+        "free_passenger",
+        "ordinary_NPC_passenger_when_full",
+        "ENT_bodyguard_passenger_when_full",
+        "reject"
+      ],
+      "corpse_death_native": "IS_ENTITY_DEAD_FALSE",
+      "stage": "VacatingDeadDriver",
+      "operation": "one_TASK_LEAVE_VEHICLE_flag_16",
+      "coordinate_move": false,
+      "delete_or_revive": false,
+      "driver_entry_requires": [
+        "corpse_identity_and_death_preserved",
+        "actual_driver_seat_free",
+        "no_pending_seat_entry",
+        "corpse_on_foot",
+        "finite_exit_position_outside_vehicle_box"
+      ],
+      "dead_driver_wait_ms": 250,
+      "normal_timeout_ms": 1000,
+      "rollback_timeout_ms": 1000,
+      "fallback": "passenger_only_after_observable_owned_leave_terminal_and_no_active_other_task; no_timer_reset",
+      "corpse_rollback": "never_reseat_or_revive",
+      "ENT_dead_cleanup": "defer_while_seat_reserved; preserve_config_after_completion",
+      "native_corpse_behavior": "not_verified_in_Enhanced"
+    },
+    "engineering_defaults_not_user_confirmed": {
+      "pool_initial": 128,
+      "pool_max": 4096,
+      "model_cache": 256,
+      "pose_tolerance": 0.002,
+      "blocker_gap_m": 0.1,
+      "corpse_box_clearance_m": 0.1,
+      "corpse_wait_ms": 250
+    },
+    "protected_feature_files": {
+      "features/bodyguard_drive/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
+      "features/bodyguard_drive/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
+      "features/bodyguard_drive/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
+      "features/bodyguard_drive/tour_points.json": "a95329a0b3c5bbbcd45f72b020adfcbb5db64b64f0a0c094352a2e15d9140416",
+      "features/rope_gun/rope_gun.cpp": "27586f778730cb6f39f9c128de33a4f08ae7a9d21a66fb9da406d6aa9a6ab3d9",
+      "features/rope_gun/rope_gun.h": "57b1a35912f44a9d25c9818c44a5fe297606c0967b70902673ec7d0b3a9252ee",
+      "features/rope_gun/rope_gun_keys.cpp": "d4a2d4c620c09929be563ef9e3052d2a22c3e58b31e0284d8f21e1998019b8c7",
+      "features/rope_gun/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
+      "features/rope_gun/rope_gun_policy.h": "b564f7a43e7b885768a8227311774b55bd87f587eb1de98dfd411192830e3c39"
+    },
+    "head_unchanged": true,
+    "index_unstaged": true,
+    "game_validation": "not_run",
+    "in_game_performance": "not_measured"
+  },
+  "seat_force": {
+    "baseline_regression": {
+      "status": "expected_failure",
+      "baseline": "8c4e1111c2345ea8192c9866916ad2265b534570",
+      "production_source_sha256": "c906445ed3589530c3155328a9461a7ffc6fb27c384864074270898c39507046",
+      "command": "build/tests/bodyguard_drive_test.exe force-repro",
+      "exit_code": 1,
+      "output": "seatForceRefusedExitRepro:8: fake::a(1).seat==1"
+    },
+    "green_reproduction": {
+      "status": "passed",
+      "assertions": 4,
+      "output": "PASS: forced seat exit tracer, 4 assertions"
+    },
+    "production_tests": {
+      "status": "passed",
+      "assertions": 274,
+      "output": "PASS: forced seat exchange, 274 assertions"
+    },
+    "request_roles": [
+      "ordinary_passenger",
+      "ENT_bodyguard",
+      "unregistered_driver"
+    ],
+    "mechanism": [
+      "owned_BlockNonTemporaryEvents_17",
+      "CLEAR_PED_TASKS_IMMEDIATELY",
+      "single_TASK_LEAVE_VEHICLE_16_immediate_attempt",
+      "cancel_owned_pending_leave_before_insertion",
+      "SET_ENTITY_COORDS_NO_OFFSET_false_false_true_if_still_not_out",
+      "confirm_OnFoot_and_actual_empty_seat_and_no_pending_entry",
+      "insert_player",
+      "insert_original_NPC",
+      "confirm_both_seated"
+    ],
+    "autonomous_leave_completion_required": false,
+    "normal_timeout_ms": 1000,
+    "rollback_timeout_ms": 1000,
+    "third_seat": false,
+    "create_delete_damage_Natives": false,
+    "unrelated_passengers_modified": false,
+    "AI_tasks_restored": false,
+    "temporary_restriction": "restore only this module-owned config flag on the same identity",
+    "engineering_defaults_not_user_confirmed": {
+      "outside_model_lateral_margin_m": 0.75
+    },
+    "coverage": [
+      "same_frame",
+      "full_vehicle",
+      "moving_rotated_vehicle",
+      "refused_leave",
+      "failed_forced_exit",
+      "normal_and_other_stale_raw_vehicle_handles",
+      "inconsistent_membership",
+      "external_real_vehicle",
+      "delayed_insertion_and_sitting",
+      "source_and_target_takeover",
+      "pending_third_party_entry",
+      "P11_driver_handoff",
+      "P11_passenger_tolerance",
+      "preexisting_restriction",
+      "identity_loss",
+      "geometry_invalid",
+      "independent_deadlines_and_timer_wrap",
+      "explicit_rollback_result"
+    ],
+    "shared_ride_resolver": {
+      "path": "features/vehicle_seats/vehicle_ride_state.h",
+      "exact_validated_body_preserved": true,
+      "teleport_business_code_preserved": true,
+      "identity_and_occupancy_helpers_preserved": true,
+      "sha256": "2d73ff0415d71ac1939308ead2aa385b7eab0661524c0d9382e4c81fed77db23"
+    },
+    "changed_existing_source_paths": [
+      "docs/vehicle-seat-exchange.md",
+      "docs/安装与实机验收.md",
+      "features/vehicle_seats/vehicle_seats.cpp",
+      "features/vehicle_teleport_gun/vehicle_teleport_gun.cpp",
+      "localization/context-bindings.json",
+      "scripts/check_bodyguard_drive.py",
+      "scripts/check_bodyguard_sdk.ps1",
+      "scripts/check_rope_gun.py",
+      "scripts/check_vehicle_teleport_gun.py",
+      "scripts/integrate_bodyguard_drive.py",
+      "scripts/integrate_vehicle_seats.py",
+      "scripts/record_bodyguard_validation.py",
+      "scripts/test_bodyguard_drive.ps1",
+      "tests/bodyguard_drive_test.cpp",
+      "tests/vehicle_teleport_gun_cases.h",
+      "tests/vehicle_teleport_ray_cases.h"
+    ],
+    "added_source_paths": [
+      "features/vehicle_seats/vehicle_ride_state.h",
+      "scripts/record_vehicle_seat_force_validation.py",
+      "tests/vehicle_seat_force_cases.h"
+    ],
+    "changed_generated_files_from_previous_V2": [
+      "EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj",
+      "EnhancedNativeTrainer/EnhancedNativeTrainer.vcxproj.filters",
+      "EnhancedNativeTrainer/src/features/vehicle_ride_state.h",
+      "EnhancedNativeTrainer/src/features/vehicle_seats.cpp",
+      "EnhancedNativeTrainer/src/features/vehicle_teleport_gun.cpp"
+    ],
+    "protected_feature_files": {
+      "features/bodyguard_drive/bodyguard_drive.cpp": "4c3986aa70fb44f446c8ae978832143a5e854fe9facc15ee210ae65f96d7e817",
+      "features/bodyguard_drive/bodyguard_drive.h": "954d2cbc3297d6c9d470090de0757eef6d412203da4a24ee8d36fb3913c0eec2",
+      "features/bodyguard_drive/bodyguard_drive_policy.h": "9993e25fe10cfc89db4ef483026df4853def92a5d6143b08513c4805327bdd61",
+      "features/bodyguard_drive/tour_points.json": "a95329a0b3c5bbbcd45f72b020adfcbb5db64b64f0a0c094352a2e15d9140416",
+      "features/rope_gun/rope_gun.cpp": "27586f778730cb6f39f9c128de33a4f08ae7a9d21a66fb9da406d6aa9a6ab3d9",
+      "features/rope_gun/rope_gun.h": "57b1a35912f44a9d25c9818c44a5fe297606c0967b70902673ec7d0b3a9252ee",
+      "features/rope_gun/rope_gun_keys.cpp": "d4a2d4c620c09929be563ef9e3052d2a22c3e58b31e0284d8f21e1998019b8c7",
+      "features/rope_gun/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
+      "features/rope_gun/rope_gun_policy.h": "b564f7a43e7b885768a8227311774b55bd87f587eb1de98dfd411192830e3c39",
+      "features/vehicle_seats/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
+      "features/vehicle_teleport_gun/vehicle_teleport_geometry.h": "ed5ddb25266834f889efe78d320c1f8c668d0f74631719814fc8c62418e7b0ad",
+      "features/vehicle_teleport_gun/vehicle_teleport_gun.h": "5d77c9c14e37f3299a55b35abdc31633b4f02af95b51fd5b2cb99e9b6ee4b4f5",
+      "features/vehicle_teleport_gun/vehicle_teleport_seat_policy.cpp": "13ae3538df6ab12c0e0132f9d7a2f6bc063f3d156076b47645e5c9df026221f6",
+      "features/vehicle_teleport_gun/vehicle_teleport_seat_policy.h": "b29c251141790c2906127776bb47cee01bffe3bc39aba8608fc39e27e478f6f0",
+      "features/vehicle_teleport_gun/vehicle_teleport_targeting.cpp": "108f5b9ac721c7bdff2a25f97251ec77bb5b0085642eb8560e69c8c18afe76b0",
+      "features/vehicle_teleport_gun/vehicle_teleport_targeting.h": "2df7d5eef74ee0b2ba6425d6f20a9fc08913896591a59a7b782d714fd9dc44a4"
+    },
+    "native_research": {
+      "fixed_sdk_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
+      "sdk": "upstream-ent/EnhancedNativeTrainer/inc/natives.h",
+      "references": [
+        "https://raw.githubusercontent.com/citizenfx/natives/master/TASK/ClearPedTasksImmediately.md",
+        "https://raw.githubusercontent.com/citizenfx/natives/master/ENTITY/SetEntityCoordsNoOffset.md",
+        "https://raw.githubusercontent.com/citizenfx/natives/master/PED/SetPedIntoVehicle.md",
+        "https://raw.githubusercontent.com/citizenfx/natives/master/TASK/TaskLeaveVehicle.md",
+        "https://raw.githubusercontent.com/citizenfx/natives/master/PED/SetPedConfigFlag.md"
+      ]
+    },
+    "in_game_validation": "not_run",
+    "limitation": "Mocked Native effects cannot prove all Enhanced vehicles, collision safety, or cancellation of arbitrary late engine effects"
+  },
+  "source_validation_checkpoint": {
+    "path": "validation/bodyguard-driving-report.json",
+    "sha256": "fdda285e0f2f57f25e8e9076f7ec2b317a44f57bd6cab65458a1c50eae2185f8",
+    "status": "offline_verified_in_game_pending",
+    "kind": "historical_pre_build_source_validation"
+  },
+  "packaging_recipe": {
+    "path": "scripts/package.py",
+    "sha256": "4d68969aea1563f85c938ef52e3472656294749f02300adab50ae1a747f52460",
+    "modified_after_gameplay_commit": true
   },
   "rope_ray_range_m": 500,
-  "source_patch_sha256": "1c8a07941c5cf803cd7ebbba55d99216f4f6cb3169c23158c13e341d97ec28d4",
+  "source_patch_sha256": "ee563c436bfa90cee2cc4abb37339a3f244f34fa940c6adb7d320c446ea003cb",
   "source_archive": {
-    "filename": "ENT-58.0-zh-CN-teleport-ride-state-rc1-source.zip",
-    "sha256": "ae8aaf651929a570c14f712b863ba91237c3f0071d3443edac09d8c2a282cc2c"
+    "filename": "ENT-58.0-zh-CN-time-stop-core-rc1-source.zip",
+    "sha256": "aad2520cd6ba3a18696bebc245b726e5672f1f18d6fd91de971a08e0a8205f71"
   },
   "files": {
     "EnhancedNativeTrainer.asi": {
-      "bytes": 13051392,
-      "sha256": "7e8b48f334547fbafc7bb4a856e8c49a855fdad064c718bc39312765917f3a64"
+      "bytes": 13650944,
+      "sha256": "103eb701d7edbe89ddd2544cd8fb13c5ec5345cfb5085993a9321bcde62528f2"
     },
     "Enhanced Native Trainer/translation.ini": {
-      "bytes": 104956,
-      "sha256": "fad1a8f5afe1945fe32738a85d8bf3dadaad50a55e7b5dd93de6d6e8c00afa88"
+      "bytes": 106287,
+      "sha256": "25c711fd0c722d642690d3614f16b71f742285f518959a18f949776aefc1289a"
     },
     "INSTALL-zh-CN.md": {
-      "bytes": 3202,
-      "sha256": "f8f62821ac92592e918188c558ed109ae461d9098df19952327bf0c3718cf4b4"
+      "bytes": 5075,
+      "sha256": "6b708c050a9d032dda53c6bb984fd1d8d6b5b8fdbb3defbf42053f381bb321fa"
     },
     "LICENSE.md": {
       "bytes": 18385,
       "sha256": "4fa9969f58ba3459e32be8dfc9e1bb663b096e73a2dcefe854cf6676046d8418"
     },
     "NOTICE.md": {
-      "bytes": 1035,
-      "sha256": "4b2045c0baf4d8cdf913897e1ffbffafbbf11bda04970000a344115281b5601f"
+      "bytes": 1517,
+      "sha256": "e8eaeb61b3996e43d4265c1e3fda456aa86ad3f86cf9fd0e3d0d2eb9c05dff1c"
+    },
+    "TIME-STOP-zh-CN.md": {
+      "bytes": 9085,
+      "sha256": "fb3780be4ad4f915319636a56dfa16838c651c9c50ee4669be15882d78e62981"
+    },
+    "third-party-notices/time-stop-shvdne.txt": {
+      "bytes": 1922,
+      "sha256": "5206d9fdcec48e09bd18b13cfb3fc60c4b4ee510c849901ac0e1915473718c56"
     }
   },
   "archives": {
-    "ENT-58.0-zh-CN-teleport-ride-state-rc1.zip": "4538099633745cb519fe5d2530e9c7d408a404effb28d0f7e1e745cfd2151fa8",
-    "ENT-58.0-zh-CN-teleport-ride-state-rc1-source.zip": "ae8aaf651929a570c14f712b863ba91237c3f0071d3443edac09d8c2a282cc2c"
+    "ENT-58.0-zh-CN-time-stop-core-rc1.zip": "448bfa67eb78cf891102faf289105d82f58e1724b67df66441770d9523ac4ad6",
+    "ENT-58.0-zh-CN-time-stop-core-rc1-source.zip": "aad2520cd6ba3a18696bebc245b726e5672f1f18d6fd91de971a08e0a8205f71"
   },
-  "source_file_count": 179,
-  "game_installation_modified": false,
+  "source_file_count": 196,
+  "game_installation_modified": true,
   "in_game_test_owner": "user",
   "test_receipt": {
     "files": {
-      "build/source/EnhancedNativeTrainer/src/io/translation.cpp": "cebeef1cf73195f0be3f6cf52055e56bd0255f06232d816cd02512a056e4eb49",
       "tests/translation_test.cpp": "f18b703a44211686970fa4f0282ae29a3376e9737c9ea88b295f2ef1579299eb",
-      "localization/translation.ini": "fad1a8f5afe1945fe32738a85d8bf3dadaad50a55e7b5dd93de6d6e8c00afa88",
-      "build/source/EnhancedNativeTrainer/src/io/translation.h": "778e557977d2b426b4ce147f76db6d73a1b0d549daa1133699fad2df21570e58"
+      "build/source/EnhancedNativeTrainer/src/io/translation.h": "778e557977d2b426b4ce147f76db6d73a1b0d549daa1133699fad2df21570e58",
+      "localization/translation.ini": "25c711fd0c722d642690d3614f16b71f742285f518959a18f949776aefc1289a",
+      "build/source/EnhancedNativeTrainer/src/io/translation.cpp": "cebeef1cf73195f0be3f6cf52055e56bd0255f06232d816cd02512a056e4eb49"
     },
     "status": "passed"
   },
-  "packaging_verification": {
-    "status": "passed",
-    "requested_gameplay_commit": "50db9938981c7e44456d3071481cf22b1c15f874",
-    "generated_and_recipe_teleport_source_match_requested_commit": true,
-    "runtime_archive_exact_entries": [
-      "Enhanced Native Trainer/translation.ini",
-      "EnhancedNativeTrainer.asi",
-      "INSTALL-zh-CN.md",
-      "LICENSE.md",
-      "NOTICE.md",
-      "manifest.json"
-    ],
-    "archive_crc_checks": "passed",
-    "runtime_and_source_payload_hashes": "passed",
-    "binary_ride_state_markers": [
-      "raw_vehicle=",
-      "ride_state=",
-      "transition-or-inconsistent",
-      "source-state-unsettled",
-      "npc-exit-observed"
-    ],
-    "old_dist_files_preserved": 35,
-    "installed_files_preserved": {
-      "EnhancedNativeTrainer.asi": "8f62d5b35c5ddeaa62631aeb48cea558b0501c7895d96435d54add5428dab362",
-      "Enhanced Native Trainer/translation.ini": "7679af14e1308b98490d9c8d1001bb7c254068f97e8b6f38ec2a2603a4b35989"
-    },
-    "extracted_payload_directory": "dist/ENT-58.0-zh-CN-teleport-ride-state-rc1",
-    "game_installation_modified": false,
-    "in_game_validation": "not_run"
+  "installation_receipt": {
+    "path": "validation/time-stop-core-install.json",
+    "sha256": "2e058c2416c854f2b086dc8bb192721f5c6462b47890c68dd0fbe9bce3d5e16f",
+    "status": "installed_pair_verified"
   }
 }

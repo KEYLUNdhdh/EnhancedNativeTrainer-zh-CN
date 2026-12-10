@@ -1,0 +1,30 @@
+ENT time-stop uses the read-only CEntity frozen-position bit layout documented by
+ScriptHookVDotNetEnhanced. The reader is an altered C++ implementation; it is not
+the original SHVDNE library. All game changes go through ScriptHookV natives.
+
+Source: Chiheb-Bacha/ScriptHookVDotNetEnhanced
+Commit: d8e474fb2779f12a0c04282645d561a1d675ec77
+File: source/scripting_v3/GTA/Entities/Entity.cs, IsPositionFrozen getter
+Read-only fact: bit 1 of the byte at CEntity + 0x2E.
+Runtime use requires a recognized Enhanced executable version and an independent
+native freeze/read/unfreeze validation using a disposable module-owned object.
+No unverified world field is read. This does not prove other entity offsets.
+The optional Enhanced rotor reader uses the instruction shape from
+source/core/NativeMemory.cs:4297-4303. It requires one match in the runtime code
+sections, an aligned bounded displacement and a finite bounded field value.
+The absence of a validated match disables rotor reads and rotor-speed writes.
+
+Copyright (C) 2015 crosire, kagikn
+Copyright (C) 2025 Chiheb-Bacha
+
+This software is  provided 'as-is', without any express  or implied  warranty. In no event will the
+authors be held liable for any damages arising from the use of this software.
+Permission  is granted  to anyone  to use  this software  for  any  purpose,  including  commercial
+applications, and to alter it and redistribute it freely, subject to the following restrictions:
+
+  1. The origin of this software must not be misrepresented; you must not claim that you  wrote the
+     original  software. If you use this  software  in a product, an  acknowledgment in the product
+     documentation would be appreciated but is not required.
+  2. Altered source versions must  be plainly  marked as such, and  must not be  misrepresented  as
+     being the original software.
+  3. This notice may not be removed or altered from any source distribution.
