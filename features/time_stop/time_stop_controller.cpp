@@ -39,6 +39,7 @@ void Controller::requestWorld(bool enable,Tick now){
         auto c=host.context();
         if(!c.safe||c.blocked){host.event("context-blocked");return;}
         if(haveEnded&&static_cast<Tick>(now-ended)<options.cooldownSeconds*1000u){host.event("cooldown");return;}
+        host.beginProbeAttempt();
         requested=true;state=Phase::Preparing;host.event("prepare");
     }else{
         requested=false;
@@ -63,6 +64,7 @@ void Controller::toggleTarget(int handle,Tick now){
     auto c=host.context();if(!c.safe||c.blocked)return;
     if(!handle){releaseSingles();return;}
     auto ids=host.group(handle);
+    host.beginProbeAttempt();
     auto p=host.probe();
     if(p==Probe::Pending){pendingTargets=ids;host.event("reader-not-ready");return;}
     if(p==Probe::Unsupported){host.event("unsupported-reader");return;}
@@ -127,6 +129,21 @@ void Controller::processMomentum(){
         if(finished)it=momentum.erase(it);else ++it;
     }
 }
+void Controller::releaseVehicleGroup(int handle,bool entering){
+    for(const auto& id:host.group(handle)){
+        auto single=singles.find(id.handle);
+        if(!entering&&single!=singles.end()&&single->second==id)continue;
+        if(entering)singles.erase(id.handle);
+        auto r=records.find(id.handle);
+        if(r==records.end()||!(r->second.state.id==id))continue;
+        auto& snapshot=r->second.state;
+        if(host.same(id)){
+            host.restore(snapshot,settling);
+            if(settling&&snapshot.momentumFrames&&!snapshot.wasFrozen)momentum[id.handle]=snapshot;
+        }
+        records.erase(r);
+    }
+}
 void Controller::refresh(Tick now){
     if(worldOwned&&requested)for(auto& id:host.entities())enqueue(id);
     for(auto& item:singles)enqueue(item.second);
@@ -157,16 +174,10 @@ void Controller::tick(Tick now,std::size_t captureBudget,std::size_t maintainBud
         worldOwned=true;began=now;host.environment(true,options);host.event("world-freeze");
     }
     if(state!=Phase::Restoring)refresh(now);
-    // Entering a frozen vehicle must release its occupant group immediately,
-    // rather than waiting for the round-robin maintenance cursor.
-    if(worldOwned&&c.vehicle&&!options.freezePlayerVehicle){
-        for(auto& id:host.group(c.vehicle)){
-            auto r=records.find(id.handle);
-            auto s=singles.find(id.handle);
-            bool explicitlyFrozen=s!=singles.end()&&s->second==id;
-            if(!explicitlyFrozen&&r!=records.end()&&r->second.state.id==id)r->second.restoring=true;
-        }
-    }
+    // Entry starts before a stable seat exists. Thaw the complete vehicle,
+    // occupant and trailer group now, independent of bulk restoration budgets.
+    if(c.enteringVehicle)releaseVehicleGroup(c.enteringVehicle,true);
+    if(c.vehicle&&!options.freezePlayerVehicle)releaseVehicleGroup(c.vehicle,false);
     if(state!=Phase::Restoring)capture(captureBudget);
     if(state==Phase::Preparing&&worldOwned&&pending.empty())state=Phase::Frozen;
     // Ped movement overrides last only one frame. Production visits EVERY

@@ -1,0 +1,16 @@
+{
+  "scripthook_sha256": "126be57ca9dca00e471f9de611766009c900aad88f89ae6c2926ec62e5aaeb4f",
+  "export_count": 24,
+  "enumeration_exports": [
+    "?worldGetAllObjects@@YAHPEAHH@Z",
+    "?worldGetAllPeds@@YAHPEAHH@Z",
+    "?worldGetAllPickups@@YAHPEAHH@Z",
+    "?worldGetAllVehicles@@YAHPEAHH@Z"
+  ],
+  "projectile_exports": [],
+  "sdk_sha256": "da2be984a9a911b873ac7a8a881d56deee27ad989ac7ea882ddc0a067c20bdb1",
+  "strategy": "supported object enumeration and finite projectile Native queries; no complete projectile pool implementation",
+  "full_projectile_enumeration_implemented": false,
+  "fuse_pause_proven": false,
+  "dll_executed": false
+}

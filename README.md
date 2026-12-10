@@ -1,6 +1,8 @@
 # Enhanced Native Trainer 简体中文菜单补丁
 
-**当前源码（2026-12-10，尚未构建为新 ASI）：** 增加独立实现的时停模块，并对照 ZaWarudo V1.3 DLL 的静态方法行为补齐位置约束、逐帧 Ped 维护、玩家移动保护及多帧动量恢复。默认 J，可通过 ENT 菜单和快捷键重绑定。新增生产 NativeHost 回归先复现 7 项失败，修正后 374 条断言通过；另有 339 条控制器断言、39 条读取器断言、23 单元 SDK 检查和 64 文件补丁重放。没有执行原 DLL、复制其实现或分发其音效。见[功能及限制](docs/time-stop.md)、[V1.3 对照报告](docs/time-stop-v13-alignment.md)和[当前源码验证](validation/time-stop-v13-alignment.json)。
+**最新核心追加（基于 `57921ff`，仅源码）：** 修正冻结探针的同帧假设与失败后不重试，补齐已识别投射物的注册/等待/锁定及速度恢复，并在玩家尝试进入时提前解冻车辆、乘员与拖挂组。生产扫描/捕获改为每帧执行。完整投射物池及其余 ENT 共存要求仍未完成；没有生成或安装新 ASI。见[追加说明](docs/time-stop-v13-core-followup.md)及[验证记录](validation/time-stop-v13-core-followup.json)。
+
+**上一轮源码（`57921ff`，尚未构建为新 ASI）：** 增加独立实现的时停模块，并对照 ZaWarudo V1.3 DLL 的静态方法行为补齐位置约束、逐帧 Ped 维护、玩家移动保护及多帧动量恢复。默认 J，可通过 ENT 菜单和快捷键重绑定。新增生产 NativeHost 回归先复现 7 项失败，修正后 374 条断言通过；另有 339 条控制器断言、39 条读取器断言、23 单元 SDK 检查和 64 文件补丁重放。没有执行原 DLL、复制其实现或分发其音效。见[功能及限制](docs/time-stop.md)、[V1.3 对照报告](docs/time-stop-v13-alignment.md)和[该轮源码验证](validation/time-stop-v13-alignment.json)。
 
 **当前本机安装候选 `ENT-58.0-zh-CN-time-stop-core-rc1`：** 2026-12-08 获授权构建并替换 ASI 与配套 INI，个人 XML 和数据库保留、绳索枪关闭。该二进制早于上述 12 月 10 日修正，不能用它验证新源码。本仓库不跟踪本地 `dist/` 包；安装历史见[回执](validation/time-stop-core-install.json)，游戏内效果尚未验收。
 

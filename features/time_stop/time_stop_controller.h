@@ -54,12 +54,15 @@ struct Snapshot {
     Vec resumeVelocity{},resumeAngular{};
     unsigned momentumFrames=0;
     bool resumeRagdoll=false;
+    bool projectileRegistered=false,projectileLocked=false,collisionProofOwned=false,originalCollisionProof=false;
+    Tick projectileFirstSeen=0;
     Settings options;
 };
 struct Context {
     bool safe=false, blocked=false;
     std::uintptr_t playerAddress=0;
     int player=0, vehicle=0;
+    int enteringVehicle=0;
 };
 // Both production natives and the deterministic test world implement this seam.
 class Host {
@@ -67,6 +70,7 @@ public:
     virtual ~Host()=default;
     virtual Context context()=0;
     virtual Probe probe()=0;
+    virtual void beginProbeAttempt(){}
     virtual Tick frameNumber()const{return 0;}
     virtual std::vector<Identity> entities()=0;
     virtual std::vector<Identity> group(int handle)=0;
@@ -108,6 +112,7 @@ class Controller {
     void refresh(Tick now);
     void drain(std::size_t budget);
     void processMomentum();
+    void releaseVehicleGroup(int handle,bool entering);
     void toggleGroup(const std::vector<Identity>&);
 public:
     static constexpr std::size_t MaxEntities=32768;
@@ -121,13 +126,13 @@ public:
     std::size_t count()const{return records.size();}
     std::size_t pendingCount()const{return pending.size();}
     Tick logicalClock(Tick real)const;
-    bool frozen(int handle)const{return records.count(handle)!=0;}
+    bool frozen(int handle)const{auto r=records.find(handle);return r!=records.end()&&(!r->second.state.projectileRegistered||r->second.state.projectileLocked);}
     const Settings& settings()const{return options;}
     bool configure(const Settings&);
     void requestWorld(bool enabled,Tick now);
     void toggleTarget(int handle,Tick now);
     void releaseSingles();
-    void tick(Tick now,std::size_t captureBudget=128,std::size_t maintainBudget=MaxEntities);
+    void tick(Tick now,std::size_t captureBudget=MaxEntities,std::size_t maintainBudget=MaxEntities);
     void clear(const char* reason,bool settle=true);
     void clear(const char* reason,bool settle,Tick now);
 };

@@ -1,6 +1,6 @@
 """Record the V1.3 behavior alignment with fresh source and preservation evidence."""
 from pathlib import Path
-import datetime,hashlib,json,sqlite3,subprocess
+import argparse,datetime,hashlib,json,sqlite3,subprocess
 from integrate_time_stop import FILES
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -8,7 +8,9 @@ RESEARCH=ROOT/'build/research/time-stop-20261210'
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def load(path):return json.loads(path.read_text(encoding='utf-8-sig'))
 def main():
-    before=load(RESEARCH/'installed-before.json')
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--followup',action='store_true');args=parser.parse_args()
+    followup=ROOT/'build/research/time-stop-core-followup-20261210'
+    before=load((followup if args.followup else RESEARCH)/'installed-before.json')
     for name,digest in before['files'].items():assert sha(Path(name))==digest,('Installed file changed',name)
     db=Path(r'C:/Users/KEYLUN/AppData/Roaming/GTAV Enhanced Native Trainer/ent.db')
     with sqlite3.connect(db.as_uri()+'?mode=ro',uri=True) as conn:
@@ -40,6 +42,7 @@ def main():
         'tests/time_stop_memory_test.cpp','tests/time_stop_memory_test.rc','docs/time-stop.md','docs/time-stop-v13-alignment.md',
         'patches/menu-localization.patch','validation/time-stop-v13-reference-inventory.json']
     paths+=list(old['files'])
+    if args.followup:paths+=['docs/time-stop-v13-core-followup.md','validation/time-stop-projectile-capability.json','README.md']
     report={**old,'status':'source_stage_passed_with_open_native_capability_gates',
             'recorded_at':datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(),
             'source_head':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
@@ -63,9 +66,21 @@ def main():
     for key in ('preexisting_changed_files_in_scope','preexisting_other_files_preserved'):
         report.pop(key,None)
     report['historical_rc1_checkpoint']='validation/time-stop-source-validation-rc1.json'
+    if args.followup:
+        report['revision']='V1.3 core followup: cross-frame admission, projectile lifecycle and entry thaw'
+        report['historical_maintenance_regression_before']=report['regression_before']
+        report['regression_before']=load(followup/'regression-red.json')
+        report['followup_baseline']=load(followup/'source-before.json')
+        report['core_followup']={'reader':'cross-frame readback; bounded waits; explicit retry',
+            'projectiles':'registered recognized entities; V1.3 timed/distance lock; Native proof and velocity restoration',
+            'entry':'pre-seat thaw of vehicle, occupants and trailers; independent of capture budget',
+            'full_projectile_pool_implemented':False,'fuse_pause_proven':False}
+        report['projectile_capability']=load(ROOT/'validation/time-stop-projectile-capability.json')
+        report['open_gates'].append('remaining ENT coexistence, density/settings and feedback requirements are not implemented by this followup')
     encoded=json.dumps(report,ensure_ascii=False,indent=2)+'\n'
     canonical.write_text(encoded,encoding='utf-8')
-    (ROOT/'validation/time-stop-v13-alignment.json').write_text(encoded,encoding='utf-8')
+    target='time-stop-v13-core-followup.json' if args.followup else 'time-stop-v13-alignment.json'
+    (ROOT/'validation'/target).write_text(encoded,encoding='utf-8')
     print(json.dumps({'status':report['status'],'native_host':receipts['time-stop-test']['native_host_result'],
                       'game_files_unchanged':True,'featureRopeGun':0,'delivery':report['delivery']},ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

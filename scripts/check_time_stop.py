@@ -37,7 +37,8 @@ def main():
     assert 'if(!IsEnhanced()){statusReason="not-enhanced";return false;}' in memory and 'GetFileVersionInfoW' in memory
     assert 'ENTITY::FREEZE_ENTITY_POSITION(probeEntity,TRUE)' in memory
     assert 'ENTITY::FREEZE_ENTITY_POSITION(probeEntity,FALSE)' in memory
-    assert 'dispose();status=ok?Probe::Ready:Probe::Unsupported' in memory
+    assert 'if(frame==issuedFrame)return status;' in memory
+    assert 'stage==Stage::FreezeWait' in memory and 'void FrozenReader::retry()' in memory
     assert 'if(status!=Probe::Ready)return false;' in memory
     out=ROOT/'build/tests/time-stop';out.mkdir(parents=True,exist_ok=True)
     header=(SRC/'features/time_stop_memory.h').read_text(encoding='utf-8').replace('#include "../../inc/types.h"','')

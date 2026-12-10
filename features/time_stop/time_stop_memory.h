@@ -12,6 +12,10 @@ class FrozenReader {
     Tick began=0;
     Hash probeModel=0;
     Entity probeEntity=0;
+    std::uintptr_t probeAddress=0;
+    enum class Stage { LoadModel,ClearWait,FreezeWait,UnfreezeWait };
+    Stage stage=Stage::LoadModel;
+    Tick issuedFrame=0,issuedAt=0;
     bool rotorScanned=false;
     int rotorField=0;
     const char* statusReason="not-started";
@@ -20,6 +24,7 @@ class FrozenReader {
     bool versionAllowed();
     void findRotorField();
     void dispose();
+    Probe fail(const char* reason);
 public:
     FrozenReader()=default;
     FrozenReader(const FrozenReader&)=delete;
@@ -30,6 +35,7 @@ public:
     bool rotorSpeed(Entity entity,float& result);
     const char* reason()const{return statusReason;}
     std::string diagnostics()const;
+    void retry();
     void reset();
 };
 }

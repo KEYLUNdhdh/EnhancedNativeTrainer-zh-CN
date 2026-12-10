@@ -4787,10 +4787,10 @@ index 18c6b01f93945f09796c4514e6aeff46c90fc345..ded008b1fba199dfb87c61cb48f5701e
 +}
 diff --git a/EnhancedNativeTrainer/src/features/time_stop.cpp b/EnhancedNativeTrainer/src/features/time_stop.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a790a69a7
+index 0000000000000000000000000000000000000000..e6e9957b6a8d787948453e7b1d3548cbd8df0198
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/time_stop.cpp
-@@ -0,0 +1,519 @@
+@@ -0,0 +1,586 @@
 +#include "time_stop.h"
 +#include "time_stop_memory.h"
 +#include "vehicle_ride_state.h"
@@ -4869,13 +4869,14 @@ index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a
 +
 +class NativeHost : public Host {
 +    std::vector<Identity> cached;
-+    Tick scanned=0;
-+    bool haveScan=false,environmentOwned=false,mobilityOwned=false;
++    bool environmentOwned=false,mobilityOwned=false;
++    Tick worldFreezeFrame=0;
 +    bool readerReported=false;
 +    float wind=0,ocean=0;
 +    int hour=0,minute=0,second=0,ownTimecycle=-1;
 +    std::map<std::string,Tick> messages;
 +    std::set<std::uintptr_t> playerItems;
++    std::map<int,Identity> playerVehicleGroup,enteringVehicleGroup;
 +public:
 +    FrozenReader reader;
 +    Context latest;
@@ -4886,12 +4887,19 @@ index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a
 +        if(c.safe){
 +            c.playerAddress=reader.address(c.player);
 +            auto ride=vehicle_ride::resolve(c.player);if(ride.state==vehicle_ride::State::Seated)c.vehicle=ride.vehicle;
++            Vehicle entering=c.vehicle?0:PED::GET_VEHICLE_PED_IS_TRYING_TO_ENTER(c.player);
++            if(entering&&ENTITY::DOES_ENTITY_EXIST(entering)&&ENTITY::GET_ENTITY_TYPE(entering)==2)c.enteringVehicle=entering;
 +        }
 +        c.blocked=is_in_airbrake_mode()||is_in_prop_placement_mode()||featureGravityGun||featureRopeGun||vehicle_seat_change_busy()||vehicle_teleport_gun_busy();
 +        if(c.playerAddress!=latest.playerAddress)playerItems.clear();
 +        if(c.safe){auto held=WEAPON::GET_CURRENT_PED_WEAPON_ENTITY_INDEX(c.player,0);if(held)playerItems.insert(reader.address(held));}
-+        latest=c;return c;
++        latest=c;
++        playerVehicleGroup.clear();enteringVehicleGroup.clear();
++        if(c.vehicle)for(const auto& id:group(c.vehicle))playerVehicleGroup[id.handle]=id;
++        if(c.enteringVehicle)for(const auto& id:group(c.enteringVehicle))enteringVehicleGroup[id.handle]=id;
++        return c;
 +    }
++    void beginProbeAttempt() override{reader.retry();readerReported=false;}
 +    Probe probe() override{
 +        auto result=reader.poll(latest.player,now());
 +        if(result==Probe::Pending)readerReported=false;
@@ -4911,8 +4919,7 @@ index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a
 +            ENTITY::GET_ENTITY_TYPE(id.handle)==(id.kind==Kind::Projectile?3:static_cast<int>(id.kind));
 +    }
 +    std::vector<Identity> entities() override {
-+        Tick t=now();if(haveScan&&static_cast<Tick>(t-scanned)<100)return cached;
-+        haveScan=true;scanned=t;cached.clear();
++        cached.clear();
 +        using Enumerate=int(*)(int*,int);
 +        const Enumerate calls[]={worldGetAllPeds,worldGetAllVehicles,worldGetAllObjects};
 +        for(auto enumerate:calls){
@@ -4949,17 +4956,26 @@ index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a
 +        if(id.kind==Kind::Ped&&PED::IS_PED_IN_ANY_VEHICLE(target,FALSE)){
 +            Vehicle v=PED::GET_VEHICLE_PED_IS_IN(target,FALSE);if(v)return group(v);
 +        }
-+        ids.push_back(id);
-+        if(id.kind==Kind::Vehicle){
-+            int seats=std::min(64,VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(id.model));
-+            for(int seat=-1;seat<seats-1;++seat){auto p=identity(VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,seat,FALSE));if(p.address)ids.push_back(p);}
-+            Vehicle trailer=0;if(VEHICLE::GET_VEHICLE_TRAILER_VEHICLE(target,&trailer)){auto t=identity(trailer);if(t.address)ids.push_back(t);}
++        if(id.kind!=Kind::Vehicle){ids.push_back(id);return ids;}
++        std::deque<int> vehicles{target};std::set<int> seen;
++        while(!vehicles.empty()&&seen.size()<16){
++            auto vehicle=vehicles.front();vehicles.pop_front();
++            if(!seen.insert(vehicle).second)continue;
++            auto car=identity(vehicle);if(!car.address||car.kind!=Kind::Vehicle)continue;
++            ids.push_back(car);
++            int seats=std::min(64,VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(car.model));
++            for(int seat=-1;seat<seats-1;++seat){auto p=identity(VEHICLE::GET_PED_IN_VEHICLE_SEAT(vehicle,seat,FALSE));if(p.address)ids.push_back(p);}
++            Vehicle trailer=0;if(VEHICLE::GET_VEHICLE_TRAILER_VEHICLE(vehicle,&trailer)&&trailer)vehicles.push_back(trailer);
 +        }
 +        return ids;
 +    }
 +    bool eligible(const Identity& id,const Settings& s,bool world) override {
 +        if(id.handle==latest.player)return false;
 +        if(!same(id))return false;
++        auto entry=enteringVehicleGroup.find(id.handle);
++        if(entry!=enteringVehicleGroup.end()&&entry->second==id)return false;
++        auto own=playerVehicleGroup.find(id.handle);
++        if(!s.freezePlayerVehicle&&own!=playerVehicleGroup.end()&&own->second==id)return false;
 +        // V1.3 relinquishes attached props; moving their coordinates would pull
 +        // the parent or fight a held-item/attachment script.
 +        if(id.kind==Kind::Object&&ENTITY::IS_ENTITY_ATTACHED(id.handle))return false;
@@ -5009,6 +5025,18 @@ index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a
 +        const auto e=s.id.handle;
 +        // External pre-frozen entities keep all their original flags and momentum.
 +        if(s.wasFrozen)return true;
++        if(s.id.kind==Kind::Projectile){
++            s.projectileRegistered=true;s.projectileFirstSeen=now();
++            if(lengthSquared(s.velocity)<=1.0f){
++                auto forward=vec(ENTITY::GET_ENTITY_FORWARD_VECTOR(e));
++                if(!finite(forward))return false;
++                s.velocity={forward.x*55.0f,forward.y*55.0f,forward.z*55.0f};
++            }
++            auto player=vec(ENTITY::GET_ENTITY_COORDS(latest.player,TRUE));
++            Vec relative{s.position.x-player.x,s.position.y-player.y,s.position.z-player.z};
++            if(!environmentOwned||frameNumber()==worldFreezeFrame||lengthSquared(relative)>=4.84f)return lockProjectile(s);
++            return true;
++        }
 +        if(!s.pedWasInVehicle){
 +            s.positionOwned=true;ENTITY::FREEZE_ENTITY_POSITION(e,TRUE);
 +            ENTITY::SET_ENTITY_VELOCITY(e,0,0,0);ENTITY::SET_ENTITY_ANGULAR_VELOCITY(e,0,0,0);
@@ -5044,13 +5072,43 @@ index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a
 +        }
 +        return true;
 +    }
++    bool lockProjectile(Snapshot& s){
++        const auto e=s.id.handle;
++        bool frozen=false;
++        if(!reader.frozen(e,frozen))return false;
++        if(frozen&&!s.positionOwned){s.wasFrozen=true;s.projectileLocked=true;return true;}
++        auto position=vec(ENTITY::GET_ENTITY_COORDS(e,TRUE));
++        auto velocity=vec(ENTITY::GET_ENTITY_VELOCITY(e));
++        std::array<float,4> rotation{};
++        ENTITY::GET_ENTITY_QUATERNION(e,&rotation[0],&rotation[1],&rotation[2],&rotation[3]);
++        if(!finite(position)||!finite(velocity))return false;
++        for(float q:rotation)if(!std::isfinite(q))return false;
++        if(lengthSquared(velocity)>1.0f)s.velocity=velocity;
++        s.position=position;s.quaternion=rotation;
++        BOOL p[8]{};
++        if(ENTITY::GET_ENTITY_PROOFS(e,&p[0],&p[1],&p[2],&p[3],&p[4],&p[5],&p[6],&p[7])){
++            s.originalCollisionProof=p[3]!=FALSE;s.collisionProofOwned=true;
++            ENTITY::SET_ENTITY_PROOFS(e,p[0],p[1],p[2],TRUE,p[4],p[5],p[6],p[7]);
++        }
++        s.positionOwned=true;
++        ENTITY::FREEZE_ENTITY_POSITION(e,TRUE);
++        s.projectileLocked=true;
++        return true;
++    }
 +    void maintain(Snapshot& s) override {
 +        if(s.wasFrozen)return;
 +        int e=s.id.handle;
++        if(s.projectileRegistered&&!s.projectileLocked){
++            auto p=vec(ENTITY::GET_ENTITY_COORDS(e,TRUE));
++            auto player=vec(ENTITY::GET_ENTITY_COORDS(latest.player,TRUE));
++            Vec relative{p.x-player.x,p.y-player.y,p.z-player.z};
++            if(static_cast<Tick>(now()-s.projectileFirstSeen)>=60||(finite(relative)&&lengthSquared(relative)>=3.5f))lockProjectile(s);
++            return;
++        }
 +        auto actual=vec(ENTITY::GET_ENTITY_VELOCITY(e));
 +        auto angular=vec(ENTITY::GET_ENTITY_ROTATION_VELOCITY(e));
-+        if(finite(actual)&&lengthSquared(actual)>0.01f){s.impactVelocity=actual;s.impactAngular=angular;s.impactObserved=true;}
-+        if(latest.vehicle&&latest.vehicle!=e&&ENTITY::IS_ENTITY_TOUCHING_ENTITY(e,latest.vehicle)){
++        if(s.id.kind!=Kind::Projectile&&finite(actual)&&lengthSquared(actual)>0.01f){s.impactVelocity=actual;s.impactAngular=angular;s.impactObserved=true;}
++        if(s.id.kind!=Kind::Projectile&&latest.vehicle&&latest.vehicle!=e&&ENTITY::IS_ENTITY_TOUCHING_ENTITY(e,latest.vehicle)){
 +            auto impact=vec(ENTITY::GET_ENTITY_VELOCITY(latest.vehicle));
 +            if(finite(impact)&&lengthSquared(impact)>1){s.impactVelocity=impact;s.impactObserved=true;}
 +        }
@@ -5089,6 +5147,9 @@ index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a
 +    }
 +    void restore(Snapshot& s,bool settle) override {
 +        if(s.wasFrozen)return;
++        // A registered projectile released before locking has never been
++        // mutated; do not rewind its live position, speed or proof flags.
++        if(s.projectileRegistered&&!s.projectileLocked)return;
 +        int e=s.id.handle;
 +        // Capture the last engine damage/impulse before restoring, including a
 +        // release between scheduled maintenance samples.
@@ -5116,6 +5177,11 @@ index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a
 +            }
 +        }
 +        if(s.positionOwned)ENTITY::FREEZE_ENTITY_POSITION(e,FALSE);
++        if(s.collisionProofOwned){
++            BOOL p[8]{};
++            if(ENTITY::GET_ENTITY_PROOFS(e,&p[0],&p[1],&p[2],&p[3],&p[4],&p[5],&p[6],&p[7]))
++                ENTITY::SET_ENTITY_PROOFS(e,p[0],p[1],p[2],s.originalCollisionProof,p[4],p[5],p[6],p[7]);
++        }
 +        if(s.vehicleDamageOwned){
 +            float scale=settle?s.options.damageScale:0;
 +            VEHICLE::SET_VEHICLE_ENGINE_HEALTH(e,std::max(-4000.0f,s.engineHealth-static_cast<float>(s.engineDamage)*scale));
@@ -5162,6 +5228,7 @@ index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a
 +        if(active){
 +            if(environmentOwned)return;
 +            environmentOwned=true;
++            worldFreezeFrame=frameNumber();
 +            wind=MISC::GET_WIND_SPEED();ocean=WATER::GET_DEEP_OCEAN_SCALER();
 +            hour=CLOCK::GET_CLOCK_HOURS();minute=CLOCK::GET_CLOCK_MINUTES();second=CLOCK::GET_CLOCK_SECONDS();
 +            MISC::SET_WIND_SPEED(0);WATER::SET_DEEP_OCEAN_SCALER(0);
@@ -5209,7 +5276,7 @@ index 0000000000000000000000000000000000000000..9d651ccc967d650d0d9b2d9d74bf889a
 +        const std::string name(reason);
 +        if(name=="toggle-key"||name=="prepare"||name=="prepare-cancelled"||name=="reader-ready"||name=="reader-rejected"||name=="snapshot-reader-failed"||
 +           name=="unsupported-reader"||name=="world-freeze"||name=="restore-start"||name=="restored"||name=="context-blocked"||name=="conflicting-feature"){
-+            out<<" safe="<<latest.safe<<" blocked="<<latest.blocked<<" player="<<latest.player<<" player_address="<<latest.playerAddress<<" vehicle="<<latest.vehicle<<' '<<reader.diagnostics();
++            out<<" safe="<<latest.safe<<" blocked="<<latest.blocked<<" player="<<latest.player<<" player_address="<<latest.playerAddress<<" vehicle="<<latest.vehicle<<" entering_vehicle="<<latest.enteringVehicle<<' '<<reader.diagnostics();
 +            writeTimeStopStatus(out.str());
 +        }
 +        if(std::string(reason)=="unsupported-reader")set_status_text(tr("TimeStop.ReaderUnsupported","Time stop unavailable: the game-version read-only check failed."));
@@ -5337,10 +5404,10 @@ index 0000000000000000000000000000000000000000..78fe20717e5d489560d2fed527bdae40
 +void restore_time_stop_clock();
 diff --git a/EnhancedNativeTrainer/src/features/time_stop_controller.cpp b/EnhancedNativeTrainer/src/features/time_stop_controller.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..083b82b2fa8406db5fed4314b325d0bd6e3e5887
+index 0000000000000000000000000000000000000000..49b315eaa4fbeb9fd3711eb91e73d96e0a90c0f6
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/time_stop_controller.cpp
-@@ -0,0 +1,202 @@
+@@ -0,0 +1,213 @@
 +#include "time_stop_controller.h"
 +#include <algorithm>
 +#include <cmath>
@@ -5382,6 +5449,7 @@ index 0000000000000000000000000000000000000000..083b82b2fa8406db5fed4314b325d0bd
 +        auto c=host.context();
 +        if(!c.safe||c.blocked){host.event("context-blocked");return;}
 +        if(haveEnded&&static_cast<Tick>(now-ended)<options.cooldownSeconds*1000u){host.event("cooldown");return;}
++        host.beginProbeAttempt();
 +        requested=true;state=Phase::Preparing;host.event("prepare");
 +    }else{
 +        requested=false;
@@ -5406,6 +5474,7 @@ index 0000000000000000000000000000000000000000..083b82b2fa8406db5fed4314b325d0bd
 +    auto c=host.context();if(!c.safe||c.blocked)return;
 +    if(!handle){releaseSingles();return;}
 +    auto ids=host.group(handle);
++    host.beginProbeAttempt();
 +    auto p=host.probe();
 +    if(p==Probe::Pending){pendingTargets=ids;host.event("reader-not-ready");return;}
 +    if(p==Probe::Unsupported){host.event("unsupported-reader");return;}
@@ -5470,6 +5539,21 @@ index 0000000000000000000000000000000000000000..083b82b2fa8406db5fed4314b325d0bd
 +        if(finished)it=momentum.erase(it);else ++it;
 +    }
 +}
++void Controller::releaseVehicleGroup(int handle,bool entering){
++    for(const auto& id:host.group(handle)){
++        auto single=singles.find(id.handle);
++        if(!entering&&single!=singles.end()&&single->second==id)continue;
++        if(entering)singles.erase(id.handle);
++        auto r=records.find(id.handle);
++        if(r==records.end()||!(r->second.state.id==id))continue;
++        auto& snapshot=r->second.state;
++        if(host.same(id)){
++            host.restore(snapshot,settling);
++            if(settling&&snapshot.momentumFrames&&!snapshot.wasFrozen)momentum[id.handle]=snapshot;
++        }
++        records.erase(r);
++    }
++}
 +void Controller::refresh(Tick now){
 +    if(worldOwned&&requested)for(auto& id:host.entities())enqueue(id);
 +    for(auto& item:singles)enqueue(item.second);
@@ -5500,16 +5584,10 @@ index 0000000000000000000000000000000000000000..083b82b2fa8406db5fed4314b325d0bd
 +        worldOwned=true;began=now;host.environment(true,options);host.event("world-freeze");
 +    }
 +    if(state!=Phase::Restoring)refresh(now);
-+    // Entering a frozen vehicle must release its occupant group immediately,
-+    // rather than waiting for the round-robin maintenance cursor.
-+    if(worldOwned&&c.vehicle&&!options.freezePlayerVehicle){
-+        for(auto& id:host.group(c.vehicle)){
-+            auto r=records.find(id.handle);
-+            auto s=singles.find(id.handle);
-+            bool explicitlyFrozen=s!=singles.end()&&s->second==id;
-+            if(!explicitlyFrozen&&r!=records.end()&&r->second.state.id==id)r->second.restoring=true;
-+        }
-+    }
++    // Entry starts before a stable seat exists. Thaw the complete vehicle,
++    // occupant and trailer group now, independent of bulk restoration budgets.
++    if(c.enteringVehicle)releaseVehicleGroup(c.enteringVehicle,true);
++    if(c.vehicle&&!options.freezePlayerVehicle)releaseVehicleGroup(c.vehicle,false);
 +    if(state!=Phase::Restoring)capture(captureBudget);
 +    if(state==Phase::Preparing&&worldOwned&&pending.empty())state=Phase::Frozen;
 +    // Ped movement overrides last only one frame. Production visits EVERY
@@ -5545,10 +5623,10 @@ index 0000000000000000000000000000000000000000..083b82b2fa8406db5fed4314b325d0bd
 +}
 diff --git a/EnhancedNativeTrainer/src/features/time_stop_controller.h b/EnhancedNativeTrainer/src/features/time_stop_controller.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..71f1ebbf698025dee3e2543d3be333f23d561130
+index 0000000000000000000000000000000000000000..8e3e80db72942240b1e006a4d8ccad1749f56e26
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/time_stop_controller.h
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,149 @@
 +#pragma once
 +// Independent ENT implementation of the published ZaWarudo 1.3 behavior.
 +// No original ZaWarudo or CHRONO implementation is incorporated.
@@ -5605,12 +5683,15 @@ index 0000000000000000000000000000000000000000..71f1ebbf698025dee3e2543d3be333f2
 +    Vec resumeVelocity{},resumeAngular{};
 +    unsigned momentumFrames=0;
 +    bool resumeRagdoll=false;
++    bool projectileRegistered=false,projectileLocked=false,collisionProofOwned=false,originalCollisionProof=false;
++    Tick projectileFirstSeen=0;
 +    Settings options;
 +};
 +struct Context {
 +    bool safe=false, blocked=false;
 +    std::uintptr_t playerAddress=0;
 +    int player=0, vehicle=0;
++    int enteringVehicle=0;
 +};
 +// Both production natives and the deterministic test world implement this seam.
 +class Host {
@@ -5618,6 +5699,7 @@ index 0000000000000000000000000000000000000000..71f1ebbf698025dee3e2543d3be333f2
 +    virtual ~Host()=default;
 +    virtual Context context()=0;
 +    virtual Probe probe()=0;
++    virtual void beginProbeAttempt(){}
 +    virtual Tick frameNumber()const{return 0;}
 +    virtual std::vector<Identity> entities()=0;
 +    virtual std::vector<Identity> group(int handle)=0;
@@ -5659,6 +5741,7 @@ index 0000000000000000000000000000000000000000..71f1ebbf698025dee3e2543d3be333f2
 +    void refresh(Tick now);
 +    void drain(std::size_t budget);
 +    void processMomentum();
++    void releaseVehicleGroup(int handle,bool entering);
 +    void toggleGroup(const std::vector<Identity>&);
 +public:
 +    static constexpr std::size_t MaxEntities=32768;
@@ -5672,13 +5755,13 @@ index 0000000000000000000000000000000000000000..71f1ebbf698025dee3e2543d3be333f2
 +    std::size_t count()const{return records.size();}
 +    std::size_t pendingCount()const{return pending.size();}
 +    Tick logicalClock(Tick real)const;
-+    bool frozen(int handle)const{return records.count(handle)!=0;}
++    bool frozen(int handle)const{auto r=records.find(handle);return r!=records.end()&&(!r->second.state.projectileRegistered||r->second.state.projectileLocked);}
 +    const Settings& settings()const{return options;}
 +    bool configure(const Settings&);
 +    void requestWorld(bool enabled,Tick now);
 +    void toggleTarget(int handle,Tick now);
 +    void releaseSingles();
-+    void tick(Tick now,std::size_t captureBudget=128,std::size_t maintainBudget=MaxEntities);
++    void tick(Tick now,std::size_t captureBudget=MaxEntities,std::size_t maintainBudget=MaxEntities);
 +    void clear(const char* reason,bool settle=true);
 +    void clear(const char* reason,bool settle,Tick now);
 +};
@@ -5722,10 +5805,10 @@ index 0000000000000000000000000000000000000000..8fba34908e4f02b305ac4d45bd3a07ba
 +}
 diff --git a/EnhancedNativeTrainer/src/features/time_stop_memory.cpp b/EnhancedNativeTrainer/src/features/time_stop_memory.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..e1d35da440ec6d9b196728f8a88afa6354b6620d
+index 0000000000000000000000000000000000000000..0fd3016029bff4eba5248b6b86f04b7e5019b4a7
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/time_stop_memory.cpp
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,162 @@
 +// Adapted read-only layout fact from SHVDN Enhanced, not its memory writers.
 +// See third-party-notices/time-stop-shvdne.txt (zlib license and pinned source).
 +/*
@@ -5828,50 +5911,72 @@ index 0000000000000000000000000000000000000000..e1d35da440ec6d9b196728f8a88afa63
 +    return std::isfinite(result)&&result>=0&&result<=2;
 +}
 +void FrozenReader::dispose(){
-+    if(probeEntity&&ENTITY::DOES_ENTITY_EXIST(probeEntity))ENTITY::DELETE_ENTITY(&probeEntity);
-+    probeEntity=0;
++    // A probe now survives several frames: a recycled handle must never delete
++    // another script's entity. A null address is only possible before first yield.
++    if(probeEntity&&ENTITY::DOES_ENTITY_EXIST(probeEntity)&&(!probeAddress||address(probeEntity)==probeAddress))ENTITY::DELETE_ENTITY(&probeEntity);
++    probeEntity=0;probeAddress=0;
 +    if(probeModel)STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED(probeModel);
 +    probeModel=0;
 +}
++Probe FrozenReader::fail(const char* reason){dispose();statusReason=reason;status=Probe::Unsupported;return status;}
 +Probe FrozenReader::poll(Ped player,Tick now){
 +    if(status!=Probe::Pending)return status;
 +    if(!versionChecked){versionChecked=true;if(!versionAllowed()){status=Probe::Unsupported;return status;}}
 +    if(!started){started=true;began=now;statusReason="loading-probe-model";probeModel=MISC::GET_HASH_KEY("prop_beachball_02");STREAMING::REQUEST_MODEL(probeModel);return status;}
-+    if(static_cast<Tick>(now-began)>3000){dispose();statusReason="probe-model-timeout";status=Probe::Unsupported;return status;}
-+    if(!STREAMING::HAS_MODEL_LOADED(probeModel))return status;
-+    Vector3 p=ENTITY::GET_ENTITY_COORDS(player,TRUE);
-+    probeEntity=OBJECT::CREATE_OBJECT_NO_OFFSET(probeModel,p.x,p.y,p.z-10.0f,FALSE,FALSE,FALSE,0);
-+    if(!probeEntity){dispose();statusReason="probe-object-create-failed";status=Probe::Unsupported;return status;}
-+    ENTITY::SET_ENTITY_VISIBLE(probeEntity,FALSE,FALSE);
-+    ENTITY::SET_ENTITY_COLLISION(probeEntity,FALSE,FALSE);
-+    ENTITY::FREEZE_ENTITY_POSITION(probeEntity,FALSE);
-+    auto base=address(probeEntity);
-+    bool ok=false;statusReason="probe-address-null";
-+    if(base){statusReason="probe-baseline-read-failed";if(readByte(base+0x2e,probeBefore)){statusReason="probe-baseline-frozen";ok=!(probeBefore&2u);}}
-+    if(ok){
-+        ENTITY::FREEZE_ENTITY_POSITION(probeEntity,TRUE);
-+        ok=readByte(base+0x2e,probeOn)&&(probeOn&2u);statusReason="probe-freeze-readback-failed";
++    const Tick frame=static_cast<Tick>(MISC::GET_FRAME_COUNT());
++    if(stage==Stage::LoadModel){
++        if(static_cast<Tick>(now-began)>3000)return fail("probe-model-timeout");
++        if(!STREAMING::HAS_MODEL_LOADED(probeModel))return status;
++        Vector3 p=ENTITY::GET_ENTITY_COORDS(player,TRUE);
++        probeEntity=OBJECT::CREATE_OBJECT_NO_OFFSET(probeModel,p.x,p.y,p.z-10.0f,FALSE,FALSE,FALSE,0);
++        if(!probeEntity)return fail("probe-object-create-failed");
++        probeAddress=address(probeEntity);
++        if(!probeAddress)return fail("probe-address-null");
++        ENTITY::SET_ENTITY_VISIBLE(probeEntity,FALSE,FALSE);
++        ENTITY::SET_ENTITY_COLLISION(probeEntity,FALSE,FALSE);
 +        ENTITY::FREEZE_ENTITY_POSITION(probeEntity,FALSE);
-+        bool offOk=readByte(base+0x2e,probeOff)&&!(probeOff&2u);
-+        if(ok&&!offOk)statusReason="probe-unfreeze-readback-failed";
-+        ok=offOk&&ok;
++        stage=Stage::ClearWait;statusReason="probe-wait-clear";issuedFrame=frame;issuedAt=now;
++        return status;
 +    }
-+    if(ok)statusReason="ready";
-+    dispose();status=ok?Probe::Ready:Probe::Unsupported;return status;
++    if(!ENTITY::DOES_ENTITY_EXIST(probeEntity)||address(probeEntity)!=probeAddress)return fail("probe-identity-lost");
++    if(frame==issuedFrame)return status;
++    unsigned char value=0;
++    if(!readByte(probeAddress+0x2e,value))return fail("probe-read-failed");
++    const bool expected=stage==Stage::FreezeWait;
++    if(stage==Stage::ClearWait)probeBefore=value;
++    else if(stage==Stage::FreezeWait)probeOn=value;
++    else probeOff=value;
++    if(((value&2u)!=0)!=expected){
++        // Permit a bounded delayed Native state update, without reissuing the
++        // command or treating repeated calls in one frame as new evidence.
++        if(static_cast<Tick>(now-issuedAt)<=500)return status;
++        return fail(stage==Stage::ClearWait?"probe-clear-timeout":stage==Stage::FreezeWait?"probe-freeze-timeout":"probe-unfreeze-timeout");
++    }
++    if(stage==Stage::ClearWait){
++        ENTITY::FREEZE_ENTITY_POSITION(probeEntity,TRUE);
++        stage=Stage::FreezeWait;statusReason="probe-wait-freeze";
++    }else if(stage==Stage::FreezeWait){
++        ENTITY::FREEZE_ENTITY_POSITION(probeEntity,FALSE);
++        stage=Stage::UnfreezeWait;statusReason="probe-wait-unfreeze";
++    }else{
++        dispose();statusReason="ready";status=Probe::Ready;return status;
++    }
++    issuedFrame=frame;issuedAt=now;return status;
 +}
 +std::string FrozenReader::diagnostics()const{
 +    std::ostringstream out;out<<"reader="<<(status==Probe::Ready?"ready":status==Probe::Pending?"pending":"unsupported")<<" reason="<<statusReason<<" exe_version="<<detectedVersion
-+        <<" frozen_offset=0x2e mask=0x02 probe_bytes="<<static_cast<unsigned>(probeBefore)<<','<<static_cast<unsigned>(probeOn)<<','<<static_cast<unsigned>(probeOff);
++        <<" frozen_offset=0x2e mask=0x02 issued_frame="<<issuedFrame<<" probe_bytes="<<static_cast<unsigned>(probeBefore)<<','<<static_cast<unsigned>(probeOn)<<','<<static_cast<unsigned>(probeOff);
 +    return out.str();
 +}
-+void FrozenReader::reset(){dispose();status=Probe::Pending;started=false;versionChecked=false;rotorScanned=false;rotorField=0;statusReason="not-started";detectedVersion="unknown";probeBefore=probeOn=probeOff=0;}
++void FrozenReader::retry(){if(status==Probe::Unsupported)reset();}
++void FrozenReader::reset(){dispose();status=Probe::Pending;started=false;versionChecked=false;rotorScanned=false;rotorField=0;stage=Stage::LoadModel;issuedFrame=issuedAt=0;statusReason="not-started";detectedVersion="unknown";probeBefore=probeOn=probeOff=0;}
 +}
 diff --git a/EnhancedNativeTrainer/src/features/time_stop_memory.h b/EnhancedNativeTrainer/src/features/time_stop_memory.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..2f649f0265e456978fdcb184ae5e1b9610dc1c0e
+index 0000000000000000000000000000000000000000..d62ab2b3d17983adcf8645f8527f56daeadf68f9
 --- /dev/null
 +++ b/EnhancedNativeTrainer/src/features/time_stop_memory.h
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,41 @@
 +#pragma once
 +#include "../../inc/types.h"
 +#include "time_stop_controller.h"
@@ -5886,6 +5991,10 @@ index 0000000000000000000000000000000000000000..2f649f0265e456978fdcb184ae5e1b96
 +    Tick began=0;
 +    Hash probeModel=0;
 +    Entity probeEntity=0;
++    std::uintptr_t probeAddress=0;
++    enum class Stage { LoadModel,ClearWait,FreezeWait,UnfreezeWait };
++    Stage stage=Stage::LoadModel;
++    Tick issuedFrame=0,issuedAt=0;
 +    bool rotorScanned=false;
 +    int rotorField=0;
 +    const char* statusReason="not-started";
@@ -5894,6 +6003,7 @@ index 0000000000000000000000000000000000000000..2f649f0265e456978fdcb184ae5e1b96
 +    bool versionAllowed();
 +    void findRotorField();
 +    void dispose();
++    Probe fail(const char* reason);
 +public:
 +    FrozenReader()=default;
 +    FrozenReader(const FrozenReader&)=delete;
@@ -5904,6 +6014,7 @@ index 0000000000000000000000000000000000000000..2f649f0265e456978fdcb184ae5e1b96
 +    bool rotorSpeed(Entity entity,float& result);
 +    const char* reason()const{return statusReason;}
 +    std::string diagnostics()const;
++    void retry();
 +    void reset();
 +};
 +}

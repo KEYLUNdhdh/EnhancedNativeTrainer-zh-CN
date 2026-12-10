@@ -76,13 +76,14 @@ void writeTimeStopStatus(const std::string& text){
 
 class NativeHost : public Host {
     std::vector<Identity> cached;
-    Tick scanned=0;
-    bool haveScan=false,environmentOwned=false,mobilityOwned=false;
+    bool environmentOwned=false,mobilityOwned=false;
+    Tick worldFreezeFrame=0;
     bool readerReported=false;
     float wind=0,ocean=0;
     int hour=0,minute=0,second=0,ownTimecycle=-1;
     std::map<std::string,Tick> messages;
     std::set<std::uintptr_t> playerItems;
+    std::map<int,Identity> playerVehicleGroup,enteringVehicleGroup;
 public:
     FrozenReader reader;
     Context latest;
@@ -93,12 +94,19 @@ public:
         if(c.safe){
             c.playerAddress=reader.address(c.player);
             auto ride=vehicle_ride::resolve(c.player);if(ride.state==vehicle_ride::State::Seated)c.vehicle=ride.vehicle;
+            Vehicle entering=c.vehicle?0:PED::GET_VEHICLE_PED_IS_TRYING_TO_ENTER(c.player);
+            if(entering&&ENTITY::DOES_ENTITY_EXIST(entering)&&ENTITY::GET_ENTITY_TYPE(entering)==2)c.enteringVehicle=entering;
         }
         c.blocked=is_in_airbrake_mode()||is_in_prop_placement_mode()||featureGravityGun||featureRopeGun||vehicle_seat_change_busy()||vehicle_teleport_gun_busy();
         if(c.playerAddress!=latest.playerAddress)playerItems.clear();
         if(c.safe){auto held=WEAPON::GET_CURRENT_PED_WEAPON_ENTITY_INDEX(c.player,0);if(held)playerItems.insert(reader.address(held));}
-        latest=c;return c;
+        latest=c;
+        playerVehicleGroup.clear();enteringVehicleGroup.clear();
+        if(c.vehicle)for(const auto& id:group(c.vehicle))playerVehicleGroup[id.handle]=id;
+        if(c.enteringVehicle)for(const auto& id:group(c.enteringVehicle))enteringVehicleGroup[id.handle]=id;
+        return c;
     }
+    void beginProbeAttempt() override{reader.retry();readerReported=false;}
     Probe probe() override{
         auto result=reader.poll(latest.player,now());
         if(result==Probe::Pending)readerReported=false;
@@ -118,8 +126,7 @@ public:
             ENTITY::GET_ENTITY_TYPE(id.handle)==(id.kind==Kind::Projectile?3:static_cast<int>(id.kind));
     }
     std::vector<Identity> entities() override {
-        Tick t=now();if(haveScan&&static_cast<Tick>(t-scanned)<100)return cached;
-        haveScan=true;scanned=t;cached.clear();
+        cached.clear();
         using Enumerate=int(*)(int*,int);
         const Enumerate calls[]={worldGetAllPeds,worldGetAllVehicles,worldGetAllObjects};
         for(auto enumerate:calls){
@@ -156,17 +163,26 @@ public:
         if(id.kind==Kind::Ped&&PED::IS_PED_IN_ANY_VEHICLE(target,FALSE)){
             Vehicle v=PED::GET_VEHICLE_PED_IS_IN(target,FALSE);if(v)return group(v);
         }
-        ids.push_back(id);
-        if(id.kind==Kind::Vehicle){
-            int seats=std::min(64,VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(id.model));
-            for(int seat=-1;seat<seats-1;++seat){auto p=identity(VEHICLE::GET_PED_IN_VEHICLE_SEAT(target,seat,FALSE));if(p.address)ids.push_back(p);}
-            Vehicle trailer=0;if(VEHICLE::GET_VEHICLE_TRAILER_VEHICLE(target,&trailer)){auto t=identity(trailer);if(t.address)ids.push_back(t);}
+        if(id.kind!=Kind::Vehicle){ids.push_back(id);return ids;}
+        std::deque<int> vehicles{target};std::set<int> seen;
+        while(!vehicles.empty()&&seen.size()<16){
+            auto vehicle=vehicles.front();vehicles.pop_front();
+            if(!seen.insert(vehicle).second)continue;
+            auto car=identity(vehicle);if(!car.address||car.kind!=Kind::Vehicle)continue;
+            ids.push_back(car);
+            int seats=std::min(64,VEHICLE::GET_VEHICLE_MODEL_NUMBER_OF_SEATS(car.model));
+            for(int seat=-1;seat<seats-1;++seat){auto p=identity(VEHICLE::GET_PED_IN_VEHICLE_SEAT(vehicle,seat,FALSE));if(p.address)ids.push_back(p);}
+            Vehicle trailer=0;if(VEHICLE::GET_VEHICLE_TRAILER_VEHICLE(vehicle,&trailer)&&trailer)vehicles.push_back(trailer);
         }
         return ids;
     }
     bool eligible(const Identity& id,const Settings& s,bool world) override {
         if(id.handle==latest.player)return false;
         if(!same(id))return false;
+        auto entry=enteringVehicleGroup.find(id.handle);
+        if(entry!=enteringVehicleGroup.end()&&entry->second==id)return false;
+        auto own=playerVehicleGroup.find(id.handle);
+        if(!s.freezePlayerVehicle&&own!=playerVehicleGroup.end()&&own->second==id)return false;
         // V1.3 relinquishes attached props; moving their coordinates would pull
         // the parent or fight a held-item/attachment script.
         if(id.kind==Kind::Object&&ENTITY::IS_ENTITY_ATTACHED(id.handle))return false;
@@ -216,6 +232,18 @@ public:
         const auto e=s.id.handle;
         // External pre-frozen entities keep all their original flags and momentum.
         if(s.wasFrozen)return true;
+        if(s.id.kind==Kind::Projectile){
+            s.projectileRegistered=true;s.projectileFirstSeen=now();
+            if(lengthSquared(s.velocity)<=1.0f){
+                auto forward=vec(ENTITY::GET_ENTITY_FORWARD_VECTOR(e));
+                if(!finite(forward))return false;
+                s.velocity={forward.x*55.0f,forward.y*55.0f,forward.z*55.0f};
+            }
+            auto player=vec(ENTITY::GET_ENTITY_COORDS(latest.player,TRUE));
+            Vec relative{s.position.x-player.x,s.position.y-player.y,s.position.z-player.z};
+            if(!environmentOwned||frameNumber()==worldFreezeFrame||lengthSquared(relative)>=4.84f)return lockProjectile(s);
+            return true;
+        }
         if(!s.pedWasInVehicle){
             s.positionOwned=true;ENTITY::FREEZE_ENTITY_POSITION(e,TRUE);
             ENTITY::SET_ENTITY_VELOCITY(e,0,0,0);ENTITY::SET_ENTITY_ANGULAR_VELOCITY(e,0,0,0);
@@ -251,13 +279,43 @@ public:
         }
         return true;
     }
+    bool lockProjectile(Snapshot& s){
+        const auto e=s.id.handle;
+        bool frozen=false;
+        if(!reader.frozen(e,frozen))return false;
+        if(frozen&&!s.positionOwned){s.wasFrozen=true;s.projectileLocked=true;return true;}
+        auto position=vec(ENTITY::GET_ENTITY_COORDS(e,TRUE));
+        auto velocity=vec(ENTITY::GET_ENTITY_VELOCITY(e));
+        std::array<float,4> rotation{};
+        ENTITY::GET_ENTITY_QUATERNION(e,&rotation[0],&rotation[1],&rotation[2],&rotation[3]);
+        if(!finite(position)||!finite(velocity))return false;
+        for(float q:rotation)if(!std::isfinite(q))return false;
+        if(lengthSquared(velocity)>1.0f)s.velocity=velocity;
+        s.position=position;s.quaternion=rotation;
+        BOOL p[8]{};
+        if(ENTITY::GET_ENTITY_PROOFS(e,&p[0],&p[1],&p[2],&p[3],&p[4],&p[5],&p[6],&p[7])){
+            s.originalCollisionProof=p[3]!=FALSE;s.collisionProofOwned=true;
+            ENTITY::SET_ENTITY_PROOFS(e,p[0],p[1],p[2],TRUE,p[4],p[5],p[6],p[7]);
+        }
+        s.positionOwned=true;
+        ENTITY::FREEZE_ENTITY_POSITION(e,TRUE);
+        s.projectileLocked=true;
+        return true;
+    }
     void maintain(Snapshot& s) override {
         if(s.wasFrozen)return;
         int e=s.id.handle;
+        if(s.projectileRegistered&&!s.projectileLocked){
+            auto p=vec(ENTITY::GET_ENTITY_COORDS(e,TRUE));
+            auto player=vec(ENTITY::GET_ENTITY_COORDS(latest.player,TRUE));
+            Vec relative{p.x-player.x,p.y-player.y,p.z-player.z};
+            if(static_cast<Tick>(now()-s.projectileFirstSeen)>=60||(finite(relative)&&lengthSquared(relative)>=3.5f))lockProjectile(s);
+            return;
+        }
         auto actual=vec(ENTITY::GET_ENTITY_VELOCITY(e));
         auto angular=vec(ENTITY::GET_ENTITY_ROTATION_VELOCITY(e));
-        if(finite(actual)&&lengthSquared(actual)>0.01f){s.impactVelocity=actual;s.impactAngular=angular;s.impactObserved=true;}
-        if(latest.vehicle&&latest.vehicle!=e&&ENTITY::IS_ENTITY_TOUCHING_ENTITY(e,latest.vehicle)){
+        if(s.id.kind!=Kind::Projectile&&finite(actual)&&lengthSquared(actual)>0.01f){s.impactVelocity=actual;s.impactAngular=angular;s.impactObserved=true;}
+        if(s.id.kind!=Kind::Projectile&&latest.vehicle&&latest.vehicle!=e&&ENTITY::IS_ENTITY_TOUCHING_ENTITY(e,latest.vehicle)){
             auto impact=vec(ENTITY::GET_ENTITY_VELOCITY(latest.vehicle));
             if(finite(impact)&&lengthSquared(impact)>1){s.impactVelocity=impact;s.impactObserved=true;}
         }
@@ -296,6 +354,9 @@ public:
     }
     void restore(Snapshot& s,bool settle) override {
         if(s.wasFrozen)return;
+        // A registered projectile released before locking has never been
+        // mutated; do not rewind its live position, speed or proof flags.
+        if(s.projectileRegistered&&!s.projectileLocked)return;
         int e=s.id.handle;
         // Capture the last engine damage/impulse before restoring, including a
         // release between scheduled maintenance samples.
@@ -323,6 +384,11 @@ public:
             }
         }
         if(s.positionOwned)ENTITY::FREEZE_ENTITY_POSITION(e,FALSE);
+        if(s.collisionProofOwned){
+            BOOL p[8]{};
+            if(ENTITY::GET_ENTITY_PROOFS(e,&p[0],&p[1],&p[2],&p[3],&p[4],&p[5],&p[6],&p[7]))
+                ENTITY::SET_ENTITY_PROOFS(e,p[0],p[1],p[2],s.originalCollisionProof,p[4],p[5],p[6],p[7]);
+        }
         if(s.vehicleDamageOwned){
             float scale=settle?s.options.damageScale:0;
             VEHICLE::SET_VEHICLE_ENGINE_HEALTH(e,std::max(-4000.0f,s.engineHealth-static_cast<float>(s.engineDamage)*scale));
@@ -369,6 +435,7 @@ public:
         if(active){
             if(environmentOwned)return;
             environmentOwned=true;
+            worldFreezeFrame=frameNumber();
             wind=MISC::GET_WIND_SPEED();ocean=WATER::GET_DEEP_OCEAN_SCALER();
             hour=CLOCK::GET_CLOCK_HOURS();minute=CLOCK::GET_CLOCK_MINUTES();second=CLOCK::GET_CLOCK_SECONDS();
             MISC::SET_WIND_SPEED(0);WATER::SET_DEEP_OCEAN_SCALER(0);
@@ -416,7 +483,7 @@ public:
         const std::string name(reason);
         if(name=="toggle-key"||name=="prepare"||name=="prepare-cancelled"||name=="reader-ready"||name=="reader-rejected"||name=="snapshot-reader-failed"||
            name=="unsupported-reader"||name=="world-freeze"||name=="restore-start"||name=="restored"||name=="context-blocked"||name=="conflicting-feature"){
-            out<<" safe="<<latest.safe<<" blocked="<<latest.blocked<<" player="<<latest.player<<" player_address="<<latest.playerAddress<<" vehicle="<<latest.vehicle<<' '<<reader.diagnostics();
+            out<<" safe="<<latest.safe<<" blocked="<<latest.blocked<<" player="<<latest.player<<" player_address="<<latest.playerAddress<<" vehicle="<<latest.vehicle<<" entering_vehicle="<<latest.enteringVehicle<<' '<<reader.diagnostics();
             writeTimeStopStatus(out.str());
         }
         if(std::string(reason)=="unsupported-reader")set_status_text(tr("TimeStop.ReaderUnsupported","Time stop unavailable: the game-version read-only check failed."));

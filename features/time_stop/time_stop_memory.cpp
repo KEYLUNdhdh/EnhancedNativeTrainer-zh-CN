@@ -100,41 +100,63 @@ bool FrozenReader::rotorSpeed(Entity entity,float& result){
     return std::isfinite(result)&&result>=0&&result<=2;
 }
 void FrozenReader::dispose(){
-    if(probeEntity&&ENTITY::DOES_ENTITY_EXIST(probeEntity))ENTITY::DELETE_ENTITY(&probeEntity);
-    probeEntity=0;
+    // A probe now survives several frames: a recycled handle must never delete
+    // another script's entity. A null address is only possible before first yield.
+    if(probeEntity&&ENTITY::DOES_ENTITY_EXIST(probeEntity)&&(!probeAddress||address(probeEntity)==probeAddress))ENTITY::DELETE_ENTITY(&probeEntity);
+    probeEntity=0;probeAddress=0;
     if(probeModel)STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED(probeModel);
     probeModel=0;
 }
+Probe FrozenReader::fail(const char* reason){dispose();statusReason=reason;status=Probe::Unsupported;return status;}
 Probe FrozenReader::poll(Ped player,Tick now){
     if(status!=Probe::Pending)return status;
     if(!versionChecked){versionChecked=true;if(!versionAllowed()){status=Probe::Unsupported;return status;}}
     if(!started){started=true;began=now;statusReason="loading-probe-model";probeModel=MISC::GET_HASH_KEY("prop_beachball_02");STREAMING::REQUEST_MODEL(probeModel);return status;}
-    if(static_cast<Tick>(now-began)>3000){dispose();statusReason="probe-model-timeout";status=Probe::Unsupported;return status;}
-    if(!STREAMING::HAS_MODEL_LOADED(probeModel))return status;
-    Vector3 p=ENTITY::GET_ENTITY_COORDS(player,TRUE);
-    probeEntity=OBJECT::CREATE_OBJECT_NO_OFFSET(probeModel,p.x,p.y,p.z-10.0f,FALSE,FALSE,FALSE,0);
-    if(!probeEntity){dispose();statusReason="probe-object-create-failed";status=Probe::Unsupported;return status;}
-    ENTITY::SET_ENTITY_VISIBLE(probeEntity,FALSE,FALSE);
-    ENTITY::SET_ENTITY_COLLISION(probeEntity,FALSE,FALSE);
-    ENTITY::FREEZE_ENTITY_POSITION(probeEntity,FALSE);
-    auto base=address(probeEntity);
-    bool ok=false;statusReason="probe-address-null";
-    if(base){statusReason="probe-baseline-read-failed";if(readByte(base+0x2e,probeBefore)){statusReason="probe-baseline-frozen";ok=!(probeBefore&2u);}}
-    if(ok){
-        ENTITY::FREEZE_ENTITY_POSITION(probeEntity,TRUE);
-        ok=readByte(base+0x2e,probeOn)&&(probeOn&2u);statusReason="probe-freeze-readback-failed";
+    const Tick frame=static_cast<Tick>(MISC::GET_FRAME_COUNT());
+    if(stage==Stage::LoadModel){
+        if(static_cast<Tick>(now-began)>3000)return fail("probe-model-timeout");
+        if(!STREAMING::HAS_MODEL_LOADED(probeModel))return status;
+        Vector3 p=ENTITY::GET_ENTITY_COORDS(player,TRUE);
+        probeEntity=OBJECT::CREATE_OBJECT_NO_OFFSET(probeModel,p.x,p.y,p.z-10.0f,FALSE,FALSE,FALSE,0);
+        if(!probeEntity)return fail("probe-object-create-failed");
+        probeAddress=address(probeEntity);
+        if(!probeAddress)return fail("probe-address-null");
+        ENTITY::SET_ENTITY_VISIBLE(probeEntity,FALSE,FALSE);
+        ENTITY::SET_ENTITY_COLLISION(probeEntity,FALSE,FALSE);
         ENTITY::FREEZE_ENTITY_POSITION(probeEntity,FALSE);
-        bool offOk=readByte(base+0x2e,probeOff)&&!(probeOff&2u);
-        if(ok&&!offOk)statusReason="probe-unfreeze-readback-failed";
-        ok=offOk&&ok;
+        stage=Stage::ClearWait;statusReason="probe-wait-clear";issuedFrame=frame;issuedAt=now;
+        return status;
     }
-    if(ok)statusReason="ready";
-    dispose();status=ok?Probe::Ready:Probe::Unsupported;return status;
+    if(!ENTITY::DOES_ENTITY_EXIST(probeEntity)||address(probeEntity)!=probeAddress)return fail("probe-identity-lost");
+    if(frame==issuedFrame)return status;
+    unsigned char value=0;
+    if(!readByte(probeAddress+0x2e,value))return fail("probe-read-failed");
+    const bool expected=stage==Stage::FreezeWait;
+    if(stage==Stage::ClearWait)probeBefore=value;
+    else if(stage==Stage::FreezeWait)probeOn=value;
+    else probeOff=value;
+    if(((value&2u)!=0)!=expected){
+        // Permit a bounded delayed Native state update, without reissuing the
+        // command or treating repeated calls in one frame as new evidence.
+        if(static_cast<Tick>(now-issuedAt)<=500)return status;
+        return fail(stage==Stage::ClearWait?"probe-clear-timeout":stage==Stage::FreezeWait?"probe-freeze-timeout":"probe-unfreeze-timeout");
+    }
+    if(stage==Stage::ClearWait){
+        ENTITY::FREEZE_ENTITY_POSITION(probeEntity,TRUE);
+        stage=Stage::FreezeWait;statusReason="probe-wait-freeze";
+    }else if(stage==Stage::FreezeWait){
+        ENTITY::FREEZE_ENTITY_POSITION(probeEntity,FALSE);
+        stage=Stage::UnfreezeWait;statusReason="probe-wait-unfreeze";
+    }else{
+        dispose();statusReason="ready";status=Probe::Ready;return status;
+    }
+    issuedFrame=frame;issuedAt=now;return status;
 }
 std::string FrozenReader::diagnostics()const{
     std::ostringstream out;out<<"reader="<<(status==Probe::Ready?"ready":status==Probe::Pending?"pending":"unsupported")<<" reason="<<statusReason<<" exe_version="<<detectedVersion
-        <<" frozen_offset=0x2e mask=0x02 probe_bytes="<<static_cast<unsigned>(probeBefore)<<','<<static_cast<unsigned>(probeOn)<<','<<static_cast<unsigned>(probeOff);
+        <<" frozen_offset=0x2e mask=0x02 issued_frame="<<issuedFrame<<" probe_bytes="<<static_cast<unsigned>(probeBefore)<<','<<static_cast<unsigned>(probeOn)<<','<<static_cast<unsigned>(probeOff);
     return out.str();
 }
-void FrozenReader::reset(){dispose();status=Probe::Pending;started=false;versionChecked=false;rotorScanned=false;rotorField=0;statusReason="not-started";detectedVersion="unknown";probeBefore=probeOn=probeOff=0;}
+void FrozenReader::retry(){if(status==Probe::Unsupported)reset();}
+void FrozenReader::reset(){dispose();status=Probe::Pending;started=false;versionChecked=false;rotorScanned=false;rotorField=0;stage=Stage::LoadModel;issuedFrame=issuedAt=0;statusReason="not-started";detectedVersion="unknown";probeBefore=probeOn=probeOff=0;}
 }
