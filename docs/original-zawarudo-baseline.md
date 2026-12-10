@@ -9,11 +9,19 @@
 ## 本机安装
 
 - 使用用户提供的 `2414ac-FreezeTime.zip`；ZaWarudo DLL SHA-256 为 `c544c24fa00255351bb0825f9a97684bc64bf4e8990f0a603322fce232f8a917`，安装后与原件逐字节一致。
-- 仅修改原版 INI 的 `Key=Z` 为 `Key=J`；保留 X 备用键、G 单体键和其他原配置。
+- 初次基线安装仅修改原版 INI 的 `Key=Z` 为 `Key=J`；保留 X 备用键、G 单体键和其他原配置。后续音画调整见下节。
 - 安装官方 ScriptHookVDotNet Enhanced `v1.1.0.6` 的同一套运行文件，发布包摘要经核对。
 - SHVDN 控制台键由 F4 改为 F5，避免与 ENT F4 菜单冲突；保留 ENT F6 自由移动键。
 - ENT ASI 恢复为已验证、不含自研时停的 `no-runtime-diag-rc1`，SHA-256 为 `0a68ad8517fe5f797f4888b2c2f194aba452991a994b546086bd33601afd972e`。完整 ENT 功能保留，个人 XML、ENT 翻译表与数据库未由安装程序修改。
 - 原来的 ASI、加载器、配置和数据库已备份。具体本地路径、文件清单和哈希见[安装回执](../validation/original-zawarudo-baseline-install.json)。备份不进入 Git。
+
+## 本地音画调整（2026-12-10）
+
+按用户要求，将 `ZaWarudo_DeadEye_Clean_Audio.zip` 内的 `stinger.wav`、`clock.wav`、`resume.wav` 原样安装到 `scripts/ZaWarudo/sounds/`。三个文件均为 44.1 kHz、16 位、单声道 PCM，安装后逐字节与提供的压缩包一致；音频仅供本地使用，不上传仓库。
+
+`[Effects]` 已核对为 `Timecycle=hud_def_desatcrunch`、`TimecycleStrength=0.3`、`Tint=false`、`CameraShake=false`、`ParticleBurst=false`。本次实际只改动 INI 的 Tint 和 CameraShake 两项，其余三项安装前已符合要求。J/X/G 按键、全部玩法设置及音量保持安装前的值。
+
+原 INI 和三个 WAV 已在忽略目录内备份，文件位置、替换前后摘要及校验结果见[音画安装回执](../validation/original-zawarudo-deadeye-audio-install.json)。原版 DLL、ENT ASI、运行库、ENT 配置与数据库的摘要保持一致；未构建 ASI，也未恢复自研时停。安装期间游戏关闭，未启动游戏或执行实机音画验收，下次启动后加载新文件。
 
 ## 源码停用措施
 

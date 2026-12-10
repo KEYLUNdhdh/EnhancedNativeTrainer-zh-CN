@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "installed_at": "2026-12-10T23:42:13.457880+08:00",
+  "status": "installed_and_file_readback_verified",
+  "scope": "Original ZaWarudo V1.3 local audio and Effects INI overlay only",
+  "source_archive": {
+    "file_name": "ZaWarudo_DeadEye_Clean_Audio.zip",
+    "bytes": 2402271,
+    "sha256": "128de3b0abba34ea39938842af7e3768dcf24ca9e655e718f94d07c6f3bb36e6"
+  },
+  "backup_directory": "dist/zawarudo-deadeye-audio-20261210-234213",
+  "backup_files": {
+    "ZaWarudo.ini": {
+      "bytes": 2831,
+      "sha256": "bcb40abab835700826ae3d3cc1fed71c9c61dc615b752a82d722977da6779731"
+    },
+    "sounds/stinger.wav": {
+      "bytes": 299924,
+      "sha256": "fe886674979c5213ce19582f3a941f0dc024c9cf239bd2c8ebd541b568f9196c"
+    },
+    "sounds/clock.wav": {
+      "bytes": 2734244,
+      "sha256": "95e3d0d9fb9a53b2d701d4a1e6d932d070c822c9db64a33942fdfc1517329b58"
+    },
+    "sounds/resume.wav": {
+      "bytes": 149984,
+      "sha256": "12703d8147ba210ce3114ac000bfd608aa4df7d24daa193c452c604de477c89b"
+    }
+  },
+  "configuration": {
+    "path": "scripts/ZaWarudo/ZaWarudo.ini",
+    "changes": [
+      {
+        "section": "Effects",
+        "key": "Tint",
+        "before": "true",
+        "after": "false"
+      },
+      {
+        "section": "Effects",
+        "key": "CameraShake",
+        "before": "true",
+        "after": "false"
+      }
+    ],
+    "verified_effects": {
+      "Timecycle": "hud_def_desatcrunch",
+      "TimecycleStrength": "0.3",
+      "Tint": "false",
+      "CameraShake": "false",
+      "ParticleBurst": "false"
+    },
+    "primary_key": "J",
+    "secondary_key": "X",
+    "target_freeze_key": "G",
+    "all_other_configuration_preserved": true,
+    "before": {
+      "bytes": 2831,
+      "sha256": "bcb40abab835700826ae3d3cc1fed71c9c61dc615b752a82d722977da6779731"
+    },
+    "after": {
+      "bytes": 2833,
+      "sha256": "904540c1f42b018f58b7090769ef04d7368e6e71241f00130ff23d469bbe8e29"
+    }
+  },
+  "audio_files": [
+    {
+      "path": "scripts/ZaWarudo/sounds/stinger.wav",
+      "bytes": 92212,
+      "sha256": "9241e84e1b7f1e298280b6ef93a7cc2cf23e2eead4abbd685c8c78f02e07d61e",
+      "channels": 1,
+      "bits_per_sample": 16,
+      "sample_rate_hz": 44100,
+      "frames": 46084,
+      "duration_seconds": 1.044989,
+      "installed_bytes_match_archive": true
+    },
+    {
+      "path": "scripts/ZaWarudo/sounds/clock.wav",
+      "bytes": 2646044,
+      "sha256": "34d9529e78644e134eb4648321e6a95759ce7777d45604616239ff25facfd4cd",
+      "channels": 1,
+      "bits_per_sample": 16,
+      "sample_rate_hz": 44100,
+      "frames": 1323000,
+      "duration_seconds": 30.0,
+      "installed_bytes_match_archive": true
+    },
+    {
+      "path": "scripts/ZaWarudo/sounds/resume.wav",
+      "bytes": 77396,
+      "sha256": "5517e89fc4700fb4af76d3bca2726edf4fd4c676ad1a5d25b3da49262e12fc47",
+      "channels": 1,
+      "bits_per_sample": 16,
+      "sample_rate_hz": 44100,
+      "frames": 38676,
+      "duration_seconds": 0.877007,
+      "installed_bytes_match_archive": true
+    }
+  ],
+  "protected_files": [
+    {
+      "path": "%APPDATA%/GTAV Enhanced Native Trainer/ent.db",
+      "bytes": 110592,
+      "sha256": "f62d9eab4fb612931cda23a5bc27885d4c40e322eabc0fe8743046ef035bfd61",
+      "unchanged": true
+    },
+    {
+      "path": "Enhanced Native Trainer/ent-config.xml",
+      "bytes": 15745,
+      "sha256": "5c4c4c4d2b4bf48533796b1e05ee74852be47c6b357bfb1856f0e8875bcbd8a0",
+      "unchanged": true
+    },
+    {
+      "path": "Enhanced Native Trainer/translation.ini",
+      "bytes": 106287,
+      "sha256": "25c711fd0c722d642690d3614f16b71f742285f518959a18f949776aefc1289a",
+      "unchanged": true
+    },
+    {
+      "path": "EnhancedNativeTrainer.asi",
+      "bytes": 13059072,
+      "sha256": "0a68ad8517fe5f797f4888b2c2f194aba452991a994b546086bd33601afd972e",
+      "unchanged": true
+    },
+    {
+      "path": "GFSDK_Aftermath_Lib.x64.dll",
+      "bytes": 5148256,
+      "sha256": "71977f42be7a99785b262a2da351c47da2c1608dbc6539a49ce37c523a6efc45",
+      "unchanged": true
+    },
+    {
+      "path": "MinHook.x64.dll",
+      "bytes": 16384,
+      "sha256": "033e55af8995c3b260e56de73daf99ff4a7ce2fcbe4b3872db2270678d8c6585",
+      "unchanged": true
+    },
+    {
+      "path": "ScriptHookV.dll",
+      "bytes": 1987072,
+      "sha256": "126be57ca9dca00e471f9de611766009c900aad88f89ae6c2926ec62e5aaeb4f",
+      "unchanged": true
+    },
+    {
+      "path": "ScriptHookVDotNet.asi",
+      "bytes": 296960,
+      "sha256": "c702e54a7e806acb8bb21de807ff3747e6c24269ce71797aa81e21580d14a08e",
+      "unchanged": true
+    },
+    {
+      "path": "ScriptHookVDotNet.ini",
+      "bytes": 1955,
+      "sha256": "1032f611675911d3be76a2de7162aab990d46b36ddd272f02f6b40d1f4b33a5d",
+      "unchanged": true
+    },
+    {
+      "path": "ScriptHookVDotNet2.dll",
+      "bytes": 982528,
+      "sha256": "1d4305d1ae206aee3096db28967c98e726c2af9da147da28a766967502f2dfd5",
+      "unchanged": true
+    },
+    {
+      "path": "ScriptHookVDotNet3.dll",
+      "bytes": 1437696,
+      "sha256": "1e4d0bc4d34d05a6038fc87eede492d3dc4265522de473ec19cdf6746b5b0e48",
+      "unchanged": true
+    },
+    {
+      "path": "XCurl.dll",
+      "bytes": 198240,
+      "sha256": "736218b8e504f7c8cce1111c41f79b2608fd85f614b758aaf7b8e9095536b819",
+      "unchanged": true
+    },
+    {
+      "path": "amd_ags_x64.dll",
+      "bytes": 177128,
+      "sha256": "9faeead3a037a724c16a354b30a7ac3f60ecefd0b43058863c061acc31a1cf7f",
+      "unchanged": true
+    },
+    {
+      "path": "amd_fidelityfx_dx12.dll",
+      "bytes": 6675664,
+      "sha256": "12a5081257ec95b0b53ad51b4a87fb3c03f97fe0bbb59f9496968f8d50ef93a6",
+      "unchanged": true
+    },
+    {
+      "path": "bink2w64.dll",
+      "bytes": 394960,
+      "sha256": "3a324d128477d09eb318c65ee74a68708d5a0804ebc99912e89922a6b29e748a",
+      "unchanged": true
+    },
+    {
+      "path": "dinput8.dll",
+      "bytes": 131072,
+      "sha256": "9fd9e02353b7d39fe07b9667f7ea2697229a7f2d0e7d389eb79eb212b1bb181d",
+      "unchanged": true
+    },
+    {
+      "path": "dstorage.dll",
+      "bytes": 206880,
+      "sha256": "8a7f9809b4630d22796445ab9aa44181458d0f73f03705b1dfafd79410e07334",
+      "unchanged": true
+    },
+    {
+      "path": "dstoragecore.dll",
+      "bytes": 1468960,
+      "sha256": "77c7b3acf5b5a9acec6ad3ed7aa3c33e1ad43e73116b437adfcd26965a079b2b",
+      "unchanged": true
+    },
+    {
+      "path": "fvad.dll",
+      "bytes": 34280,
+      "sha256": "2211110f2b9aec1d11f0bf010b3d9473e18114133bd493a171ef9f2ffd1d4a12",
+      "unchanged": true
+    },
+    {
+      "path": "libcurl.dll",
+      "bytes": 545256,
+      "sha256": "92865fe41b747455f7b7ee36da0c29082a5be62936791e4b1b0e9e8e022d6816",
+      "unchanged": true
+    },
+    {
+      "path": "libtox.dll",
+      "bytes": 269800,
+      "sha256": "0442c5a0a3bb7d2261520fc7c2d1bd77537b3a17f63ecc64c7d5647661ddb6ad",
+      "unchanged": true
+    },
+    {
+      "path": "nvngx_dlss.dll",
+      "bytes": 29981808,
+      "sha256": "e88a27b9629c1cd3a51bf25c605def1798c44d038267c520830e23d5959c985b",
+      "unchanged": true
+    },
+    {
+      "path": "nvngx_dlssg.dll",
+      "bytes": 7509024,
+      "sha256": "fa7b99551ef8e089d2573d936ebc560855d2868323a791859d5f2cf94235a6ed",
+      "unchanged": true
+    },
+    {
+      "path": "oo2core_5_win64.dll",
+      "bytes": 945640,
+      "sha256": "d245bd988b2756b28dfa30143aeb261317d531c06fd5b0d0dcb874b201b63322",
+      "unchanged": true
+    },
+    {
+      "path": "opus.dll",
+      "bytes": 407016,
+      "sha256": "f01c713cdd9a09320a1945b53c038597db1c0803fc6f61381c025e805681e7ad",
+      "unchanged": true
+    },
+    {
+      "path": "opusenc.dll",
+      "bytes": 59368,
+      "sha256": "dcb88ce5b7d12cde2d0d0765e914276b104fe28df32813cd144239973dbabd8b",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/ZaWarudo.dll",
+      "bytes": 67584,
+      "sha256": "c544c24fa00255351bb0825f9a97684bc64bf4e8990f0a603322fce232f8a917",
+      "unchanged": true
+    },
+    {
+      "path": "sl.common.dll",
+      "bytes": 674432,
+      "sha256": "752218c5559c857e21923b6965fcabef67ec3113fd1c92abbb2326f5c26284d8",
+      "unchanged": true
+    },
+    {
+      "path": "sl.dlss.dll",
+      "bytes": 240256,
+      "sha256": "e42b0dbbff6797a0eba75ca140f56b7571d036d7fb79df176ff3cb368f53392d",
+      "unchanged": true
+    },
+    {
+      "path": "sl.dlss_g.dll",
+      "bytes": 456320,
+      "sha256": "992f1b442406cf63ad8300ef3863474e307482e4c45a58f3da8bb92e2bd06764",
+      "unchanged": true
+    },
+    {
+      "path": "sl.interposer.dll",
+      "bytes": 557184,
+      "sha256": "cb23f17d8360d42d323b457dfe621bb6da0ff0012333966e7e796804550557db",
+      "unchanged": true
+    },
+    {
+      "path": "sl.pcl.dll",
+      "bytes": 176256,
+      "sha256": "1ec44fa023f30de1e3bf82b0771bda31ed0790571e0c701f93a29a7a5a252c79",
+      "unchanged": true
+    },
+    {
+      "path": "sl.reflex.dll",
+      "bytes": 200320,
+      "sha256": "0128460876f169306b1b25e689efba7c3974016d5a1cc41cc61dfe7835963cca",
+      "unchanged": true
+    },
+    {
+      "path": "steam_api64.dll",
+      "bytes": 300392,
+      "sha256": "1add7f151fa644870a735ae86e68d1f019f296130d8e7c0a7ed3ecc7482dccbc",
+      "unchanged": true
+    },
+    {
+      "path": "xinput1_4.dll",
+      "bytes": 133632,
+      "sha256": "a1a8bde409ed75d94a0439c37cf881bc354b13c2f8cd32e4bef3b10f308f1392",
+      "unchanged": true
+    },
+    {
+      "path": "zlib1.dll",
+      "bytes": 99304,
+      "sha256": "3efbe55f0486b7eb90e73dd19c2bf0d01ef63b771a09860f930be38a6a4b9d27",
+      "unchanged": true
+    }
+  ],
+  "validation": {
+    "game_was_closed_during_installation": true,
+    "game_launched": false,
+    "in_game_audio_visual_verification": "not_performed",
+    "original_dll_modified": false,
+    "ent_asi_built": false,
+    "ent_internal_time_stop_reenabled": false,
+    "changed_installed_files": [
+      "ZaWarudo.ini",
+      "sounds/clock.wav",
+      "sounds/resume.wav",
+      "sounds/stinger.wav"
+    ],
+    "wav_and_archive_distribution": "local_only_not_for_repository"
+  }
+}
