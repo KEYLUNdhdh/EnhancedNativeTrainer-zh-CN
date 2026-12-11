@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "status": "installed_and_readback_verified",
+  "installed_at": "2026-12-11T22:03:32.877308+08:00",
+  "version": "ENT-58.0-seat-dead-driver-rope-diag-rc1",
+  "target": "EnhancedNativeTrainer.asi",
+  "source_commit": "47a0f7fa99c53a9e5974ce544376b2df20715cd4",
+  "package_receipt_commit": "226c0e72e4b92302e31918100df5ef6cf2decd26",
+  "package": {
+    "path": "dist/ENT-58.0-seat-dead-driver-rope-diag-rc1.zip",
+    "sha256": "55c29a80c3c70f3a0290476efd509ef91408543289940ed1f1a098a7f2d70bba",
+    "bytes": 4797453
+  },
+  "backup_directory": "dist/seat-dead-driver-install-backup-20261211-220332",
+  "previous_asi": {
+    "bytes": 13679104,
+    "sha256": "d76ea94b20288aec35cb220e0fb77908faa134b4e4f4afb76ffd25f729884fba"
+  },
+  "installed_asi": {
+    "bytes": 13679104,
+    "sha256": "e244c97ab3c39afe72f2ace268da8bb9aead79532844c3f85d8f502dc2bf2051"
+  },
+  "replaced_files": [
+    "EnhancedNativeTrainer.asi"
+  ],
+  "protected_file_count": 39,
+  "protected_files_unchanged": true,
+  "rope_enabled_database_value_preserved": 1,
+  "rope_diagnostics_retained": true,
+  "seat_dead_driver_fix": true,
+  "zawarudo_dll_sha256": "0dd3285b30ae000bd6e28b46bf419252cb71b0d1c7cf4ab554f4630ce25de6a4",
+  "ent_global_debug_enabled": false,
+  "ent_internal_time_stop_enabled": false,
+  "game_was_closed": true,
+  "game_started": false,
+  "in_game_validation": "not_run"
+}

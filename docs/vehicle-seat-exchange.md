@@ -20,7 +20,7 @@ python scripts/verify_bodyguard_reproducibility.py
 python scripts/package_rope_diagnostics.py --seat-dead-driver-fix
 ```
 
-本次不覆盖正在运行的游戏。ZaWarudo DLL、音效、滤镜、个人配置和当前诊断 ASI 不作安装修改。
+候选制作时未覆盖正在运行的游戏。用户随后授权在游戏目录安装，已在游戏关闭时备份并替换 `EnhancedNativeTrainer.asi`，安装后摘要与该候选一致，绳索枪专项诊断保留。另 39 个受保护文件摘要未变，包括 ZaWarudo DLL、音效、滤镜 INI、ENT 配置及数据库；备份位置与摘要见[安装回执](../validation/seat-dead-driver-install.json)。本轮未启动游戏，实际腾座效果仍待实机验证。
 
 ## 以下为历史活人强制交换方案
 
