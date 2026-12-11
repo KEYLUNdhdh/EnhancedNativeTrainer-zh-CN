@@ -17,7 +17,7 @@ $cmdFile=Join-Path $testDir 'compile-rope-trace.cmd'
 call "$vcvars" >nul
 if errorlevel 1 exit /b 1
 cd /d "$testDir"
-cl /nologo /DENT_ROPE_DIAGNOSTICS=1 /std:c++17 /EHsc /utf-8 /W4 /WX "$source" "$sink" /Fe"$testDir\rope_trace_file_test.exe" /link user32.lib
+cl /nologo /O2 /DENT_ROPE_DIAGNOSTICS=1 /std:c++17 /EHsc /utf-8 /W4 /WX "$source" "$sink" /Fe"$testDir\rope_trace_file_test.exe" /link user32.lib
 "@ | Set-Content -LiteralPath $cmdFile -Encoding ascii
 & $env:ComSpec /d /c $cmdFile
 if($LASTEXITCODE -ne 0){throw 'Windows trace sink test failed to compile'}

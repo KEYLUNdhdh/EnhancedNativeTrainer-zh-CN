@@ -49,8 +49,15 @@ std::string traceContext(){
 #endif
 // ROPE_TRACE_END
 Vec vec(Vector3 p){return {p.x,p.y,p.z};}
-Hash anchorModel(){return MISC::GET_HASH_KEY("prop_golf_ball");}
-void event(const char* text,std::uint64_t id=0){std::ostringstream out;out<<"[rope-gun] t="<<now()<<" event="<<text<<" id="<<id<<" count="<<records.size();write_text_to_log_file(out.str());}
+Hash anchorModel(){return ROPE_TRACE_NATIVE("C01", MISC::GET_HASH_KEY, "prop_golf_ball");}
+void event(const char* text,std::uint64_t id=0){std::ostringstream out;out<<"[rope-gun] t="<<now()<<" event="<<text<<" id="<<id<<" count="<<records.size();
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::state.context=traceContext();
+    rope_trace::note("EVT",text,out.str(),true);
+#endif
+// ROPE_TRACE_END
+write_text_to_log_file(out.str());}
 void message(const char* key,const char* fallback){set_status_text(tr(key,fallback));}
 bool livePlayer(){return owner&&ROPE_TRACE_NATIVE("D06", PLAYER::PLAYER_PED_ID, )==owner&&ROPE_TRACE_NATIVE("D06", ENTITY::DOES_ENTITY_EXIST, owner)&&
     ROPE_TRACE_NATIVE("D06", ENTITY::GET_ENTITY_MODEL, owner)==ownerModel&&!ROPE_TRACE_NATIVE("D06", PED::IS_PED_DEAD_OR_DYING, owner,TRUE);}
@@ -68,26 +75,87 @@ bool endpointValid(const Endpoint& e){
         (e.type!=1||(ROPE_TRACE_NATIVE("D06", PED::IS_PED_A_PLAYER, e.entity)!=FALSE)==e.player)&&(!e.player||ROPE_TRACE_NATIVE("D06", PLAYER::PLAYER_PED_ID, )==e.entity)&&coordinate(e.point);
 }
 Vec point(const Endpoint& e){return e.world?e.point:vec(ROPE_TRACE_NATIVE("D09", ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS, e.entity,static_cast<float>(e.point.x),static_cast<float>(e.point.y),static_cast<float>(e.point.z)));}
-bool dynamic(const Endpoint& e){return !e.world&&!ENTITY::IS_ENTITY_STATIC(e.entity);}
-bool ropeExists(int handle){return handle&&PHYSICS::DOES_ROPE_EXIST(&handle);}
-void deleteAnchor(Anchor& a){if(owned(a))ENTITY::DELETE_ENTITY(&a.entity);a={};}
-void release(Record& r){if(ropeExists(r.rope))PHYSICS::DELETE_ROPE(&r.rope);r.rope=0;deleteAnchor(r.aa);deleteAnchor(r.ab);}
-void releaseModel(){if(creation.modelRequested){STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED(anchorModel());creation.modelRequested=false;}}
-void cancelCreation(){release(creation.record);releaseModel();creation={};}
-void cancelPending(bool discardEndpoint=true){++epoch;if(discardEndpoint)hasPending=false;cancelCreation();shot.armed=false;continuousReady={{false,false}};for(auto& e:edges)e.armed=false;}
-void clear(const char* reason){cancelPending();for(auto& r:records)release(r);records.clear();selected=0;event(reason);}
+bool dynamic(const Endpoint& e){return !e.world&&!ROPE_TRACE_NATIVE("M02", ENTITY::IS_ENTITY_STATIC, e.entity);}
+bool ropeExists(int handle){return handle&&ROPE_TRACE_NATIVE("M01", PHYSICS::DOES_ROPE_EXIST, &handle);}
+void deleteAnchor(Anchor& a){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+if(owned(a))ROPE_TRACE_NATIVE("X01", ENTITY::DELETE_ENTITY, &a.entity);a={};}
+void release(Record& r){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+if(ropeExists(r.rope))ROPE_TRACE_NATIVE("X01", PHYSICS::DELETE_ROPE, &r.rope);r.rope=0;deleteAnchor(r.aa);deleteAnchor(r.ab);}
+void releaseModel(){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+if(creation.modelRequested){ROPE_TRACE_NATIVE("X01", STREAMING::SET_MODEL_AS_NO_LONGER_NEEDED, anchorModel());creation.modelRequested=false;}}
+void cancelCreation(){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+release(creation.record);releaseModel();creation={};}
+void cancelPending(bool discardEndpoint=true){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+++epoch;if(discardEndpoint)hasPending=false;cancelCreation();shot.armed=false;continuousReady={{false,false}};for(auto& e:edges)e.armed=false;}
+void clear(const char* reason){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::CleanupScope cleanupTrace(!records.empty()||creation.active||hasPending);
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+cancelPending();for(auto& r:records)release(r);records.clear();selected=0;event(reason);}
 void remove(std::uint64_t id){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+
     for(auto it=records.begin();it!=records.end();++it)if(it->id==id){release(*it);records.erase(it);if(selected==id)selected=0;event("removed",id);return;}
 }
-void failCreation(const char* reason){event(reason);cancelCreation();message("RopeGun.CreateFailed","Rope creation failed; the first endpoint is retained when valid.");}
+void failCreation(const char* reason){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+event(reason);cancelCreation();message("RopeGun.CreateFailed","Rope creation failed; the first endpoint is retained when valid.");}
 Anchor makeAnchor(Vec p){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+
     Anchor a; a.model=anchorModel();
-    a.entity=OBJECT::CREATE_OBJECT_NO_OFFSET(a.model,static_cast<float>(p.x),static_cast<float>(p.y),static_cast<float>(p.z),FALSE,FALSE,FALSE,0);
-    if(owned(a)){ENTITY::FREEZE_ENTITY_POSITION(a.entity,TRUE);ENTITY::SET_ENTITY_VISIBLE(a.entity,FALSE,FALSE);ENTITY::SET_ENTITY_COLLISION(a.entity,FALSE,FALSE);}
+    a.entity=ROPE_TRACE_NATIVE("C01", OBJECT::CREATE_OBJECT_NO_OFFSET, a.model,static_cast<float>(p.x),static_cast<float>(p.y),static_cast<float>(p.z),FALSE,FALSE,FALSE,0);
+    if(owned(a)){ROPE_TRACE_NATIVE("C01", ENTITY::FREEZE_ENTITY_POSITION, a.entity,TRUE);ROPE_TRACE_NATIVE("C01", ENTITY::SET_ENTITY_VISIBLE, a.entity,FALSE,FALSE);ROPE_TRACE_NATIVE("C01", ENTITY::SET_ENTITY_COLLISION, a.entity,FALSE,FALSE);}
     else a={};
     return a;
 }
 void advanceCreation(){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+
     if(!creation.active)return;
     auto& r=creation.record;
     if(now()-creation.started>=ResourceTimeout){failCreation("resource-timeout");return;}
@@ -96,28 +164,34 @@ void advanceCreation(){
     Vec a=point(r.a),b=point(r.b);double distance=norm(b-a);
     if(!coordinate(a)||!coordinate(b)||!std::isfinite(distance)||distance<MinLength||distance>MaxLength){failCreation("length-out-of-range");return;}
     if(!creation.created){
-        if(!PHYSICS::ROPE_ARE_TEXTURES_LOADED())return;
-        if(creation.modelRequested&&!STREAMING::HAS_MODEL_LOADED(anchorModel()))return;
+        if(!ROPE_TRACE_NATIVE("C01", PHYSICS::ROPE_ARE_TEXTURES_LOADED, ))return;
+        if(creation.modelRequested&&!ROPE_TRACE_NATIVE("C01", STREAMING::HAS_MODEL_LOADED, anchorModel()))return;
         if(r.a.world){r.aa=makeAnchor(a);if(!owned(r.aa)){failCreation("anchor-a-failed");return;}}
         if(r.b.world){r.ab=makeAnchor(b);if(!owned(r.ab)){failCreation("anchor-b-failed");return;}}
         r.length=distance;
-        r.rope=PHYSICS::ADD_ROPE(static_cast<float>(a.x),static_cast<float>(a.y),static_cast<float>(a.z),0,0,0,
+        r.rope=ROPE_TRACE_NATIVE("C02", PHYSICS::ADD_ROPE, static_cast<float>(a.x),static_cast<float>(a.y),static_cast<float>(a.z),0,0,0,
             static_cast<float>(MaxLength),RopeType,static_cast<float>(distance),static_cast<float>(MinLength),0,FALSE,FALSE,FALSE,1,!r.unbreakable,nullptr);
         creation.created=true;
         if(!ropeExists(r.rope)){failCreation("add-rope-failed");return;}
-        PHYSICS::ATTACH_ENTITIES_TO_ROPE(r.rope,r.a.world?r.aa.entity:r.a.entity,r.b.world?r.ab.entity:r.b.entity,
+        ROPE_TRACE_NATIVE("C03", PHYSICS::ATTACH_ENTITIES_TO_ROPE, r.rope,r.a.world?r.aa.entity:r.a.entity,r.b.world?r.ab.entity:r.b.entity,
             static_cast<float>(a.x),static_cast<float>(a.y),static_cast<float>(a.z),static_cast<float>(b.x),static_cast<float>(b.y),static_cast<float>(b.z),static_cast<float>(distance),FALSE,FALSE,nullptr,nullptr);
-        PHYSICS::ROPE_FORCE_LENGTH(r.rope,static_cast<float>(distance));
+        ROPE_TRACE_NATIVE("C04", PHYSICS::ROPE_FORCE_LENGTH, r.rope,static_cast<float>(distance));
         releaseModel();
     }
     if(!ropeExists(r.rope)){failCreation("rope-disappeared-before-commit");return;}
     if((r.a.world&&!owned(r.aa))||(r.b.world&&!owned(r.ab))){failCreation("anchor-disappeared-before-commit");return;}
-    int vertices=PHYSICS::GET_ROPE_VERTEX_COUNT(r.rope);
+    int vertices=ROPE_TRACE_NATIVE("M01", PHYSICS::GET_ROPE_VERTEX_COUNT, r.rope);
     if(vertices<2)return;
     if(vertices>MaxVertices){failCreation("unsupported-vertex-count");return;}
     r.id=++serial;selected=r.id;records.push_back(r);event("created",r.id);creation={};hasPending=false;
 }
 void connect(const Endpoint& b){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+
     if(!hasPending||!endpointValid(pending)){hasPending=false;message("RopeGun.NoEndpoint","Select the first endpoint with the flare gun first.");return;}
     if(creation.active){message("RopeGun.Capacity","Rope creation is busy or the rope limit has been reached.");return;}
     if(!endpointValid(b))return;
@@ -127,14 +201,20 @@ void connect(const Endpoint& b){
     double distance=norm(point(pending)-point(b));
     if(!std::isfinite(distance)||distance<MinLength||distance>MaxLength){message("RopeGun.LengthRange","Rope length must be between 0.25 and 200 metres.");return;}
     creation={};creation.active=true;creation.started=now();creation.record.a=pending;creation.record.b=b;creation.record.unbreakable=settings[1]!=0;
-    if(!PHYSICS::ROPE_ARE_TEXTURES_LOADED())PHYSICS::ROPE_LOAD_TEXTURES();
+    if(!ROPE_TRACE_NATIVE("C01", PHYSICS::ROPE_ARE_TEXTURES_LOADED, ))ROPE_TRACE_NATIVE("C01", PHYSICS::ROPE_LOAD_TEXTURES, );
     if(pending.world||b.world){
-        if(!STREAMING::IS_MODEL_VALID(anchorModel())||!STREAMING::IS_MODEL_IN_CDIMAGE(anchorModel())){failCreation("invalid-anchor-model");return;}
-        creation.modelRequested=true;STREAMING::REQUEST_MODEL(anchorModel());
+        if(!ROPE_TRACE_NATIVE("C01", STREAMING::IS_MODEL_VALID, anchorModel())||!ROPE_TRACE_NATIVE("C01", STREAMING::IS_MODEL_IN_CDIMAGE, anchorModel())){failCreation("invalid-anchor-model");return;}
+        creation.modelRequested=true;ROPE_TRACE_NATIVE("C01", STREAMING::REQUEST_MODEL, anchorModel());
     }
     event("creation-started");advanceCreation();
 }
 void acceptEndpoint(Entity entity,Vec hit){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+
     if(!coordinate(hit)){message("RopeGun.NoHit","No valid surface was hit.");return;}
     Endpoint e;e.point=hit;
     if(entity){
@@ -145,6 +225,11 @@ void acceptEndpoint(Entity entity,Vec hit){
         e.point=vec(ROPE_TRACE_NATIVE("D07", ENTITY::GET_OFFSET_FROM_ENTITY_GIVEN_WORLD_COORDS, entity,static_cast<float>(hit.x),static_cast<float>(hit.y),static_cast<float>(hit.z)));
     }
     if(!endpointValid(e))return;
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    {std::ostringstream endpointFields;endpointFields<<"second="<<hasPending<<" world="<<e.world<<" entity="<<e.entity<<" model="<<e.model<<" type="<<e.type<<" local_or_world_point="<<e.point.x<<","<<e.point.y<<","<<e.point.z;rope_trace::note("D08","endpoint-resolved",endpointFields.str());}
+#endif
+// ROPE_TRACE_END
     if(!hasPending){
 // ROPE_TRACE_BEGIN
 #if ENT_ROPE_DIAGNOSTICS
@@ -185,7 +270,7 @@ void chooseRope(double visible){
     std::uint64_t best=0;Near nearest{RayRange+1,1e30};
     for(const auto& r:records){
         if(!ropeExists(r.rope)||!endpointValid(r.a)||!endpointValid(r.b))continue;
-        int count=PHYSICS::GET_ROPE_VERTEX_COUNT(r.rope);if(count<2||count>MaxVertices)continue;
+        int count=ROPE_TRACE_NATIVE("M01", PHYSICS::GET_ROPE_VERTEX_COUNT, r.rope);if(count<2||count>MaxVertices)continue;
         auto consider=[&](Vec a,Vec b){
             if(!coordinate(a)||!coordinate(b))return;
             Near n=raySegment(probe.origin,probe.direction,RayRange,a,b);
@@ -193,8 +278,8 @@ void chooseRope(double visible){
             if(!best||n.depth<nearest.depth-1e-5||(std::fabs(n.depth-nearest.depth)<1e-5&&
                (n.distance<nearest.distance-1e-5||(std::fabs(n.distance-nearest.distance)<1e-5&&r.id<best)))){best=r.id;nearest=n;}
         };
-        Vec a=vec(PHYSICS::GET_ROPE_VERTEX_COORD(r.rope,0));
-        for(int i=1;i<count;++i){Vec b=vec(PHYSICS::GET_ROPE_VERTEX_COORD(r.rope,i));consider(a,b);a=b;}
+        Vec a=vec(ROPE_TRACE_NATIVE("M01", PHYSICS::GET_ROPE_VERTEX_COORD, r.rope,0));
+        for(int i=1;i<count;++i){Vec b=vec(ROPE_TRACE_NATIVE("M01", PHYSICS::GET_ROPE_VERTEX_COORD, r.rope,i));consider(a,b);a=b;}
         consider(point(r.a),point(r.a));consider(point(r.b),point(r.b));
     }
     selected=best;if(!best)message("RopeGun.NoSelection","No rope is selected.");else event("selected",best);
@@ -226,6 +311,12 @@ void pollProbe(){
     probe={};
 }
 void validate(){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+
     if(hasPending&&!endpointValid(pending))hasPending=false;
     for(auto it=records.begin();it!=records.end();){
         bool valid=ropeExists(it->rope)&&endpointValid(it->a)&&endpointValid(it->b)&&
@@ -235,9 +326,21 @@ void validate(){
         else ++it;
     }
 }
-void writeLength(Record& r,double length){if(std::fabs(r.length-length)<1e-6)return;r.length=length;PHYSICS::ROPE_FORCE_LENGTH(r.rope,static_cast<float>(length));}
+void writeLength(Record& r,double length){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+if(std::fabs(r.length-length)<1e-6)return;r.length=length;ROPE_TRACE_NATIVE("C04", PHYSICS::ROPE_FORCE_LENGTH, r.rope,static_cast<float>(length));}
 void resize(int direction,double dt){if(!direction||frameStep(dt)==0)return;for(auto& r:records)if(settings[5]||selected==r.id)writeLength(r,adjust(r.length,settings[4],dt,direction));}
 void forces(){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+
     if(!settings[0])return;
     struct Pair { const Record* r;Force f;bool a,b; };
     std::vector<Pair> pairs;std::map<Entity,double> totals;
@@ -245,7 +348,7 @@ void forces(){
     for(const auto& r:records){
         bool a=dynamic(r.a),b=dynamic(r.b);
         if((!a&&!b)||(!r.a.world&&!r.b.world&&r.a.entity==r.b.entity))continue;
-        Vec va=a?vec(ENTITY::GET_ENTITY_VELOCITY(r.a.entity)):Vec{},vb=b?vec(ENTITY::GET_ENTITY_VELOCITY(r.b.entity)):Vec{};
+        Vec va=a?vec(ROPE_TRACE_NATIVE("M02", ENTITY::GET_ENTITY_VELOCITY, r.a.entity)):Vec{},vb=b?vec(ROPE_TRACE_NATIVE("M02", ENTITY::GET_ENTITY_VELOCITY, r.b.entity)):Vec{};
         if(!finite(va)||!finite(vb)||norm(va)>1000||norm(vb)>1000)continue;
         Force f=tension(point(r.a),point(r.b),va,vb,r.length,k,c,cap);if(f.magnitude<=0)continue;
         pairs.push_back({&r,f,a,b});if(a)totals[r.a.entity]+=f.magnitude;if(b)totals[r.b.entity]+=f.magnitude;
@@ -253,11 +356,11 @@ void forces(){
     for(const auto& p:pairs){
         double scale=1;if(p.a)scale=(std::min)(scale,budget(totals[p.r->a.entity],entityCap));if(p.b)scale=(std::min)(scale,budget(totals[p.r->b.entity],entityCap));
         auto apply=[&](const Endpoint& e,Vec force){
-            Vec offset=point(e)-vec(ENTITY::GET_ENTITY_COORDS(e.entity,TRUE));force=force*scale;
+            Vec offset=point(e)-vec(ROPE_TRACE_NATIVE("M02", ENTITY::GET_ENTITY_COORDS, e.entity,TRUE));force=force*scale;
             if(!finite(force)||!finite(offset))return;
             // Cfx parameter order: world force, world offset, no mass scaling;
             // external continuous FORCE (2), not impulse. Engine integrates time.
-            ENTITY::APPLY_FORCE_TO_ENTITY(e.entity,2,static_cast<float>(force.x),static_cast<float>(force.y),static_cast<float>(force.z),
+            ROPE_TRACE_NATIVE("M02", ENTITY::APPLY_FORCE_TO_ENTITY, e.entity,2,static_cast<float>(force.x),static_cast<float>(force.y),static_cast<float>(force.z),
                 static_cast<float>(offset.x),static_cast<float>(offset.y),static_cast<float>(offset.z),0,FALSE,FALSE,FALSE,FALSE,TRUE);
         };
         if(p.a)apply(p.r->a,p.f.a);if(p.b)apply(p.r->b,p.f.b);
@@ -265,14 +368,33 @@ void forces(){
 }
 void draw(Vec a,Vec b){if(!coordinate(a)||!coordinate(b))return;ROPE_TRACE_NATIVE("D09", GRAPHICS::DRAW_LINE, static_cast<float>(a.x),static_cast<float>(a.y),static_cast<float>(a.z),static_cast<float>(b.x),static_cast<float>(b.y),static_cast<float>(b.z),40,240,180,230);}
 void highlight(){
-    for(const auto& r:records)if(r.id==selected){int count=PHYSICS::GET_ROPE_VERTEX_COUNT(r.rope);if(count<2||count>MaxVertices)continue;
-        Vec a=vec(PHYSICS::GET_ROPE_VERTEX_COORD(r.rope,0));for(int i=1;i<count;++i){Vec b=vec(PHYSICS::GET_ROPE_VERTEX_COORD(r.rope,i));draw(a,b);a=b;}}
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+
+    for(const auto& r:records)if(r.id==selected){int count=ROPE_TRACE_NATIVE("M01", PHYSICS::GET_ROPE_VERTEX_COUNT, r.rope);if(count<2||count>MaxVertices)continue;
+        Vec a=vec(ROPE_TRACE_NATIVE("M01", PHYSICS::GET_ROPE_VERTEX_COORD, r.rope,0));for(int i=1;i<count;++i){Vec b=vec(ROPE_TRACE_NATIVE("M01", PHYSICS::GET_ROPE_VERTEX_COORD, r.rope,i));draw(a,b);a=b;}}
     if(hasPending){Vec p=point(pending);draw(p-Vec{0.1,0,0},p+Vec{0.1,0,0});draw(p-Vec{0,0,0.1},p+Vec{0,0,0.1});}
 }
 }
 
 void clear_rope_gun(const char* reason){rope_gun_local::clear(reason);}
-void set_rope_gun(bool enabled){featureRopeGun=enabled;if(!enabled)clear_rope_gun("disabled");else rope_gun_local::cancelPending();}
+void set_rope_gun(bool enabled){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::state.feature=featureRopeGun||enabled;
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+featureRopeGun=enabled;if(!enabled)clear_rope_gun("disabled");else rope_gun_local::cancelPending();
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::state.feature=enabled;
+#endif
+// ROPE_TRACE_END
+}
 void reset_rope_gun(){set_rope_gun(false);rope_gun_local::settings={{1,1,20,3,15,0}};}
 int rope_gun_setting(int index){return index>=0&&index<6?rope_gun_local::settings[index]:0;}
 void set_rope_gun_setting(int index,int value){
@@ -285,11 +407,23 @@ bool select_rope_gun_id(std::uint64_t id){for(const auto& r:rope_gun_local::reco
 double rope_gun_length(std::uint64_t id){for(const auto& r:rope_gun_local::records)if(r.id==id)return r.length;return 0;}
 int rope_gun_endpoint_type(std::uint64_t id,bool second){for(const auto& r:rope_gun_local::records)if(r.id==id){const auto& e=second?r.b:r.a;return e.world?0:(e.player?4:e.type);}return -1;}
 bool set_rope_gun_length(double length){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+
     using namespace rope_gun_local;
     if(!featureRopeGun||!std::isfinite(length)||length<MinLength||length>MaxLength)return false;
     validate();bool found=false;for(auto& r:records)if(settings[5]||r.id==selected){writeLength(r,length);found=true;}if(found)event("length-set",settings[5]?0:selected);return found;
 }
 void rope_gun_action(int action){
+// ROPE_TRACE_BEGIN
+#if ENT_ROPE_DIAGNOSTICS
+    rope_trace::Scope lifecycleTrace;
+#endif
+// ROPE_TRACE_END
+
     using namespace rope_gun_local;
     if(!featureRopeGun||!livePlayer())return;
     if(action==Scope)settings[5]=!settings[5];
@@ -315,8 +449,8 @@ void suppress_rope_gun_fire(){
 void update_rope_gun(bool offline){
 // ROPE_TRACE_BEGIN
 #if ENT_ROPE_DIAGNOSTICS
-    rope_trace::state.context=rope_gun_local::traceContext();
     rope_trace::frameStart(featureRopeGun);
+    if(rope_trace::state.feature)rope_trace::state.context=rope_gun_local::traceContext();
 #endif
 // ROPE_TRACE_END
 
@@ -333,7 +467,7 @@ void update_rope_gun(bool offline){
     owner=p;ownerModel=model;lastAlive=alive;lastEnabled=featureRopeGun;lastBlocked=blocked;lastKeys=keys;lastWeapon=weapon;lastVehicle=vehicle;lastSeat=seat;lastOffline=offline;
 // ROPE_TRACE_BEGIN
 #if ENT_ROPE_DIAGNOSTICS
-    rope_trace::state.context=traceContext();
+    if(rope_trace::state.feature)rope_trace::state.context=traceContext();
     if(rope_trace::state.inputFrame)rope_trace::note("D01","input-context",rope_trace::state.context);
 #endif
 // ROPE_TRACE_END

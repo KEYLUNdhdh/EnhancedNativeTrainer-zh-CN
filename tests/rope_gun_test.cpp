@@ -66,8 +66,8 @@ Vector3 GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS(Entity e,float x,float y,float z)
 void FREEZE_ENTITY_POSITION(Entity e,bool value){if(!host::ent(e).own||!value)throw std::runtime_error("External freeze");host::ent(e).stat=value;}
 void SET_ENTITY_VISIBLE(Entity e,bool value,bool){if(!host::ent(e).own||value)throw std::runtime_error("External visibility write");}
 void SET_ENTITY_COLLISION(Entity e,bool value,bool){if(!host::ent(e).own||value)throw std::runtime_error("External collision write");}
-void DELETE_ENTITY(Entity* e){if(!host::exists(*e)||!host::ent(*e).own)throw std::runtime_error("External entity delete");host::ent(*e).exists=false;++host::anchorsDeleted;*e=0;}
-void APPLY_FORCE_TO_ENTITY(Entity e,int type,float x,float y,float z,float ox,float oy,float oz,int bone,bool localForce,bool localOffset,bool mass,bool audio,bool timeWarp){
+void DELETE_ENTITY(Entity* e){host::native("DELETE_ENTITY");if(!host::exists(*e)||!host::ent(*e).own)throw std::runtime_error("External entity delete");host::ent(*e).exists=false;++host::anchorsDeleted;*e=0;}
+void APPLY_FORCE_TO_ENTITY(Entity e,int type,float x,float y,float z,float ox,float oy,float oz,int bone,bool localForce,bool localOffset,bool mass,bool audio,bool timeWarp){host::native("APPLY_FORCE_TO_ENTITY");
     if(!host::exists(e)||host::ent(e).stat||host::ent(e).own||type!=2||bone||localForce||localOffset||mass||audio||!timeWarp)throw std::runtime_error("Illegal force call");
     Vec f{x,y,z},o{ox,oy,oz};if(!rope_gun::finite(f)||!rope_gun::finite(o))throw std::runtime_error("Nonfinite force");host::applied.push_back({e,f,o});
 }
@@ -79,25 +79,25 @@ namespace WEAPON {bool GET_CURRENT_PED_WEAPON(Ped,Hash* w,bool){host::native("GE
 namespace PAD {void DISABLE_CONTROL_ACTION(int g,int c,bool v){if(v)host::disabled.insert({g,c});}bool IS_DISABLED_CONTROL_PRESSED(int,int c){return host::controls[c];}}
 namespace CAMERA {Vector3 GET_GAMEPLAY_CAM_COORD(){host::native("GET_GAMEPLAY_CAM_COORD");return host::v(host::camera);}Vector3 GET_GAMEPLAY_CAM_ROT(int){return host::v(host::rotation);}}
 namespace STREAMING {void REQUEST_MODEL(Hash){++host::modelRequests;}bool HAS_MODEL_LOADED(Hash){return host::modelLoaded;}bool IS_MODEL_VALID(Hash){return host::modelValid;}bool IS_MODEL_IN_CDIMAGE(Hash){return host::modelValid;}void SET_MODEL_AS_NO_LONGER_NEEDED(Hash){++host::modelReleases;}}
-namespace OBJECT {Object CREATE_OBJECT_NO_OFFSET(Hash model,float x,float y,float z,bool network,bool script,bool dynamic,int){
+namespace OBJECT {Object CREATE_OBJECT_NO_OFFSET(Hash model,float x,float y,float z,bool network,bool script,bool dynamic,int){host::native("CREATE_OBJECT_NO_OFFSET");
     if(network||script||dynamic)throw std::runtime_error("Unexpected anchor flags");++host::anchorsMade;
     if(host::anchorsMade==host::anchorFail)return 0;
     int id=++host::nextEntity;auto& e=host::ents[id];e.model=model;e.position={x,y,z};e.own=true;return id;
 }}
 namespace PHYSICS {
 bool ROPE_ARE_TEXTURES_LOADED(){return host::textures;}void ROPE_LOAD_TEXTURES(){++host::textureRequests;}
-int ADD_ROPE(float,float,float,float,float,float,float maximum,int type,float initial,float minimum,float rate,bool ppu,bool collision,bool lock,float multiplier,bool breakable,void* unknown){
+int ADD_ROPE(float,float,float,float,float,float,float maximum,int type,float initial,float minimum,float rate,bool ppu,bool collision,bool lock,float multiplier,bool breakable,void* unknown){host::native("ADD_ROPE");
     if(maximum!=200||type!=4||minimum!=0.25f||rate!=0||ppu||collision||lock||multiplier!=1||unknown)throw std::runtime_error("Invalid rope args");
     ++host::ropesMade;if(host::failRope)return 0;int id=++host::nextRope;host::ropes[id].length=initial;host::ropes[id].breakable=breakable;return id;
 }
 bool DOES_ROPE_EXIST(int* r){return *r&&host::ropes.count(*r)&&host::ropes.at(*r).exists;}
-void DELETE_ROPE(int* r){if(!DOES_ROPE_EXIST(r))throw std::runtime_error("Duplicate rope delete");host::ropes.at(*r).exists=false;*r=0;++host::ropesDeleted;}
-void ATTACH_ENTITIES_TO_ROPE(int r,int a,int b,float ax,float ay,float az,float bx,float by,float bz,float length,bool p10,bool p11,void* boneA,void* boneB){
+void DELETE_ROPE(int* r){host::native("DELETE_ROPE");if(!DOES_ROPE_EXIST(r))throw std::runtime_error("Duplicate rope delete");host::ropes.at(*r).exists=false;*r=0;++host::ropesDeleted;}
+void ATTACH_ENTITIES_TO_ROPE(int r,int a,int b,float ax,float ay,float az,float bx,float by,float bz,float length,bool p10,bool p11,void* boneA,void* boneB){host::native("ATTACH_ENTITIES_TO_ROPE");
     if(!DOES_ROPE_EXIST(&r)||!host::exists(a)||!host::exists(b)||p10||p11||boneA||boneB)throw std::runtime_error("Invalid attach");
     auto& rope=host::ropes.at(r);rope.a=a;rope.b=b;rope.localA=host::local(a,{ax,ay,az});rope.localB=host::local(b,{bx,by,bz});rope.length=length;++host::attachCalls;
 }
-void ROPE_FORCE_LENGTH(int r,float length){if(!DOES_ROPE_EXIST(&r)||length<0.25f||length>200||!std::isfinite(length))throw std::runtime_error("Invalid length");host::ropes.at(r).length=length;++host::lengthCalls;}
-int GET_ROPE_VERTEX_COUNT(int r){if(!DOES_ROPE_EXIST(&r))throw std::runtime_error("Invalid vertex query");if(host::vertexWait>0){--host::vertexWait;return 0;}auto& v=host::ropes.at(r).vertices;return v.empty()?host::vertexCount:static_cast<int>(v.size());}
+void ROPE_FORCE_LENGTH(int r,float length){host::native("ROPE_FORCE_LENGTH");if(!DOES_ROPE_EXIST(&r)||length<0.25f||length>200||!std::isfinite(length))throw std::runtime_error("Invalid length");host::ropes.at(r).length=length;++host::lengthCalls;}
+int GET_ROPE_VERTEX_COUNT(int r){host::native("GET_ROPE_VERTEX_COUNT");if(!DOES_ROPE_EXIST(&r))throw std::runtime_error("Invalid vertex query");if(host::vertexWait>0){--host::vertexWait;return 0;}auto& v=host::ropes.at(r).vertices;return v.empty()?host::vertexCount:static_cast<int>(v.size());}
 Vector3 GET_ROPE_VERTEX_COORD(int r,int i){auto& v=host::ropes.at(r);if(!v.vertices.empty())return host::v(v.vertices.at(i));Vec a=host::world(v.a,v.localA),b=host::world(v.b,v.localB);return host::v(a+(b-a)*(static_cast<double>(i)/(host::vertexCount-1)));}
 }
 namespace SHAPETEST {

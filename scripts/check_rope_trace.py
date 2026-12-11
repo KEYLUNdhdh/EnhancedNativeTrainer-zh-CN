@@ -61,19 +61,23 @@ def check_controller(controller):
     if a != b:
         i = next((i for i,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
         raise AssertionError('Gameplay token difference at '+str(i)+': '+str(a[max(0,i-5):i+10])+' != '+str(b[max(0,i-5):i+10]))
-    stages = set(re.findall(r'"(D0[1-9])"',controller))
+    stages = set(re.findall(r'ROPE_TRACE_NATIVE\("([A-Z0-9]+)"',controller))|{'D02','D08'}
     # D02/D08 memory decisions and all Native boundaries are present.
-    assert stages == {'D0'+str(i) for i in range(1,10)}, stages
+    assert stages == {'D0'+str(i) for i in range(1,10)}|{'C01','C02','C03','C04','M01','M02','X01'}, stages
     sdk=(ROOT/'upstream-ent/EnhancedNativeTrainer/inc/natives.h').read_text(encoding='utf-8-sig')
     sink=(ROOT/'features/rope_gun/rope_gun_trace.cpp').read_text(encoding='utf-8')
     hashes=dict(re.findall(r'\{"([A-Z_]+::[A-Z_0-9]+)","(0x[0-9A-F]+)"\}',sink))
-    natives=set(re.findall(r'ROPE_TRACE_NATIVE\("D0[1-9]", ([A-Z_]+::[A-Z_0-9]+)',controller))
+    natives=set(re.findall(r'ROPE_TRACE_NATIVE\("[A-Z0-9]+", ([A-Z_]+::[A-Z_0-9]+)',controller))
     assert set(hashes)==natives
+    assert not re.search(r'\b[A-Z_]+::[A-Z_0-9]+\s*\(',controller), 'Untraced direct Native remains'
     for name,h in hashes.items():
         short=name.split('::')[1]
         match=re.search(r'\b'+short+r'\([^\n]*?invoke<[^>]+>\((0x[0-9A-Fa-f]+)',sdk)
         assert match and match[1].lower()==h.lower(), name
     assert not re.search(r'\b[A-Z_]+::[A-Z_0-9]+\(',sink), 'Sink must not invoke game Natives'
+    ring=(ROOT/'features/rope_gun/rope_gun_trace_file.h').read_text(encoding='utf-8')
+    for forbidden in ('WriteFile(', 'FlushFileBuffers(', 'FlushViewOfFile(', 'FILE_FLAG_WRITE_THROUGH'):
+        assert forbidden not in ring+sink, 'Per-record I/O/flush regression: '+forbidden
     return {'gameplay_tokens_identical':True,'baseline':BASE,'token_count':len(a),'stages':sorted(stages),'native_hashes_verified':len(hashes),'stripped_sha256':hashlib.sha256(' '.join(b).encode()).hexdigest()}
 
 

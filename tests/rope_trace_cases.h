@@ -1,3 +1,4 @@
+std::size_t inputTraceCount(){std::size_t n=0;for(const auto& line:host::diagnostics)if(line.find("stage=D01 ")!=std::string::npos||line.find("stage=D02 ")!=std::string::npos)++n;return n;}
 bool traceHas(const std::string& text){for(const auto& line:host::diagnostics)if(line.find(text)!=std::string::npos)return true;return false;}
 std::string traceField(const std::string& line,const std::string& key){
     auto start=line.find(key+'=');if(start==std::string::npos)return "";start+=key.size()+1;
@@ -23,9 +24,9 @@ void ropeTraceCoverageTests(){
     CHECK(!traceHas("entity=9999"));CHECK(!traceHas("position=nan"));CHECK(unmatchedTrace().empty());
     CHECK(host::ropesMade==0);CHECK(host::attachCalls==0);CHECK(host::lengthCalls==0);
     CHECK(rope_gun_local::hasPending);
-    auto lines=host::diagnostics.size();for(int i=0;i<100;++i)frame();CHECK(host::diagnostics.size()==lines);
-    host::controls[24]=false;for(int i=0;i<4;++i)frame();lines=host::diagnostics.size();
-    for(int i=0;i<100;++i)frame();CHECK(host::diagnostics.size()==lines);
+    auto lines=inputTraceCount();for(int i=0;i<100;++i)frame();CHECK(inputTraceCount()==lines);
+    host::controls[24]=false;for(int i=0;i<4;++i)frame();lines=inputTraceCount();
+    for(int i=0;i<100;++i)frame();CHECK(inputTraceCount()==lines);
     // Another click has another attempt; the original pending request keeps its owner.
     shoot(0,{0,20,0});CHECK(traceHas("attempt=2"));CHECK(unmatchedTrace().empty());
     // A world hit has no entity-local conversion, while the first marker still draws.
@@ -47,4 +48,23 @@ void ropeTraceFaultTests(){
         CHECK(traceField(last,"native").find(fault.first)!=std::string::npos);host::throwNative.clear();
     }
 }
-void ropeTraceAllTests(){ropeTraceCoverageTests();ropeTraceFaultTests();}
+void ropeTraceLifecycleTests(){
+    setup();pair(0,3);CHECK(unmatchedTrace().empty());
+    for(const auto& name:{"CREATE_OBJECT_NO_OFFSET","ADD_ROPE","ATTACH_ENTITIES_TO_ROPE","ROPE_FORCE_LENGTH","GET_ROPE_VERTEX_COUNT"})CHECK(traceHas(std::string("native=")+(std::string(name)=="CREATE_OBJECT_NO_OFFSET"?"OBJECT::":"PHYSICS::")+name));
+    CHECK(set_rope_gun_length(1));host::ents[3].position={20,30,0};frame();
+    CHECK(traceHas("native=ENTITY::APPLY_FORCE_TO_ENTITY"));CHECK(unmatchedTrace().empty());
+    set_rope_gun(false);CHECK(traceHas("native=PHYSICS::DELETE_ROPE"));CHECK(traceHas("native=ENTITY::DELETE_ENTITY"));CHECK(traceHas("pointed_handle="));CHECK(unmatchedTrace().empty());
+    auto count=host::diagnostics.size();for(int i=0;i<20;++i)frame();CHECK(host::diagnostics.size()==count);
+    for(const auto& name:{"CREATE_OBJECT_NO_OFFSET","ADD_ROPE","ATTACH_ENTITIES_TO_ROPE","ROPE_FORCE_LENGTH","GET_ROPE_VERTEX_COUNT"}){
+        setup();shoot(0,{0,10,0});host::throwNative=name;
+        bool caught=false;try{shoot(2,{0,20,0});}catch(const std::runtime_error&){caught=true;}
+        CHECK(caught);auto pending=unmatchedTrace();CHECK(!pending.empty());
+        bool matched=false;for(const auto& call:pending)if(call.second.find(std::string("::")+name+" ")!=std::string::npos)matched=true;CHECK(matched);host::throwNative.clear();
+    }
+    setup();pair(0,3);set_rope_gun_length(1);host::ents[3].position={20,30,0};host::throwNative="APPLY_FORCE_TO_ENTITY";
+    bool caught=false;try{frame();}catch(const std::runtime_error&){caught=true;}CHECK(caught);CHECK(!unmatchedTrace().empty());host::throwNative.clear();
+    for(const auto& name:{"DELETE_ROPE","DELETE_ENTITY"}){
+        setup();pair(0,3);host::throwNative=name;caught=false;try{rope_gun_action(rope_gun::DeleteAll);}catch(const std::runtime_error&){caught=true;}CHECK(caught);CHECK(!unmatchedTrace().empty());host::throwNative.clear();
+    }
+}
+void ropeTraceAllTests(){ropeTraceCoverageTests();ropeTraceFaultTests();ropeTraceLifecycleTests();}

@@ -1,4 +1,4 @@
-param([string]$PlatformToolset = 'v143', [switch]$SkipTests)
+param([string]$PlatformToolset = 'v143', [switch]$SkipTests, [switch]$RopeDiagnostics)
 $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $taskRoot
@@ -23,6 +23,16 @@ $locator = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer
 $vsPath = & $locator -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if (-not $vsPath) { throw 'MSVC x64 build tools and Windows SDK are required' }
 $msbuild = Join-Path $vsPath 'MSBuild\Current\Bin\MSBuild.exe'
-& $msbuild (Join-Path $sourceDir 'EnhancedNativeTrainer\EnhancedNativeTrainer.vcxproj') /p:Configuration=Release /p:Platform=x64 "/p:PlatformToolset=$PlatformToolset" /m:2 /v:minimal /nologo '/flp:logfile=build\localized-build.log;verbosity=minimal'
-if ($LASTEXITCODE -ne 0) { throw 'ASI build failed; inspect build/localized-build.log' }
+$priorCl = $env:CL
+try {
+    $candidateOptions = @()
+    if ($RopeDiagnostics) {
+        $env:CL = "$priorCl /DENT_ROPE_DIAGNOSTICS=1"
+        $candidateRoot = Join-Path $taskRoot 'build\candidates\rope-light'
+        $candidateOptions += "/p:OutDir=$candidateRoot\bin\"
+        $candidateOptions += "/p:IntDir=$candidateRoot\obj\"
+    }
+    & $msbuild (Join-Path $sourceDir 'EnhancedNativeTrainer\EnhancedNativeTrainer.vcxproj') /p:Configuration=Release /p:Platform=x64 "/p:PlatformToolset=$PlatformToolset" @candidateOptions /m:2 /v:minimal /nologo '/flp:logfile=build\localized-build.log;verbosity=minimal'
+    if ($LASTEXITCODE -ne 0) { throw 'ASI build failed; inspect build/localized-build.log' }
+} finally { $env:CL = $priorCl }
 if (-not $SkipTests) { & (Join-Path $PSScriptRoot 'test.ps1') -VisualStudioPath $vsPath }
