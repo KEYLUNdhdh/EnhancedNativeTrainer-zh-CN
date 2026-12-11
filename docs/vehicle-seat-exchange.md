@@ -10,7 +10,7 @@
 
 新增测试 `tests/vehicle_seat_corpse_cases.h` 覆盖死亡/坐姿标志缺失、原始车辆句柄残留、普通尸体/死亡保镖、满员车、快捷键循环、延迟腾座与入座、车体内残留、第三者预留/抢座、腾座失败、玩家入座失败、身份变化、复活、取消、无效几何及时间回绕。[源码验证记录](../validation/seat-dead-driver-source.json)包含修改前失败与修改后回归证据。测试模拟 Native 的效果，不代表已经完成 Enhanced 实机验收。
 
-候选构建保留已安装的绳索枪环形专项诊断，ENT 全局调试及自研时停继续关闭。构建和打包命令：
+已构建并核验 `dist/ENT-58.0-seat-dead-driver-rope-diag-rc1.zip`，文件摘要与对应源码见[安装包回执](../validation/seat-dead-driver-package.json)。候选保留已安装的绳索枪环形专项诊断，ENT 全局调试及自研时停继续关闭。构建和打包命令：
 
 ```powershell
 python scripts/integrate.py
