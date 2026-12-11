@@ -1,0 +1,164 @@
+{
+  "version": "ENT-58.0-rope-light-diag-rc1",
+  "status": "diagnostic_candidate_pending_install_authorization",
+  "created_at": "2026-12-11T12:29:53.901874+08:00",
+  "source_commit": "b56cf6fc656ca583905703e5120c454732172a3c",
+  "upstream_commit": "d1356bcbb96c61ea39e775bd286e51c8adb01ae2",
+  "configuration": "Release/x64",
+  "rope_diagnostics": true,
+  "global_debug_enabled": false,
+  "ent_internal_time_stop_enabled": false,
+  "asi_sha256": "d76ea94b20288aec35cb220e0fb77908faa134b4e4f4afb76ffd25f729884fba",
+  "asi_bytes": 13679104,
+  "source_files": {
+    "features/rope_gun/rope_gun.cpp": "936e72ac7d1ce09196b18fcff16fa89ce75fd6667e7e42052ff67cbc9b822f57",
+    "features/rope_gun/rope_gun.h": "57b1a35912f44a9d25c9818c44a5fe297606c0967b70902673ec7d0b3a9252ee",
+    "features/rope_gun/rope_gun_keys.cpp": "d4a2d4c620c09929be563ef9e3052d2a22c3e58b31e0284d8f21e1998019b8c7",
+    "features/rope_gun/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
+    "features/rope_gun/rope_gun_policy.h": "b564f7a43e7b885768a8227311774b55bd87f587eb1de98dfd411192830e3c39",
+    "features/rope_gun/rope_gun_trace.cpp": "1e44be76ac043e11982eb9b4f1982ccd507ad33796857571616c53e2fe110c93",
+    "features/rope_gun/rope_gun_trace.h": "c4c12614b59fb7caea9a29b6ae54941c07cb43a068ff005e5ade7f5058880a09",
+    "features/rope_gun/rope_gun_trace_file.h": "379969835c98aca24593c4713a4477b48eeff6f2c13b4b8b3b59aeb98383f398",
+    "scripts/analyze_rope_trace.py": "9acb790d5290a245eebd9408e2c110553ea5f7f34708f12acac7f440b3d99b36",
+    "scripts/build.ps1": "cc270178d30c60816ccb4d048d42d67eb2c137ebd144648972af79011cec5517",
+    "scripts/check_rope_trace.py": "16c801b24d6e934596c2289a24830e6732436b500e1a8ed1ac1927286e5a1f2d",
+    "scripts/check_rope_trace_flush.py": "98673e688327f486d0f7510b06c9631d5d07c1c94bbc65674feb1443e2e4df71",
+    "scripts/integrate.py": "190f4d22260c215917ff14eb35365053a19c02f277c48696a0eb2e1cc510f002",
+    "scripts/integrate_rope_gun.py": "8b630567ade34ecab4c4b0e68b548e5f44a85769f8303105947b41f5dc0d34ab",
+    "scripts/package_rope_diagnostics.py": "692d593427af47ef2d9bf7f7609d9ff2dd952589a9f91fcb1a1df25e122f49c8",
+    "scripts/test_rope_trace_flush.ps1": "b834ccf68a156bf55503d89a9b48918c0432848ebce316d5b29daf5a5f04b421",
+    "tests/rope_gun_test.cpp": "5cfbde7afb11cff84d46b335f0dcdbd25692723a15fdd6049570f61efb6f3b29",
+    "tests/rope_trace_cases.h": "3dda192c4d10ad950534b9aa4a4dddbc94ee7f9e62f086fb169d63a7f5fcb159",
+    "tests/rope_trace_file_test.cpp": "6c7460412db53ba1ccd4e53b08da5ddc2ca8e66a901bfa61091ed6ee41a8b4e0"
+  },
+  "gameplay_equivalence": {
+    "gameplay_tokens_identical": true,
+    "baseline": "eff3a40",
+    "token_count": 6644,
+    "stages": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "D01",
+      "D02",
+      "D03",
+      "D04",
+      "D05",
+      "D06",
+      "D07",
+      "D08",
+      "D09",
+      "M01",
+      "M02",
+      "X01"
+    ],
+    "native_hashes_verified": 48,
+    "stripped_sha256": "be409b3a0792e52bcb6093ebe163c66213e7c3d1bb6b6b788b1abae5a9b8a7c1"
+  },
+  "ring": {
+    "capacity": 8192,
+    "slot_bytes": 2048,
+    "header_bytes": 4096,
+    "per_record_file_io": false,
+    "per_record_flush": false
+  },
+  "test_receipts": {
+    "rope": {
+      "status": "passed",
+      "result": "PASS: production rope controller, keys, menu and math (all), 25727 assertions; mocked natives, no in-game validation",
+      "release_result": "PASS: production rope controller, keys, menu and math (all), 583 assertions; mocked natives, no in-game validation"
+    },
+    "ring_recovery": {
+      "status": "passed",
+      "result": null,
+      "release_result": null
+    },
+    "other_controllers": {
+      "status": "passed",
+      "result": "PASS: production bodyguard + seat + teleport controllers, 2867 assertions (715 P11 regression + 146 seat + 1732 teleport + 274 forced seat); legacy_total=2066; mocked natives, no in-game validation",
+      "release_result": null
+    },
+    "translation": {
+      "status": "passed",
+      "result": null,
+      "release_result": null
+    }
+  },
+  "recovery_modes": [
+    {
+      "mode": "normal",
+      "exit_code": 0,
+      "stdout": "",
+      "analysis_status": "all_calls_returned"
+    },
+    {
+      "mode": "seh",
+      "exit_code": 3762442823,
+      "stdout": "",
+      "analysis_status": "incomplete_call_window"
+    },
+    {
+      "mode": "terminate",
+      "exit_code": 79,
+      "stdout": "",
+      "analysis_status": "incomplete_call_window"
+    },
+    {
+      "mode": "live",
+      "exit_code": 1,
+      "stdout": "",
+      "analysis_status": "incomplete_call_window"
+    },
+    {
+      "mode": "wrap",
+      "exit_code": 3762442823,
+      "stdout": "call_pairs=9000 microseconds_per_pair=7.8787",
+      "analysis_status": "incomplete_call_window"
+    },
+    {
+      "mode": "disabled",
+      "exit_code": 0,
+      "stdout": ""
+    },
+    {
+      "mode": "error",
+      "exit_code": 0,
+      "stdout": "write_failure_observed=3"
+    },
+    {
+      "mode": "benchmark",
+      "exit_code": 0,
+      "stdout": "call_pairs=10000 microseconds_per_pair=7.99933",
+      "analysis_status": "all_calls_returned"
+    }
+  ],
+  "patch_replay_sha256": "087d77057df57747ce809c4f57666c49a859285d84ed51f24dc8dc41ce3a0265",
+  "game_files_verified_unchanged": 13,
+  "game_started": false,
+  "game_installation_modified": false,
+  "in_game_validation": "not_run",
+  "files": {
+    "EnhancedNativeTrainer.asi": {
+      "bytes": 13679104,
+      "sha256": "d76ea94b20288aec35cb220e0fb77908faa134b4e4f4afb76ffd25f729884fba"
+    },
+    "rope-diagnostics/analyze_rope_trace.py": {
+      "bytes": 5359,
+      "sha256": "9acb790d5290a245eebd9408e2c110553ea5f7f34708f12acac7f440b3d99b36"
+    },
+    "INSTALL-zh-CN.md": {
+      "bytes": 1344,
+      "sha256": "3186f85d022bfb9c9624a83dd29a27711a8ee5338ae224d463fda0c1db364e3a"
+    },
+    "rope-diagnostics/Decode-Rope-Trace.cmd": {
+      "bytes": 159,
+      "sha256": "adb128f3c15c0c83e136c821fcd4590be77e502cf40bde52cb869478b8b83643"
+    }
+  },
+  "archive": {
+    "path": "dist/ENT-58.0-rope-light-diag-rc1.zip",
+    "sha256": "61af6f30801673dff47e7045364b5ea7577c5ae347e69e79f9aea73016987c38",
+    "bytes": 4796998
+  }
+}
