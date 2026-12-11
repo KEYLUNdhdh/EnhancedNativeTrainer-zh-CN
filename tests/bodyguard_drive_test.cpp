@@ -967,8 +967,10 @@ void timeStopDrivingPauseTest(){
 #include "vehicle_teleport_driver_cases.h"
 #include "vehicle_teleport_v2_integration_cases.h"
 #include "vehicle_seat_force_cases.h"
+#include "vehicle_seat_corpse_cases.h"
 int main(int argc,char** argv){
     try {
+        if(argc>1 && std::string(argv[1])=="seat-corpse"){seatCorpseAllTests();std::cout<<"PASS: same-vehicle dead driver vacancy, "<<checks<<" assertions; mocked natives\n";return 0;}
         if(argc>1 && std::string(argv[1])=="mouse-repro"){gunMouseRightAimRepro();std::cout<<"PASS: physical left click with right aim, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="physical-input"){gunPhysicalInputAllTests();std::cout<<"PASS: physical mouse and controller input, "<<checks<<" assertions\n";return 0;}
         if(argc>1 && std::string(argv[1])=="force-repro"){seatForceRefusedExitRepro();std::cout<<"PASS: forced seat exit tracer, "<<checks<<" assertions\n";return 0;}
@@ -986,7 +988,7 @@ int main(int argc,char** argv){
         rejectionTests();routeAndRecoveryTests();stoppingAndOwnershipTests();nodeAndTourTests();combatTests();revisionTests();resolvingCombatAndWeaponTests();riskTests();escapeTests();escapeIntegrationTests();cacheProbeAndRiskTests();timeStopDrivingPauseTest();int seatStart=checks;seatTests();int seatChecks=checks-seatStart;menuTests();rolloverTests();
         int gunStartChecks=checks;gunOccupancyAllTests();gunRayAllTests();gunPhysicalInputAllTests();gunRollbackSittingTests();gunInputTests();gunTargetAndSeatTests();gunTransactionTests();gunCoordinationTests();
         int legacyChecks=checks;gunGeometryTests();gunHybridAllTests();gunDriverAllTests();gunV2IntegrationTests();int gunChecks=checks-gunStartChecks;
-        int forceStart=checks;seatForceAllTests();int forceChecks=checks-forceStart;
+        int forceStart=checks;seatForceAllTests();seatCorpseAllTests();int forceChecks=checks-forceStart;
         std::cout<<"PASS: production bodyguard + seat + teleport controllers, "<<checks<<" assertions ("<<(gunStartChecks-seatChecks)<<" P11 regression + "<<seatChecks<<" seat + "<<gunChecks<<" teleport + "<<forceChecks<<" forced seat); legacy_total="<<legacyChecks<<"; mocked natives, no in-game validation\n";
     } catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
 }

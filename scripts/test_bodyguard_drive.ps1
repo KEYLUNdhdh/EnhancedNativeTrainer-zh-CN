@@ -31,6 +31,7 @@ $testedPaths += @('tests\vehicle_teleport_ray_cases.h','tests\vehicle_teleport_o
 $testedPaths += @('tests/vehicle_teleport_input_cases.h')
 $testedPaths += @('tests/vehicle_teleport_v2_cases.h','tests/vehicle_teleport_geometry_cases.h','tests/vehicle_teleport_hybrid_cases.h','tests/vehicle_teleport_driver_cases.h','tests/vehicle_teleport_v2_integration_cases.h')
 $testedPaths += @('features/vehicle_seats/vehicle_ride_state.h','tests/vehicle_seat_force_cases.h')
+$testedPaths += @('tests/vehicle_seat_corpse_cases.h')
 $testedPaths += @('features/vehicle_teleport_gun/vehicle_teleport_geometry.h','features/vehicle_teleport_gun/vehicle_teleport_targeting.h','features/vehicle_teleport_gun/vehicle_teleport_targeting.cpp','features/vehicle_teleport_gun/vehicle_teleport_seat_policy.h','features/vehicle_teleport_gun/vehicle_teleport_seat_policy.cpp')
 foreach ($name in @('vehicle_teleport_geometry.h','vehicle_teleport_targeting.h','vehicle_teleport_targeting.cpp','vehicle_teleport_seat_policy.h','vehicle_teleport_seat_policy.cpp')) {
     $testedPaths += 'build/source/EnhancedNativeTrainer/src/features/' + $name

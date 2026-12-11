@@ -1,0 +1,44 @@
+{
+  "status": "source_validation_passed",
+  "scope": "same-vehicle driver-seat corpse only",
+  "baseline_commit": "fda67f50e3cfc1b04d602b894d59dbc09162cc61",
+  "baseline_controller_sha256": "c27dc3dc5b1ac78e05cc3252105394f5584da9f53785b0045d92bd97e398d425",
+  "changed_controller_sha256": "2b3c133d11a24859ead19b2872a1aca43b79ca1845e0c43619c14a41159ef2dd",
+  "before_fix": {
+    "status": "reproduced_before_fix",
+    "evidence_path": "build/seat-corpse-red.json",
+    "sha256": "69ede2a2d28273ff56f20a9c209f6f3b9a5d805a565e1bf7f2911b128fb3b2d7"
+  },
+  "after_fix": {
+    "command": "scripts/test_bodyguard_drive.ps1",
+    "status": "passed",
+    "result": "PASS: production bodyguard + seat + teleport controllers, 3034 assertions (715 P11 regression + 146 seat + 1732 teleport + 441 forced seat); legacy_total=2066; mocked natives, no in-game validation",
+    "test_header": "tests/vehicle_seat_corpse_cases.h"
+  },
+  "behavior": {
+    "dead_driver_confirmed_with_entity_death_and_actual_seat": true,
+    "no_living_sitting_flag_required_for_corpse": true,
+    "corpse_kept_outside_vehicle": true,
+    "corpse_revived_or_deleted": false,
+    "corpse_reinserted_into_passenger_seat": false,
+    "max_force_warp_calls": 1,
+    "existing_timeouts_preserved": true
+  },
+  "unchanged_source_files": {
+    "features/vehicle_seats/vehicle_seats.h": "9b6395817ed71f4ea3aed977d3312fd00d47229ba4a001deabde0301813fb76f",
+    "features/vehicle_seats/vehicle_ride_state.h": "2d73ff0415d71ac1939308ead2aa385b7eab0661524c0d9382e4c81fed77db23",
+    "features/bodyguard_drive/bodyguard_drive.cpp": "e112da9161611111f4804b9a9045ddece4de0ea05f48526fbe108634fa70f5ea",
+    "features/vehicle_teleport_gun/vehicle_teleport_gun.cpp": "ff3dc55d050ec6069d9184d60e0e338ae3bf397fc319bf39375de7dc4023f91f",
+    "features/vehicle_teleport_gun/vehicle_teleport_seat_policy.cpp": "13ae3538df6ab12c0e0132f9d7a2f6bc063f3d156076b47645e5c9df026221f6",
+    "features/rope_gun/rope_gun.cpp": "936e72ac7d1ce09196b18fcff16fa89ce75fd6667e7e42052ff67cbc9b822f57",
+    "features/rope_gun/rope_gun.h": "57b1a35912f44a9d25c9818c44a5fe297606c0967b70902673ec7d0b3a9252ee",
+    "features/rope_gun/rope_gun_keys.cpp": "d4a2d4c620c09929be563ef9e3052d2a22c3e58b31e0284d8f21e1998019b8c7",
+    "features/rope_gun/rope_gun_menu.cpp": "d79e439cfa7c5ab8d18c025595a4908d10cc2b4aee1110d6f851e897684abc7f",
+    "features/rope_gun/rope_gun_policy.h": "b564f7a43e7b885768a8227311774b55bd87f587eb1de98dfd411192830e3c39",
+    "features/rope_gun/rope_gun_trace.cpp": "1e44be76ac043e11982eb9b4f1982ccd507ad33796857571616c53e2fe110c93",
+    "features/rope_gun/rope_gun_trace.h": "c4c12614b59fb7caea9a29b6ae54941c07cb43a068ff005e5ade7f5058880a09",
+    "features/rope_gun/rope_gun_trace_file.h": "379969835c98aca24593c4713a4477b48eeff6f2c13b4b8b3b59aeb98383f398"
+  },
+  "game_files_modified": false,
+  "in_game_validation": "not_run"
+}

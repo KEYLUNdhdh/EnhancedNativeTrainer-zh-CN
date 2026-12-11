@@ -20,7 +20,9 @@ def verify_receipt(path):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--version',default='ENT-58.0-rope-light-diag-rc1')
+    parser.add_argument('--seat-dead-driver-fix',action='store_true',help='Include the independently validated same-car corpse-driver fix')
     args=parser.parse_args();name=args.version
+    if args.seat_dead_driver_fix and name=='ENT-58.0-rope-light-diag-rc1':name='ENT-58.0-seat-dead-driver-rope-diag-rc1'
     assert name.startswith('ENT-') and all(c.isalnum() or c in '-_.' for c in name)
     asi=ROOT/'build/candidates/rope-light/bin/EnhancedNativeTrainer.asi'
     binary=asi.read_bytes();pe=struct.unpack_from('<I',binary,0x3c)[0]
@@ -46,11 +48,16 @@ def main():
         'scripts/build.ps1','scripts/integrate.py','scripts/integrate_rope_gun.py','scripts/analyze_rope_trace.py',
         'scripts/check_rope_trace.py','scripts/check_rope_trace_flush.py','scripts/test_rope_trace_flush.ps1',
         'scripts/package_rope_diagnostics.py','tests/rope_gun_test.cpp','tests/rope_trace_cases.h','tests/rope_trace_file_test.cpp'])
+    if args.seat_dead_driver_fix:
+        source_paths+=['features/vehicle_seats/vehicle_seats.cpp','features/vehicle_seats/vehicle_seats.h',
+            'features/vehicle_seats/vehicle_ride_state.h','tests/vehicle_seat_corpse_cases.h',
+            'tests/bodyguard_drive_test.cpp','scripts/test_bodyguard_drive.ps1']
+        assert load('build/seat-corpse-red.json')['status']=='reproduced_before_fix'
     head=subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip()
     for path in source_paths:
         committed=subprocess.check_output(['git','-C',str(ROOT),'show',head+':'+path])
         assert committed==(ROOT/path).read_bytes(),'Commit the validated diagnostic source before packaging: '+path
-    protected=load('build/rope-light-protected-before.json')
+    protected=load('build/seat-dead-driver-protected-before.json' if args.seat_dead_driver_fix else 'build/rope-light-protected-before.json')
     for file,meta in protected.items():assert sha(Path(file).read_bytes())==meta['sha256'],'Installed file changed: '+file
     raw_log=(ROOT/'build/localized-build.log').read_bytes()
     log=raw_log.decode('utf-16' if raw_log.startswith((b'\xff\xfe',b'\xfe\xff')) else 'utf-8-sig',errors='replace')
@@ -78,12 +85,21 @@ last_unmatched_pre 表示被中断的调用窗口，不单凭地址或一条 PRE
 
 取证完成后退出游戏，换回备份 ASI 即可撤销诊断。
 '''
+    if args.seat_dead_driver_fix:
+        note=note.replace('# 绳索枪轻量专项诊断候选（尚未安装）',
+            '# 同车死亡驾驶员腾座修复（保留绳索枪诊断，尚未安装）')
+        note=note.replace('只用于定位崩溃，没有修改绳索 Native 参数或玩法逻辑。',
+            '保留已安装的绳索枪轻量诊断，并修复同车切换到被尸体占据的驾驶位。\n'
+            '确认非玩家驾驶员已经死亡后，单次清理任务并尝试移到车外；确认座位空出、尸体在车外后，玩家才入座。\n'
+            '尸体保留在车外，不复活、不删除、不重新放入乘客座；活人交换和跨车传送逻辑保留。\n'
+            '绳索 Native 参数和执行顺序保持不变；源码回归通过，实际引擎腾座效果尚待游戏验证。')
     payload['INSTALL-zh-CN.md']=note.encode('utf-8-sig')
     payload['rope-diagnostics/Decode-Rope-Trace.cmd']=('@echo off\r\npython "%~dp0analyze_rope_trace.py" "%~dp0..\\Enhanced Native Trainer" --text "%~dp0decoded-rope-trace.txt" --json "%~dp0rope-analysis.json"\r\npause\r\n').encode('ascii')
     manifest={
-        'version':name,'status':'diagnostic_candidate_pending_install_authorization','created_at':datetime.now(timezone(timedelta(hours=8))).isoformat(),
+        'version':name,'status':'seat_fix_candidate_pending_install_authorization' if args.seat_dead_driver_fix else 'diagnostic_candidate_pending_install_authorization','created_at':datetime.now(timezone(timedelta(hours=8))).isoformat(),
         'source_commit':head,'upstream_commit':'d1356bcbb96c61ea39e775bd286e51c8adb01ae2',
         'configuration':'Release/x64','rope_diagnostics':True,'global_debug_enabled':False,'ent_internal_time_stop_enabled':False,
+        'seat_dead_driver_fix':args.seat_dead_driver_fix,
         'asi_sha256':sha(binary),'asi_bytes':len(binary),'source_files':{p:sha((ROOT/p).read_bytes()) for p in source_paths},
         'gameplay_equivalence':static,'ring':{'capacity':8192,'slot_bytes':2048,'header_bytes':4096,'per_record_file_io':False,'per_record_flush':False},
         'test_receipts':{key:{'status':r['status'],'result':r.get('result'),'release_result':r.get('release_result')} for key,r in receipts.items()},
@@ -103,7 +119,8 @@ last_unmatched_pre 表示被中断的调用窗口，不单凭地址或一条 PRE
         assert z.testzip() is None and set(z.namelist())==set(payload)
         for relative,data in payload.items():assert z.read(relative)==data
     manifest['archive']={'path':archive.relative_to(ROOT).as_posix(),'sha256':sha(archive.read_bytes()),'bytes':archive.stat().st_size}
-    (ROOT/'validation/rope-lightweight-diagnostics.json').write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
+    receipt='validation/seat-dead-driver-package.json' if args.seat_dead_driver_fix else 'validation/rope-lightweight-diagnostics.json'
+    (ROOT/receipt).write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps({'package':str(archive),'sha256':manifest['archive']['sha256'],'asi_sha256':sha(binary),'installed':False},indent=2))
 
 if __name__=='__main__':main()
