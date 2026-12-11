@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-11T11:43:04.235906+08:00",
+  "status": "packaged_for_manual_installation",
+  "original_dll_sha256": "c544c24fa00255351bb0825f9a97684bc64bf4e8990f0a603322fce232f8a917",
+  "patched_dll_sha256": "0dd3285b30ae000bd6e28b46bf419252cb71b0d1c7cf4ab554f4630ce25de6a4",
+  "dll_size_bytes": 67584,
+  "changed_byte_count": 5,
+  "changed_methods": [
+    "DrawOverlays"
+  ],
+  "patches": [
+    {
+      "method_relative_offset": "0x49",
+      "file_offset": "0x904d",
+      "opcode": "ldc.i4",
+      "original_opacity_scale": 255,
+      "patched_opacity_scale": 0,
+      "before_hex": "20ff000000",
+      "after_hex": "2000000000"
+    },
+    {
+      "method_relative_offset": "0x92",
+      "file_offset": "0x9096",
+      "opcode": "ldc.r4",
+      "original_opacity_scale": 235.0,
+      "patched_opacity_scale": 0,
+      "before_hex": "2200006b43",
+      "after_hex": "2200000000"
+    },
+    {
+      "method_relative_offset": "0xf7",
+      "file_offset": "0x90fb",
+      "opcode": "ldc.r4",
+      "original_opacity_scale": 120.0,
+      "patched_opacity_scale": 0,
+      "before_hex": "220000f042",
+      "after_hex": "2200000000"
+    }
+  ],
+  "validation": {
+    "all_other_method_bodies_unchanged": true,
+    "assembly_metadata_unchanged": true,
+    "method_and_file_sizes_unchanged": true,
+    "opcode_layout_and_call_order_unchanged": true,
+    "white_overlay_il_scenarios_checked": 1303,
+    "original_visible_white_rectangles": 1473,
+    "patched_white_opacity_always_zero": true,
+    "in_game_visual_verification": "not_performed"
+  },
+  "package": {
+    "path": "dist/ZaWarudo-V1.3-no-flash-20261211.zip",
+    "bytes": 30288,
+    "sha256": "a046dc594eafd15c0693259547c69e1f5ca7c72691f80b538a9e7a120f303db3",
+    "files": [
+      "scripts/ZaWarudo.dll",
+      "安装说明.txt"
+    ],
+    "distribution": "local_personal_use_only"
+  },
+  "installed_dll_unchanged": true,
+  "installation_performed": false,
+  "ent_asi_built": false,
+  "configuration_and_audio_modified": false,
+  "evidence_directory": "build/research/zawarudo-no-flash-20261211"
+}

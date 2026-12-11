@@ -4,7 +4,7 @@
 
 正式停止 ENT 独立 C++ 时停核心路线。原实现和离线材料保留作历史备份，完整修订点为 `767d0ae8c93955380e2cedca95a691b26afe0002`，不再继续补齐其冻结、投射物、动画或恢复算法。
 
-当前架构为：ENT 负责原有修改器功能；未经修改的 ZaWarudo V1.3 负责时停；ScriptHookV 与 ScriptHookVDotNet Enhanced 提供运行环境。原版正常运行是增量工作的起点。
+当前架构为：ENT 负责原有修改器功能；ZaWarudo V1.3 负责时停核心；ScriptHookV 与 ScriptHookVDotNet Enhanced 提供运行环境。初次基线使用未经修改的原版 DLL，后续局部修改与安装状态分别记录。原版正常运行是增量工作的起点。
 
 ## 本机安装
 
@@ -22,6 +22,14 @@
 `[Effects]` 已核对为 `Timecycle=hud_def_desatcrunch`、`TimecycleStrength=0.3`、`Tint=false`、`CameraShake=false`、`ParticleBurst=false`。本次实际只改动 INI 的 Tint 和 CameraShake 两项，其余三项安装前已符合要求。J/X/G 按键、全部玩法设置及音量保持安装前的值。
 
 原 INI 和三个 WAV 已在忽略目录内备份，文件位置、替换前后摘要及校验结果见[音画安装回执](../validation/original-zawarudo-deadeye-audio-install.json)。原版 DLL、ENT ASI、运行库、ENT 配置与数据库的摘要保持一致；未构建 ASI，也未恢复自研时停。安装期间游戏关闭，未启动游戏或执行实机音画验收，下次启动后加载新文件。
+
+## 启停闪白补丁包（2026-12-11，待用户安装）
+
+静态检查确认 `DrawOverlays` 单独绘制启停时的全屏白色矩形，未读取 INI 开关。仅将该方法的三个白屏透明度常量（255、235、120）置零，保持指令长度、调用顺序、程序集元数据及其他全部方法体字节不变；DLL 共改变 5 个字节，不涉及冻结与恢复核心。
+
+按用户随后要求，仅生成本地 `dist/ZaWarudo-V1.3-no-flash-20261211.zip` 供手动安装，没有覆盖正在运行的游戏目录。包内仅含 `scripts/ZaWarudo.dll` 与安装说明，不含 INI、WAV 或 ENT ASI。原 DLL 的本地副本和补丁候选保留于忽略目录，二进制不上传仓库。
+
+已解析原版与候选的全部方法，核对补丁范围，并用实际白屏绘制 IL 的计算路径检查启停阶段的 1,303 组时间输入，候选输出透明度均为零；这项静态检查不替代实机画面验收。包摘要、三个常量的位置及未安装状态见[补丁包回执](../validation/original-zawarudo-no-flash-package.json)。
 
 ## 源码停用措施
 
