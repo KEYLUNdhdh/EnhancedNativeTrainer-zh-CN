@@ -1,8 +1,10 @@
 # 绳索枪轻量全生命周期诊断候选
 
-2026-12-11。仅增加绳索枪诊断，等待安装授权；不根据重复的游戏异常地址推断具体 Native，也不修改绳索玩法、Native 参数和调用顺序。ZaWarudo V1.3、滤镜、音效、个人配置和数据库不进入诊断包。
+2026-12-11。仅增加绳索枪诊断；不根据重复的游戏异常地址推断具体 Native，也不修改绳索玩法、Native 参数和调用顺序。ZaWarudo V1.3、滤镜、音效、个人配置和数据库不进入诊断包。
 
-已完成本地候选 `dist/ENT-58.0-rope-light-diag-rc1.zip`，源码检查、控制器回归、异常恢复测试、干净基线补丁回放和 Release/x64 构建通过。安装包文件摘要、对应源码修订和验证结果见[候选回执](../validation/rope-lightweight-diagnostics.json)。本轮核对的 13 个已安装文件保持原摘要；未安装、未启动游戏，也未完成实机崩溃复现。
+已完成本地候选 `dist/ENT-58.0-rope-light-diag-rc1.zip`，源码检查、控制器回归、异常恢复测试、干净基线补丁回放和 Release/x64 构建通过。安装包文件摘要、对应源码修订和验证结果见[候选回执](../validation/rope-lightweight-diagnostics.json)，该回执保留打包时等待安装授权的状态。
+
+用户随后授权“替换吧，游戏目录的”。已在游戏关闭时备份并原子替换 `EnhancedNativeTrainer.asi`，安装后摘要与候选一致；另外 39 个受保护文件未变，包括 ZaWarudo DLL、INI、WAV 和 ENT 配置、数据库。绳索枪数据库开关保持 1。备份位置及摘要见[安装回执](../validation/rope-lightweight-diagnostic-install.json)。未启动游戏，实机复现尚未进行。
 
 ## 记录范围
 
@@ -54,7 +56,7 @@ python scripts/package_rope_diagnostics.py
 
 ## 使用与取证
 
-等待授权后再安装。安装只需替换 ENT ASI，不带 INI、数据库、ZaWarudo DLL 或 WAV。复现后及时保存对应 `.bin`，避免把旧日志或其他进程的文件混入同一会话。解码时根据头部时间选择会话，不依赖映射文件的修改时间。
+本机已按上述授权安装。后续重新安装也只需替换 ENT ASI，不带 INI、数据库、ZaWarudo DLL 或 WAV。复现后及时保存对应 `.bin`，避免把旧日志或其他进程的文件混入同一会话。解码时根据头部时间选择会话，不依赖映射文件的修改时间。
 
 ```powershell
 python scripts/analyze_rope_trace.py "D:\SteamLibrary\steamapps\common\Grand Theft Auto V Enhanced\Enhanced Native Trainer" --text decoded-rope-trace.txt --json rope-analysis.json
